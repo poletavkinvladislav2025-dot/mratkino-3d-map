@@ -1,8 +1,8 @@
 {
-  "previewRef": "5a4298e257d7e6b4eb75aecabf1ed390603d88e1",
+  "previewRef": "0e3a453169a8b18aa6785888d1342548bc44b348",
   "publicPath": "/mratkino-3d-map/preview/unified/",
   "workflow": "unified.yml",
-  "change": "Reconstruct the Beloretsk museum facade from owner photographs on its mapped footprint.",
-  "validated": "Source syntax checked. Unit checks and production build run in the publication workflow.",
+  "change": "Reconstruct Beloretsk museum from owner photographs with the facade facing Lenin Street on the OSM footprint.",
+  "validated": "Source syntax and footprint winding checked. Unit checks and production build run in the publication workflow.",
   "reason": "Use a fresh main dispatch SHA to distinguish the Pages release."
 }
