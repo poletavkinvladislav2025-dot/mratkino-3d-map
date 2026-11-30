@@ -1,8 +1,8 @@
 {
-  "previewRef": "fc21f6542b6752bbfdb37924728908e7907fa35d",
+  "previewRef": "5a4298e257d7e6b4eb75aecabf1ed390603d88e1",
   "publicPath": "/mratkino-3d-map/preview/unified/",
   "workflow": "unified.yml",
-  "change": "Simplify Beloretsk civic buildings to plain colored extrusions of their mapped footprints.",
-  "validated": "Source syntax checked.",
+  "change": "Reconstruct the Beloretsk museum facade from owner photographs on its mapped footprint.",
+  "validated": "Source syntax checked. Unit checks and production build run in the publication workflow.",
   "reason": "Use a fresh main dispatch SHA to distinguish the Pages release."
 }
