@@ -3,7 +3,7 @@ import * as T from 'three';
 
 function addMuseum(group, ring, mesh, box, materials) {
  // OSM way 155182877: the southeast long wall faces the museum approach.
- const corners = [ring[3], ring[2], ring[1], ring[0]];
+ const corners = ring.slice(0,4);
  const eaves = 8.4;
  const stone = 0x865c4c;
  const brick = 0xd9be92;
@@ -34,10 +34,10 @@ function addMuseum(group, ring, mesh, box, materials) {
   return mesh(parent,geometry,color,0,0,0);
  };
 
- const [frontRight,frontLeft,backLeft,backRight] = corners;
+ const [frontStart,frontEnd,backEnd,backStart] = corners;
  const ridge = (a,b,t) => [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,eaves+1.65];
  const midpoint = (a,b) => [(a[0]+b[0])/2,(a[1]+b[1])/2];
- const right = midpoint(frontRight,backRight), left = midpoint(frontLeft,backLeft);
+ const right = midpoint(frontStart,backStart), left = midpoint(frontEnd,backEnd);
  const ridgeRight = ridge(right,left,.23), ridgeLeft = ridge(right,left,.77);
  const [a,b,c,d] = corners.map(([x,y]) => [x*1.025,y*1.04,eaves+.11]);
  surfaces(group,[[a,b,ridgeLeft],[a,ridgeLeft,ridgeRight],[b,c,ridgeLeft],
