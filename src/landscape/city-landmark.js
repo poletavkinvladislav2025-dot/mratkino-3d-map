@@ -344,12 +344,46 @@ export class CityLandmark {
     rock.rotation.set(.2,i*.42,i*.71);
    }
   } else if(plan.model==='square'){
-   const basin = new T.CylinderGeometry(5.6,5.6,.42,24);
-   const object = mesh(g,basin,0xbcb5a2,0,0,.22);
-   object.rotation.x=Math.PI/2;
-   const water = mesh(g,new T.CylinderGeometry(4.9,4.9,.08,24),0x4e8895,0,0,.47);
-   water.rotation.x=Math.PI/2;
-   for(const x of [-3,-1.5,0,1.5,3])round(g,x,0,1,.12,.12,.72,0x86adba);
+   const corners=plan.fountain.ring.map(plan.frame.toLocal);
+   const center=corners[0].map((_,axis)=>corners.reduce((sum,p)=>sum+p[axis],0)/4);
+   const baseZ=elevationAt(...center);
+   const interpolate=(a,b,t)=>a.map((value,i)=>value+(b[i]-value)*t);
+   const [a,b,c,d]=corners;
+   const point=(along,across)=>interpolate(interpolate(a,b,along),interpolate(d,c,along),across);
+   const outline=(lengthInset,widthInset)=>[
+    point(lengthInset,widthInset),point(1-lengthInset,widthInset),
+    point(1-lengthInset,1-widthInset),point(lengthInset,1-widthInset)
+   ].map(([x,y])=>new T.Vector2(x,y));
+   const rim=new T.Shape(outline(0,0));
+   const inside=outline(.012,.042);
+   rim.holes.push(new T.Path([...inside].reverse()));
+   mesh(g,new T.ExtrudeGeometry(rim,{depth:1.02,bevelEnabled:false}),0xcbb98e,0,0,baseZ-.18);
+   mesh(g,new T.ShapeGeometry(new T.Shape(inside)),0x508b9c,0,0,baseZ+.67);
+
+   const jets=new T.BufferGeometry();
+   const positions=[];
+   const addPlume=(x,y,height,radius)=>{
+    const rings=[[0,radius*.58],[.42,radius],[.78,radius*.83],[1,radius*.15]];
+    const sides=6;
+    for(let i=0;i<rings.length-1;i++){
+     const vertex=(ring,j)=>{
+      const [level,width]=rings[ring], angle=j*2*Math.PI/sides;
+      return [x+Math.cos(angle)*width,y+Math.sin(angle)*width,baseZ+.66+level*height];
+     };
+     for(let j=0;j<sides;j++){
+      const a=vertex(i,j),b=vertex(i,j+1),c=vertex(i+1,j+1),d=vertex(i+1,j);
+      positions.push(...a,...b,...c,...a,...c,...d);
+     }
+    }
+   };
+   for(let i=0;i<9;i++){
+    const along=.105+i*.099;
+    addPlume(...point(along,.5),i%4===0?2.72:1.69,.105);
+    for(const across of [.23,.77]) addPlume(...point(along,across),i%2?.86:1.12,.054);
+   }
+   jets.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+   jets.computeVertexNormals();
+   mesh(g,jets,0xccebf1,0,0,0);
   } else {
    const steel=plan.model==='steelworker';
    const color=steel?0x78736a:0x594c36;
