@@ -32,6 +32,7 @@ export class WaterTowerModel{
  create(){
   const texture=brickTexture(),boards=woodTexture();this.resources.add(texture);this.resources.add(boards);const brick=this.material(0xffffff,{map:texture}),trim=this.material(0xba7858),stone=this.material(0xc7bcaa),wood=this.material(0xffffff,{map:boards}),darkWood=this.material(0x49372d),roof=this.material(0x564448),metal=this.material(0x373737),glass=this.material(0x273b3d),door=this.material(0x714228),light=this.material(0xc49d69);
   this.octagon(2.82,.95,-.3,stone);this.octagon(2.65,14.45,.65,brick,2.46);this.octagon(2.62,.24,14.95,trim);this.octagon(2.7,.25,15.19,stone);this.octagon(2.7,1,15.44,darkWood,4.15);this.octagon(4.15,.24,16.44,darkWood);
+  this.octagon(2.68,.17,15.51,light);this.octagon(2.82,.17,16.21,trim);
   this.octagon(4.03,4.05,16.68,wood);this.octagon(4.2,.18,20.73,darkWood);this.octagon(4.55,1.3,20.91,roof,.95);
   this.octagon(1.01,1.8,22.21,wood);this.octagon(1.25,.65,24.01,roof,0);this.rod([0,0,24.6],[0,0,25],.027,metal);
   for(let i=0;i<8;i++){
@@ -42,6 +43,10 @@ export class WaterTowerModel{
    const z=i%2?9.7:11.6;this.face(new T.ShapeGeometry(this.arch(.82,2.45)),a,r+.12,z,glass);this.outline(.93,2.6,a,r+.16,z-.06,stone,.045);
    this.faceBox(0,z+1,.05,1.9,.055,a,r+.2,darkWood);this.faceBox(0,z+1.25,.8,.05,.055,a,r+.2,darkWood);
    this.faceBox(0,z-.04,1.04,.12,.24,a,r+.2,stone);
+   const friezeRadius=2.83*Math.cos(Math.PI/8);
+   for(const offset of [-.66,-.22,.22,.66]){
+    this.face(new T.ShapeGeometry(this.arch(.17,.43)).translate(offset,0,0),a,friezeRadius,15.66,trim);
+   }
    // Stone foundation courses; wooden siding, corner posts, window frames and panes.
    for(const h of [.18,.39,.61])this.faceBox(0,h,2.12,.035,.025,a,2.82*Math.cos(Math.PI/8)+.015,trim);
    this.box(Math.sin(corner)*4.04,-Math.cos(corner)*4.04,18.7,.18,.18,4.22,darkWood,corner);
@@ -57,8 +62,14 @@ export class WaterTowerModel{
    for(const h of [22.3,22.88])this.faceBox(0,h,1.32,.065,.06,a,1.58,metal);
    for(const x of [-.65,-.33,0,.33,.65])this.faceBox(x,22.58,.035,.64,.04,a,1.58,metal);
   }
-  const front=0,r=2.65*Math.cos(Math.PI/8);this.face(new T.ShapeGeometry(this.arch(1.26,2.23)),front,r+.22,.05,door);this.outline(1.42,2.4,front,r+.27,.1,stone,.085);
+  // Entrance and brick date face the pedestrian approach on the west side.
+  const front=-Math.PI/2,r=2.65*Math.cos(Math.PI/8);this.face(new T.ShapeGeometry(this.arch(1.26,2.23)),front,r+.22,.05,door);this.outline(1.42,2.4,front,r+.27,.1,trim,.085);
   for(const x of [-.36,0,.36])this.faceBox(x,.8,.035,1.48,.05,front,r+.3,darkWood);this.faceBox(.38,1.03,.07,.07,.08,front,r+.35,light);
+  this.faceBox(0,2.68,.58,.60,.06,front,r+.23,darkWood);
+  this.faceBox(0,2.68,.47,.49,.05,front,r+.28,light);
+  this.faceBox(0,2.68,.35,.38,.05,front,r+.32,this.material(0x35452f));
+  this.rod([-.37,0,24.88],[.49,0,24.88],.025,metal);
+  this.rod([0,-.27,24.81],[0,.27,24.81],.02,metal);
   // Geometry-based date on the front, without downloading fonts or images.
   const segments={1:[1,2],9:[0,1,2,3,5,6],6:[0,2,3,4,5,6]};
   const lines=[[0,.3,.16,.025],[.09,.22,.025,.13],[.09,.07,.025,.13],[0,0,.16,.025],[-.09,.07,.025,.13],[-.09,.22,.025,.13],[0,.15,.16,.025]];
