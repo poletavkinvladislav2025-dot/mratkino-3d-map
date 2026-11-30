@@ -1,5 +1,125 @@
 import * as T from 'three';
 
+
+function addMuseum(group, ring, mesh, box, materials) {
+ // OSM way 155182877: the southeast long wall faces the museum approach.
+ const corners = [ring[3], ring[2], ring[1], ring[0]];
+ const eaves = 8.4;
+ const stone = 0x865c4c;
+ const brick = 0xd9be92;
+ const siding = 0x9b2933;
+ const frame = 0xe6e2d9;
+ const glass = 0x647d89;
+ const roof = 0x55545a;
+ const outline = new T.Shape(corners.map(([x,y]) => new T.Vector2(x,y)));
+ mesh(group,new T.ExtrudeGeometry(outline,{depth:1.25,bevelEnabled:false}),stone,0,0,-.35);
+ mesh(group,new T.ExtrudeGeometry(outline,{depth:eaves-.9,bevelEnabled:false}),brick,0,0,.9);
+
+ const wall = (a,b) => {
+  const face = new T.Group();
+  face.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,0);
+  face.rotation.z = Math.atan2(b[1]-a[1],b[0]-a[0]);
+  group.add(face);
+  return {face,width:Math.hypot(b[0]-a[0],b[1]-a[1])};
+ };
+ const glazing = (face,x,y,z,w,h) => {
+  box(face,x,y,z,w,.13,h,frame);
+  box(face,x,y-.077,z,w-.2,.04,h-.2,glass);
+  box(face,x,y-.106,z+h*.18,w,.04,.09,frame);
+ };
+ const surfaces = (parent, triangles, color) => {
+  const geometry = new T.BufferGeometry();
+  geometry.setAttribute('position',new T.Float32BufferAttribute(triangles.flat(2),3));
+  geometry.computeVertexNormals();
+  return mesh(parent,geometry,color,0,0,0);
+ };
+
+ const [frontRight,frontLeft,backLeft,backRight] = corners;
+ const ridge = (a,b,t) => [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,eaves+1.65];
+ const midpoint = (a,b) => [(a[0]+b[0])/2,(a[1]+b[1])/2];
+ const right = midpoint(frontRight,backRight), left = midpoint(frontLeft,backLeft);
+ const ridgeRight = ridge(right,left,.23), ridgeLeft = ridge(right,left,.77);
+ const [a,b,c,d] = corners.map(([x,y]) => [x*1.025,y*1.04,eaves+.11]);
+ surfaces(group,[[a,b,ridgeLeft],[a,ridgeLeft,ridgeRight],[b,c,ridgeLeft],
+  [c,d,ridgeRight],[c,ridgeRight,ridgeLeft],[d,a,ridgeRight]],roof);
+ for(let i=0;i<4;i++){
+  const {face,width} = wall(corners[i],corners[(i+1)%4]);
+  box(face,0,-.025,eaves-.14,width,.21,.23,0xaa8767);
+  const bays = i===0 ? [-.38,-.267,-.154,.154,.267,.38]
+   : i===2 ? [-.35,-.21,-.07,.07,.21,.35] : [-.27,0,.27];
+  for(const offset of bays){
+   const x = offset*width;
+   if(i===0) box(face,x,-.045,4.54,width*.073,.14,7.25,siding);
+   for(const z of [2.55,6.02]) glazing(face,x,-.15,z,i===0?width*.054:1.35,2.12);
+  }
+  if(i!==0) continue;
+
+  const gableWidth = width*.19;
+  const gableEaves = eaves+.84;
+  const peak = gableEaves+1.83;
+  box(face,0,-.27,(gableEaves+.9)/2,gableWidth,.62,gableEaves-.9,siding);
+  const gable = new T.Shape();
+  gable.moveTo(-gableWidth/2,gableEaves);
+  gable.lineTo(gableWidth/2,gableEaves);
+  gable.lineTo(0,peak);
+  gable.closePath();
+  const front = mesh(face,new T.ExtrudeGeometry(gable,{depth:.57,bevelEnabled:false}),siding,0,-.59,0);
+  front.rotation.x=Math.PI/2;
+  glazing(face,0,-.65,gableEaves+.34,gableWidth*.36,.67);
+  for(const side of [-1,1]){
+   const slope = box(face,side*gableWidth/4,1.1,(gableEaves+peak)/2,
+    Math.hypot(gableWidth/2,peak-gableEaves)+.16,3.55,.14,roof);
+   slope.rotation.y=side*Math.atan2(peak-gableEaves,gableWidth/2);
+  }
+
+  if(typeof document !== 'undefined'){
+   const canvas=document.createElement('canvas');
+   canvas.width=256;
+   canvas.height=64;
+   const ctx=canvas.getContext('2d');
+   if(ctx){
+    ctx.fillStyle='#972b38';
+    ctx.fillRect(0,0,256,64);
+    ctx.fillStyle='#f5eee4';
+    ctx.font='bold 47px sans-serif';
+    ctx.textAlign='center';
+    ctx.textBaseline='middle';
+    ctx.fillText('МУЗЕЙ',128,34);
+    const texture=new T.CanvasTexture(canvas);
+    texture.colorSpace=T.SRGBColorSpace;
+    const signMaterial=new T.MeshStandardMaterial({map:texture,roughness:.84});
+    materials.set('museum-sign',signMaterial);
+    const sign=new T.Mesh(new T.PlaneGeometry(gableWidth*.96,1.03),signMaterial);
+    sign.rotation.x=Math.PI/2;
+    sign.position.set(0,-.59,gableEaves-.57);
+    face.add(sign);
+   }
+  }
+
+  box(face,0,-.61,1.91,2.8,.17,2.72,frame);
+  for(const x of [-.56,.56]) box(face,x,-.715,2.13,.69,.05,1.86,glass);
+  glazing(face,0,-.67,3.53,2.8,.74);
+  box(face,0,-.59,5.83,gableWidth*.77,.07,2.15,0x668fa5);
+
+  const canopyWidth=gableWidth*1.12;
+  const canopy=[];
+  for(let step=0;step<10;step++){
+   const u=step/10, v=(step+1)/10;
+   const x=t=>(t-.5)*canopyWidth;
+   const z=t=>4.32+.92*Math.sin(Math.PI*t);
+   const p=[x(u),-3.03,z(u)], q=[x(v),-3.03,z(v)];
+   const r=[x(v),-.49,z(v)], s=[x(u),-.49,z(u)];
+   canopy.push([p,q,r],[p,r,s],[p,r,q],[p,s,r]);
+  }
+  surfaces(face,canopy,roof);
+  for(const x of [-1,1]) box(face,x*canopyWidth*.43,-2.82,2.43,.15,.15,3.81,0x625352);
+  for(let step=0;step<3;step++){
+   const depth=2.5-step*.29;
+   box(face,0,-.49-depth/2,.1+step*.2,canopyWidth*.89,depth,.2,0xb6a492);
+  }
+ }
+}
+
 export class CityLandmark {
  constructor(scene, plan, {mobile, elevationAt, buildings}) {
   this.group = new T.Group();
@@ -22,7 +142,9 @@ export class CityLandmark {
    return object;
   };
   const g = this.group;
-  if(buildings?.length){
+  if(plan.model==='museum' && buildings?.[0]?.ring.length===5){
+   addMuseum(g,buildings[0].ring,mesh,box,materials);
+  } else if(buildings?.length){
    const height={houses:8,cinema:12,palace:13,museum:8}[plan.model];
    const color={houses:0x944d40,cinema:0x90ae8d,palace:0xd2be9d,museum:0xc7b6a1}[plan.model];
    for(const {ring} of buildings){
@@ -105,6 +227,9 @@ export class CityLandmark {
  dispose() {
   this.group.removeFromParent();
   this.group.traverse(object=>object.geometry?.dispose());
-  for(const material of this.materials.values())material.dispose();
+  for(const material of this.materials.values()){
+   material.map?.dispose();
+   material.dispose();
+  }
  }
 }
