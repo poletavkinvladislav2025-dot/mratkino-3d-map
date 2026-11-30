@@ -120,6 +120,157 @@ function addMuseum(group, ring, mesh, box, materials) {
  }
 }
 
+
+function addCinema(group, ring, mesh, box, materials) {
+ // The short southeast edge of OSM way 155236559 faces Metallurgists' Square.
+ const corners = [ring[2],ring[1],ring[0],ring[3]];
+ const [frontStart,frontEnd,backEnd,backStart] = corners;
+ const white = 0xe9dfca;
+ const gold = 0xd3a368;
+ const green = 0xb3c468;
+ const base = 0x285938;
+ const slate = 0x655e56;
+ const roof = 0x5e6264;
+ const glass = 0x657984;
+ const door = 0x4b372d;
+ const lerp = (a,b,t) => a.map((value,i) => value+(b[i]-value)*t);
+ const distance = (a,b) => Math.hypot(b[0]-a[0],b[1]-a[1]);
+ const width = distance(frontStart,frontEnd);
+ const porticoDepth = 2.45;
+ const left = lerp(frontStart,frontEnd,.26);
+ const right = lerp(frontStart,frontEnd,.74);
+ const recess = point => {
+  const length = distance(frontStart,backStart);
+  return point.map((value,i) => value+(backStart[i]-frontStart[i])*porticoDepth/length);
+ };
+ const walls = [frontStart,left,recess(left),recess(right),right,frontEnd,backEnd,backStart];
+ const extrude = (outline,bottom,top,color) => {
+  const shape = new T.Shape(outline.map(([x,y]) => new T.Vector2(x,y)));
+  mesh(group,new T.ExtrudeGeometry(shape,{depth:top-bottom,bevelEnabled:false}),color,0,0,bottom);
+ };
+ const eaves = 12.1;
+ extrude(walls,-.35,.55,slate);
+ extrude(walls,.55,3.05,base);
+ extrude(walls,3.05,10.9,green);
+ extrude(corners,10.9,eaves,green);
+ const innerRoof = corners.map(([x,y]) => [x*.96,y*.98]);
+ extrude(innerRoof,eaves,12.75,green);
+ extrude(innerRoof.map(([x,y]) => [x*1.015,y*1.009]),12.75,12.88,white);
+ extrude(innerRoof,12.88,12.99,roof);
+
+ const facade = (a,b) => {
+  const face = new T.Group();
+  face.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,0);
+  face.rotation.z = Math.atan2(b[1]-a[1],b[0]-a[0]);
+  group.add(face);
+  return face;
+ };
+ const panel = (face,x,y,z,w,h,fill,trim=white) => {
+  box(face,x,y,z,w,.14,h,trim);
+  box(face,x,y-.09,z,w-.16,.06,h-.16,fill);
+ };
+ const window = (face,x,y,z,w,h) => {
+  panel(face,x,y,z,w,h,glass);
+  box(face,x,y-.128,z,.065,.035,h-.14,white);
+ };
+ const pilaster = (face,x,w) => {
+  box(face,x,-.07,6.77,w,.30,6.9,white);
+  box(face,x,-.13,3.43,w*1.20,.44,.28,gold);
+  box(face,x,-.13,10.16,w*1.15,.46,.64,gold);
+  box(face,x,-.14,10.51,w*1.31,.52,.16,gold);
+ };
+ const column = (face,x,y) => {
+  box(face,x,y,1.63,1.22,1.21,2.91,base);
+  box(face,x,y,3.10,1.43,1.42,.24,white);
+  const shaft = mesh(face,new T.CylinderGeometry(.43,.51,6.6,12),white,x,y,6.65);
+  shaft.rotation.x = Math.PI/2;
+  for(const [z,w,h] of [[3.36,1.19,.28],[10.07,1.03,.44],[10.41,1.3,.24]]){
+   box(face,x,y,z,w,w,h,gold);
+  }
+ };
+
+ for(let i=0;i<4;i++){
+  const a=corners[i], b=corners[(i+1)%4], length=distance(a,b);
+  const face=facade(a,b);
+  for(const [z,depth,height] of [[10.92,.33,.27],[11.71,.50,.28],[12.04,.77,.36]]){
+   box(face,0,-depth*.34,z,length+depth*.7,depth,height,white);
+  }
+  const dentils=Math.round(length/.82);
+  for(let j=0;j<dentils;j++){
+   box(face,((j+.5)/dentils-.5)*length,-.34,11.78,.26,.28,.24,white);
+  }
+  if(i!==0) box(face,0,-.06,3.1,length+.15,.38,.26,white);
+
+  if(i===0){
+   for(const side of [-1,1]){
+    box(face,side*width*.38,-.06,3.1,width*.24+.12,.38,.26,white);
+    for(const offset of [.27,.456]) pilaster(face,side*width*offset,1);
+    column(face,side*width*.169,.57);
+    for(let j=0;j<3;j++){
+     panel(face,side*width*(.30+j*.063),-.08,1.91,width*.052,1.53,[0x845d42,0x593e51,0x876246][j]);
+    }
+   }
+   const inner=facade(recess(left),recess(right));
+   box(inner,0,-.08,3.08,width*.48,.31,.23,white);
+   box(inner,0,-.06,6.84,width*.48,.26,.24,white);
+   panel(inner,0,-.10,1.56,2.03,2.42,door,gold);
+   window(inner,0,-.11,4.38,1.83,1.72);
+   for(const x of [-.16,-.091,.091,.16]) window(inner,x*width,-.09,4.37,.73,1.63);
+   panel(inner,0,-.09,8.08,2.45,1.51,gold);
+   for(let j=0;j<3;j++){
+    const extension=.85-j*.28;
+    box(face,0,(porticoDepth-extension)/2,.10+j*.2,width*(.59-j*.018),
+     porticoDepth+extension,.20,0xa99a83);
+   }
+   if(typeof document !== 'undefined'){
+    const canvas=document.createElement('canvas');
+    canvas.width=512;
+    canvas.height=64;
+    const ctx=canvas.getContext('2d');
+    if(ctx){
+     ctx.fillStyle='#fff0c8';
+     ctx.font='bold 52px serif';
+     ctx.textAlign='center';
+     ctx.textBaseline='middle';
+     ctx.fillText('МЕТАЛЛУРГ',256,33);
+     const texture=new T.CanvasTexture(canvas);
+     texture.colorSpace=T.SRGBColorSpace;
+     const material=new T.MeshStandardMaterial({map:texture,transparent:true,alphaTest:.25});
+     materials.set('cinema-sign',material);
+     const sign=new T.Mesh(new T.PlaneGeometry(width*.55,.69),material);
+     sign.rotation.x=Math.PI/2;
+     sign.position.set(0,-.038,11.34);
+     face.add(sign);
+    }
+   }
+  } else if(i===2){
+   for(const x of [-.46,-.30,.30,.46]) pilaster(face,x*length,1.05);
+   box(face,0,-.05,6.61,length*.14,.17,6.79,white);
+   for(const x of [-.23,-.125,.125,.23]){
+    for(const z of [6.08,9.13]) window(face,x*length,-.08,z,1.20,.91);
+   }
+   for(const x of [-.24,.24]) window(face,x*length,-.08,1.75,1.12,.65);
+   panel(face,length*.054,-.09,1.15,1.29,1.98,door);
+  } else {
+   for(const x of [-.46,-.285,-.171,-.057,.057,.171,.285,.46]) pilaster(face,x*length,.83);
+   for(const x of [-.228,-.114,0,.114,.228]){
+    window(face,x*length,-.09,1.72,1.03,1.13);
+    window(face,x*length,-.09,4.42,1.27,1.68);
+    box(face,x*length,-.16,5.69,1.63,.39,.18,white);
+   }
+   for(const fraction of [-.37,.37]){
+    const x=fraction*length;
+    panel(face,x,-.12,1.49,1.57,2.50,door,gold);
+    for(const z of [4.15,6.21,8.22]) window(face,x,-.10,z,1.29,1.25);
+    for(const side of [-1,1]){
+     const trim=box(face,x+side*.91,-.18,12.40,2.01,.62,.25,white);
+     trim.rotation.y=side*.33;
+    }
+   }
+  }
+ }
+}
+
 export class CityLandmark {
  constructor(scene, plan, {mobile, elevationAt, buildings}) {
   this.group = new T.Group();
@@ -144,6 +295,8 @@ export class CityLandmark {
   const g = this.group;
   if(plan.model==='museum' && buildings?.[0]?.ring.length===5){
    addMuseum(g,buildings[0].ring,mesh,box,materials);
+  } else if(plan.model==='cinema' && buildings?.[0]?.ring.length===5){
+   addCinema(g,buildings[0].ring,mesh,box,materials);
   } else if(buildings?.length){
    const height={houses:8,cinema:12,palace:13,museum:8}[plan.model];
    const color={houses:0x944d40,cinema:0x90ae8d,palace:0xd2be9d,museum:0xc7b6a1}[plan.model];
