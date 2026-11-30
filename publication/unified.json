@@ -1,8 +1,8 @@
 {
-  "previewRef": "2e39c30ee74cd2a35145eae4c4075c370d60d499",
+  "previewRef": "97b2573bfe25c6a447099159732ba10001488793",
   "publicPath": "/mratkino-3d-map/preview/unified/",
   "workflow": "unified.yml",
-  "change": "Move the Beloretsk tower entrance to the west face and refine details from the owner photo.",
-  "validated": "Entrance side compared with the photograph and mapped approach. Workflow runs unit tests and production build.",
+  "change": "Unify city landmark visibility and detail zooms and animate fountain jets with effects.",
+  "validated": "Changed source syntax checked. Unit checks and production build run in release workflow.",
   "reason": "Use a fresh main dispatch SHA to distinguish the Pages release."
 }
