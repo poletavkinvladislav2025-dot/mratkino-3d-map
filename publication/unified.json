@@ -1,8 +1,8 @@
 {
-  "previewRef": "e26033a6726a4f7af02759d88f56695dae14e153",
+  "previewRef": "69794bf1e16bb4859d86a1ce0f10f6b50759b4b7",
   "publicPath": "/mratkino-3d-map/preview/unified/",
   "workflow": "unified.yml",
-  "change": "Rebuild the museum on its mapped footprint and load 3D details when the Tilda map is visible.",
-  "validated": "Source syntax, footprint orientation and desktop museum appearance checked. Workflow runs unit checks and build.",
+  "change": "Reconstruct Metallurg cinema from owner photographs with its entrance facing the square.",
+  "validated": "Source syntax, mapped dimensions and facade orientation checked. Publication runs unit tests and production build.",
   "reason": "Use a fresh main dispatch SHA to distinguish the Pages release."
 }
