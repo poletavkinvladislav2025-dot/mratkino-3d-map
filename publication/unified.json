@@ -1,8 +1,8 @@
 {
-  "previewRef": "26177b50c80e2ebf062be7164358abef2a475edd",
+  "previewRef": "7e68f6d998d0d1c5aa6e00df9fb5b58821257c28",
   "publicPath": "/mratkino-3d-map/preview/unified/",
   "workflow": "unified.yml",
-  "change": "Model the existing fountain from its OSM outline and a summer photograph.",
-  "validated": "Source syntax and OSM corners checked. Publication runs unit tests and production build.",
+  "change": "Publish the photo-based fountain with the full rim above the map terrain.",
+  "validated": "Model rendered beside the cinema. Terrain elevation correction syntax checked.",
   "reason": "Use a fresh main dispatch SHA to distinguish the Pages release."
 }
