@@ -1,7 +1,7 @@
 import * as T from 'three';
 
 
-function addMuseum(group, ring, mesh, box, materials) {
+function addMuseum(group, ring, mesh, box, materials, detailed) {
  // OSM way 155182877: the southeast long wall faces the museum approach.
  const corners = ring.slice(0,4);
  const eaves = 8.4;
@@ -50,7 +50,7 @@ function addMuseum(group, ring, mesh, box, materials) {
   for(const offset of bays){
    const x = offset*width;
    if(i===0) box(face,x,-.045,4.54,width*.073,.14,7.25,siding);
-   for(const z of [2.55,6.02]) glazing(face,x,-.15,z,i===0?width*.054:1.35,2.12);
+   if(detailed) for(const z of [2.55,6.02]) glazing(face,x,-.15,z,i===0?width*.054:1.35,2.12);
   }
   if(i!==0) continue;
 
@@ -72,7 +72,7 @@ function addMuseum(group, ring, mesh, box, materials) {
    slope.rotation.y=side*Math.atan2(peak-gableEaves,gableWidth/2);
   }
 
-  if(typeof document !== 'undefined'){
+  if(detailed && typeof document !== 'undefined'){
    const canvas=document.createElement('canvas');
    canvas.width=256;
    canvas.height=64;
@@ -121,7 +121,7 @@ function addMuseum(group, ring, mesh, box, materials) {
 }
 
 
-function addCinema(group, ring, mesh, box, materials) {
+function addCinema(group, ring, mesh, box, materials, detailed) {
  // The short southeast edge of OSM way 155236559 faces Metallurgists' Square.
  const corners = [ring[2],ring[1],ring[0],ring[3]];
  const [frontStart,frontEnd,backEnd,backStart] = corners;
@@ -195,7 +195,7 @@ function addCinema(group, ring, mesh, box, materials) {
   for(const [z,depth,height] of [[10.92,.33,.27],[11.71,.50,.28],[12.04,.77,.36]]){
    box(face,0,-depth*.34,z,length+depth*.7,depth,height,white);
   }
-  const dentils=Math.round(length/.82);
+  const dentils=detailed?Math.round(length/.82):0;
   for(let j=0;j<dentils;j++){
    box(face,((j+.5)/dentils-.5)*length,-.34,11.78,.26,.28,.24,white);
   }
@@ -206,7 +206,7 @@ function addCinema(group, ring, mesh, box, materials) {
     box(face,side*width*.38,-.06,3.1,width*.24+.12,.38,.26,white);
     for(const offset of [.27,.456]) pilaster(face,side*width*offset,1);
     column(face,side*width*.169,.57);
-    for(let j=0;j<3;j++){
+    if(detailed) for(let j=0;j<3;j++){
      panel(face,side*width*(.30+j*.063),-.08,1.91,width*.052,1.53,[0x845d42,0x593e51,0x876246][j]);
     }
    }
@@ -214,15 +214,15 @@ function addCinema(group, ring, mesh, box, materials) {
    box(inner,0,-.08,3.08,width*.48,.31,.23,white);
    box(inner,0,-.06,6.84,width*.48,.26,.24,white);
    panel(inner,0,-.10,1.56,2.03,2.42,door,gold);
-   window(inner,0,-.11,4.38,1.83,1.72);
-   for(const x of [-.16,-.091,.091,.16]) window(inner,x*width,-.09,4.37,.73,1.63);
+   if(detailed) window(inner,0,-.11,4.38,1.83,1.72);
+   if(detailed) for(const x of [-.16,-.091,.091,.16]) window(inner,x*width,-.09,4.37,.73,1.63);
    panel(inner,0,-.09,8.08,2.45,1.51,gold);
    for(let j=0;j<3;j++){
     const extension=.85-j*.28;
     box(face,0,(porticoDepth-extension)/2,.10+j*.2,width*(.59-j*.018),
      porticoDepth+extension,.20,0xa99a83);
    }
-   if(typeof document !== 'undefined'){
+   if(detailed && typeof document !== 'undefined'){
     const canvas=document.createElement('canvas');
     canvas.width=512;
     canvas.height=64;
@@ -243,7 +243,7 @@ function addCinema(group, ring, mesh, box, materials) {
      face.add(sign);
     }
    }
-  } else if(i===2){
+  } else if(detailed&&i===2){
    for(const x of [-.46,-.30,.30,.46]) pilaster(face,x*length,1.05);
    box(face,0,-.05,6.61,length*.14,.17,6.79,white);
    for(const x of [-.23,-.125,.125,.23]){
@@ -251,7 +251,7 @@ function addCinema(group, ring, mesh, box, materials) {
    }
    for(const x of [-.24,.24]) window(face,x*length,-.08,1.75,1.12,.65);
    panel(face,length*.054,-.09,1.15,1.29,1.98,door);
-  } else {
+  } else if(detailed){
    for(const x of [-.46,-.285,-.171,-.057,.057,.171,.285,.46]) pilaster(face,x*length,.83);
    for(const x of [-.228,-.114,0,.114,.228]){
     window(face,x*length,-.09,1.72,1.03,1.13);
@@ -272,7 +272,7 @@ function addCinema(group, ring, mesh, box, materials) {
 }
 
 export class CityLandmark {
- constructor(scene, plan, {mobile, elevationAt, buildings}) {
+ constructor(scene, plan, {mobile, elevationAt, buildings, detailed=true}) {
   this.group = new T.Group();
   this.group.name = plan.id;
   this.elapsed = 0;
@@ -294,9 +294,9 @@ export class CityLandmark {
   };
   const g = this.group;
   if(plan.model==='museum' && buildings?.[0]?.ring.length===5){
-   addMuseum(g,buildings[0].ring,mesh,box,materials);
+   addMuseum(g,buildings[0].ring,mesh,box,materials,detailed);
   } else if(plan.model==='cinema' && buildings?.[0]?.ring.length===5){
-   addCinema(g,buildings[0].ring,mesh,box,materials);
+   addCinema(g,buildings[0].ring,mesh,box,materials,detailed);
   } else if(buildings?.length){
    const height={houses:8,cinema:12,palace:13,museum:8}[plan.model];
    const color={houses:0x944d40,cinema:0x90ae8d,palace:0xd2be9d,museum:0xc7b6a1}[plan.model];
@@ -331,8 +331,8 @@ export class CityLandmark {
      round(car,x,y,.32,.32,.14,.32,0x202226,0);
     return car;
    };
-   this.cars=[createCar(0xd4a94b),createCar(0xc35243),...(mobile?[]:[createCar(0x7793af)])];
-   for(let i=0;i<(mobile?2:4);i++) {
+   if(detailed) this.cars=[createCar(0xd4a94b),createCar(0xc35243),...(mobile?[]:[createCar(0x7793af)])];
+   for(let i=0;i<(detailed&&!mobile?4:2);i++) {
     const car=createCar(i%2?0x99624d:0xb6bbb9);
     car.position.set(-44+i*6,10,elevationAt(-44+i*6,10));
    }
@@ -362,6 +362,7 @@ export class CityLandmark {
    mesh(g,new T.ExtrudeGeometry(rim,{depth:baseZ+.84-foundationZ,bevelEnabled:false}),0xcbb98e,0,0,foundationZ);
    mesh(g,new T.ShapeGeometry(new T.Shape(inside)),0x508b9c,0,0,baseZ+.67);
 
+   if(detailed){
    const jets=new T.BufferGeometry();
    const positions=[];
    const addPlume=(x,y,height,radius)=>{
@@ -370,7 +371,7 @@ export class CityLandmark {
     for(let i=0;i<rings.length-1;i++){
      const vertex=(ring,j)=>{
       const [level,width]=rings[ring], angle=j*2*Math.PI/sides;
-      return [x+Math.cos(angle)*width,y+Math.sin(angle)*width,baseZ+.66+level*height];
+      return [x+Math.cos(angle)*width,y+Math.sin(angle)*width,level*height];
      };
      for(let j=0;j<sides;j++){
       const a=vertex(i,j),b=vertex(i,j+1),c=vertex(i+1,j+1),d=vertex(i+1,j);
@@ -385,7 +386,8 @@ export class CityLandmark {
    }
    jets.setAttribute('position',new T.Float32BufferAttribute(positions,3));
    jets.computeVertexNormals();
-   mesh(g,jets,0xccebf1,0,0,0);
+   this.fountainJets=mesh(g,jets,0xccebf1,0,0,baseZ+.66);
+   }
   } else {
    const steel=plan.model==='steelworker';
    const color=steel?0x78736a:0x594c36;
@@ -404,8 +406,9 @@ export class CityLandmark {
   this.materials=materials;
  }
  update(dt) {
-  if(!this.cars.length)return;
+  if(!this.cars.length&&!this.fountainJets)return;
   this.elapsed+=dt;
+  if(this.fountainJets)this.fountainJets.scale.z=1+.12*Math.sin(this.elapsed*2.5);
   for(const [index,car] of this.cars.entries()){
    const theta=this.elapsed*(.16+index*.016)+index*2.15;
    const x=57*Math.cos(theta),y=5.2*Math.sin(theta);

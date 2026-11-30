@@ -19,7 +19,7 @@ function woodTexture(){
  const t=new T.DataTexture(data,n,n);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(4,3);t.needsUpdate=true;return t;
 }
 export class WaterTowerModel{
- constructor(scene){this.group=new T.Group();this.group.name='beloretsk-water-tower';this.resources=new Set();this.batches=new Map();this.create();scene.add(this.group);}
+ constructor(scene,detailed=true){this.detailed=detailed;this.group=new T.Group();this.group.name='beloretsk-water-tower';this.resources=new Set();this.batches=new Map();this.create(detailed);scene.add(this.group);}
  material(color,extra={}){const m=new T.MeshLambertMaterial({color,side:T.DoubleSide,flatShading:true,...extra});this.resources.add(m);return m;}
  add(g,m){if(g.index){const n=g.toNonIndexed();g.dispose();g=n;}if(!this.batches.has(m))this.batches.set(m,[]);this.batches.get(m).push(g);}
  box(x,y,z,w,d,h,m,angle=0){this.add(new T.BoxGeometry(w,d,h).rotateZ(angle).translate(x,y,z),m);}
@@ -29,12 +29,16 @@ export class WaterTowerModel{
  faceBox(x,z,w,h,depth,angle,r,m){this.add(new T.BoxGeometry(w,depth,h).translate(x,-r,z).rotateZ(angle),m);}
  arch(w,h){const s=new T.Shape();s.moveTo(-w/2,0);s.lineTo(w/2,0);s.lineTo(w/2,h-w*.6);s.quadraticCurveTo(w/2,h-w*.22,0,h);s.quadraticCurveTo(-w/2,h-w*.22,-w/2,h-w*.6);s.closePath();return s;}
  outline(w,h,angle,r,z,m,thickness=.045){const pts=this.arch(w,h).getPoints(8);for(let i=1;i<pts.length;i++){const at=p=>new T.Vector3(p.x,-r,z+p.y).applyAxisAngle(new T.Vector3(0,0,1),angle).toArray();this.rod(at(pts[i-1]),at(pts[i]),thickness,m);}}
- create(){
-  const texture=brickTexture(),boards=woodTexture();this.resources.add(texture);this.resources.add(boards);const brick=this.material(0xffffff,{map:texture}),trim=this.material(0xba7858),stone=this.material(0xc7bcaa),wood=this.material(0xffffff,{map:boards}),darkWood=this.material(0x49372d),roof=this.material(0x564448),metal=this.material(0x373737),glass=this.material(0x273b3d),door=this.material(0x714228),light=this.material(0xc49d69);
+ create(detailed){
+  const texture=detailed?brickTexture():null,boards=detailed?woodTexture():null;
+  if(texture)this.resources.add(texture);
+  if(boards)this.resources.add(boards);
+  const brick=this.material(detailed?0xffffff:0xa25037,{map:texture}),trim=this.material(0xba7858),stone=this.material(0xc7bcaa),wood=this.material(detailed?0xffffff:0xa26635,{map:boards}),darkWood=this.material(0x49372d),roof=this.material(0x564448),metal=this.material(0x373737),glass=this.material(0x273b3d),door=this.material(0x714228),light=this.material(0xc49d69);
   this.octagon(2.82,.95,-.3,stone);this.octagon(2.65,14.45,.65,brick,2.46);this.octagon(2.62,.24,14.95,trim);this.octagon(2.7,.25,15.19,stone);this.octagon(2.7,.73,15.44,light,2.78);this.octagon(2.78,.27,16.17,darkWood,4.15);this.octagon(4.15,.24,16.44,darkWood);
   this.octagon(2.68,.17,15.51,light);this.octagon(2.82,.17,16.21,trim);
   this.octagon(4.03,4.05,16.68,wood);this.octagon(4.2,.18,20.73,darkWood);this.octagon(4.55,1.3,20.91,roof,.95);
   this.octagon(1.01,1.8,22.21,wood);this.octagon(1.25,.65,24.01,roof,0);this.rod([0,0,24.6],[0,0,25],.027,metal);
+  if(detailed){
   for(let i=0;i<8;i++){
    const a=i*OCT,r=2.65*Math.cos(Math.PI/8),upper=4.03*Math.cos(Math.PI/8),corner=a+Math.PI/8;
    // Narrow pilasters and pointed recesses articulate each brick face.
@@ -74,6 +78,7 @@ export class WaterTowerModel{
   const segments={1:[1,2],9:[0,1,2,3,5,6],6:[0,2,3,4,5,6]};
   const lines=[[0,.3,.16,.025],[.09,.22,.025,.13],[.09,.07,.025,.13],[0,0,.16,.025],[-.09,.07,.025,.13],[-.09,.22,.025,.13],[0,.15,.16,.025]];
   for(const [i,d] of [...'1916'].entries())for(const k of segments[d]){const [x,z,w,h]=lines[k];this.faceBox((i-1.5)*.27+x,14.15+z,w,h,.025,front,r+.2,darkWood);}
+  }
   for(const [m,parts] of this.batches){const g=mergeGeometries(parts);parts.forEach(p=>p.dispose());this.resources.add(g);const mesh=new T.Mesh(g,m);mesh.frustumCulled=false;this.group.add(mesh);}this.batches.clear();
  }
  dispose(){this.resources.forEach(r=>r.dispose());this.resources.clear();this.group.removeFromParent();}
