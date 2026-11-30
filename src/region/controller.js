@@ -77,7 +77,7 @@ export class RegionController{
   h.$('.loading p').textContent='Открываем карту…';h.$('.map').setAttribute('aria-label','Трёхмерная карта Белорецкого района');
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!h.shadowRoot.querySelector('dialog[open]')){this.showCard(false);layerPanel.hidden=true;}},{signal:h.abort});
   document.addEventListener('visibilitychange',()=>this.sync(),{signal:h.abort});
-  this.observer=new IntersectionObserver(entries=>{this.viewportVisible=!!entries[0]?.isIntersecting;if(this.viewportVisible){h.map?.resize();this.sync();}else{this.landscape.sync();this.syncScene();this.updateLoadStatus();}});this.observer.observe(h);
+  this.observer=new IntersectionObserver(entries=>{this.viewportVisible=!!entries[0]?.isIntersecting;if(this.viewportVisible){h.map?.resize();this.sync();}else{this.landscape.sync();this.syncScene();this.updateLoadStatus();}});this.observer.observe(this.embedded?h.$('.map-wrap'):h);
  }
  button(text,label,handler){const b=document.createElement('button');b.type='button';b.textContent=text;b.setAttribute('aria-label',label);b.title=label;b.addEventListener('click',handler);return b;}
  setFilters(patch,{silent=false}={}){
