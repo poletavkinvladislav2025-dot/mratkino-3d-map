@@ -1,8 +1,8 @@
 {
-  "previewRef": "7e68f6d998d0d1c5aa6e00df9fb5b58821257c28",
+  "previewRef": "2e39c30ee74cd2a35145eae4c4075c370d60d499",
   "publicPath": "/mratkino-3d-map/preview/unified/",
   "workflow": "unified.yml",
-  "change": "Publish the photo-based fountain with the full rim above the map terrain.",
-  "validated": "Model rendered beside the cinema. Terrain elevation correction syntax checked.",
+  "change": "Move the Beloretsk tower entrance to the west face and refine details from the owner photo.",
+  "validated": "Entrance side compared with the photograph and mapped approach. Workflow runs unit tests and production build.",
   "reason": "Use a fresh main dispatch SHA to distinguish the Pages release."
 }
