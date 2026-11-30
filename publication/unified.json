@@ -1,8 +1,8 @@
 {
-  "previewRef": "69794bf1e16bb4859d86a1ce0f10f6b50759b4b7",
+  "previewRef": "26177b50c80e2ebf062be7164358abef2a475edd",
   "publicPath": "/mratkino-3d-map/preview/unified/",
   "workflow": "unified.yml",
-  "change": "Reconstruct Metallurg cinema from owner photographs with its entrance facing the square.",
-  "validated": "Source syntax, mapped dimensions and facade orientation checked. Publication runs unit tests and production build.",
+  "change": "Model the existing fountain from its OSM outline and a summer photograph.",
+  "validated": "Source syntax and OSM corners checked. Publication runs unit tests and production build.",
   "reason": "Use a fresh main dispatch SHA to distinguish the Pages release."
 }
