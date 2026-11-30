@@ -346,7 +346,9 @@ export class CityLandmark {
   } else if(plan.model==='square'){
    const corners=plan.fountain.ring.map(plan.frame.toLocal);
    const center=corners[0].map((_,axis)=>corners.reduce((sum,p)=>sum+p[axis],0)/4);
-   const baseZ=elevationAt(...center);
+   const elevations=[center,...corners].map(([x,y])=>elevationAt(x,y));
+   const baseZ=Math.max(...elevations)+.12;
+   const foundationZ=Math.min(...elevations)-.24;
    const interpolate=(a,b,t)=>a.map((value,i)=>value+(b[i]-value)*t);
    const [a,b,c,d]=corners;
    const point=(along,across)=>interpolate(interpolate(a,b,along),interpolate(d,c,along),across);
@@ -357,7 +359,7 @@ export class CityLandmark {
    const rim=new T.Shape(outline(0,0));
    const inside=outline(.012,.042);
    rim.holes.push(new T.Path([...inside].reverse()));
-   mesh(g,new T.ExtrudeGeometry(rim,{depth:1.02,bevelEnabled:false}),0xcbb98e,0,0,baseZ-.18);
+   mesh(g,new T.ExtrudeGeometry(rim,{depth:baseZ+.84-foundationZ,bevelEnabled:false}),0xcbb98e,0,0,foundationZ);
    mesh(g,new T.ShapeGeometry(new T.Shape(inside)),0x508b9c,0,0,baseZ+.67);
 
    const jets=new T.BufferGeometry();
