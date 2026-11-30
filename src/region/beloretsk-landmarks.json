@@ -350,6 +350,28 @@
     ],
     "description": "Пешеходная площадь в центре Белорецка, рядом с кинотеатром «Металлург». В центре ансамбля — фонтан.",
     "sourceUrl": "https://www.belorlib.ru/wp-content/uploads/2023/07/kratkaya-istoriya-beloreczka.pdf",
-    "model": "square"
+    "model": "square",
+    "fountain": {
+      "osmWay": 168719501,
+      "ring": [
+        [
+          58.4094617,
+          53.9678869
+        ],
+        [
+          58.4097134,
+          53.9677245
+        ],
+        [
+          58.4098025,
+          53.9677723
+        ],
+        [
+          58.4095509,
+          53.9679347
+        ]
+      ],
+      "photoReference": "https://nashural.ru/dostoprimechatelnosti-urala/bashkortostan/luchshie-dostoprimechatelnosti-beloretska-v-turisticheskom-marshrute-pamyati-alii-sultanovoj-mobilnoe-prilozhenie-kuda/"
+    }
   }
 ]
