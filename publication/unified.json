@@ -1,8 +1,8 @@
 {
-  "previewRef": "97b2573bfe25c6a447099159732ba10001488793",
+  "previewRef": "6dc7ed339dcc6252e333380f99b179c469ebf703",
   "publicPath": "/mratkino-3d-map/preview/unified/",
   "workflow": "unified.yml",
   "change": "Unify city landmark visibility and detail zooms and animate fountain jets with effects.",
-  "validated": "Changed source syntax checked. Unit checks and production build run in release workflow.",
+  "validated": "Source syntax checked. Updated landscape test viewport fixture and retained existing host interface.",
   "reason": "Use a fresh main dispatch SHA to distinguish the Pages release."
 }
