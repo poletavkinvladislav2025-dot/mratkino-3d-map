@@ -21,6 +21,20 @@ test('native satellite preserves the route, camera, terrain and recovers from pr
 });
 test('one shared imagery choice follows ordinary and 3D modes on desktop and phone',async({page})=>{
  test.setTimeout(180000);await imageryFixture(page);const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route('**/integration/satellite-check.html',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><div class="t-rec"><script defer src="tilda-map-block.js" data-route="rassypnaya-shushpa"></script></div>'}));await page.goto('/integration/satellite-check.html');const h=page.locator('.vb-map-complete'),app=page.frameLocator('.vb-map-complete iframe').locator('mratkino-map');await expect.poll(()=>h.evaluate(e=>!!e.shadowRoot.VisitBeloretskYandex?.getState()),{timeout:90000}).toBe(true);
+ await expect(h.locator('.vb-map-switches')).toContainText('Вид карты');
+ await expect(h.locator('.vb-map-switches')).toContainText('Подложка');
+ for(const width of [1280,390,320]){
+  await page.setViewportSize({width,height:844});
+  const view=await h.getByRole('group',{name:'Способ отображения'}).boundingBox();
+  const basemap=await h.getByRole('group',{name:'Подложка карты'}).boundingBox();
+  const search=await h.getByRole('combobox',{name:'Найти место или маршрут'}).boundingBox();
+  expect(Math.abs(view.y-basemap.y)).toBeLessThan(2);
+  expect(basemap.x-(view.x+view.width)).toBeLessThan(12);
+  expect(basemap.x).toBeGreaterThanOrEqual(view.x+view.width);
+  if(width<=640){expect(search.y).toBeGreaterThan(basemap.y+basemap.height);expect(search.width).toBeGreaterThan(basemap.x+basemap.width-view.x-2);}
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+ }
+ await page.setViewportSize({width:1280,height:844});
  await expect(h.getByRole('button',{name:'Спутник',exact:true})).toBeVisible({timeout:15000});await h.getByRole('button',{name:'Спутник',exact:true}).click();await expect.poll(()=>h.evaluate(e=>e.shadowRoot.VisitBeloretskYandex.getBasemap())).toBe('satellite');
  await expect(h.getByRole('link',{name:'MapTiler',exact:true})).toHaveAttribute('href','https://www.maptiler.com/');
  await h.getByRole('button',{name:'3D-карта',exact:true}).click();await expect(app).toHaveAttribute('data-basemap','satellite',{timeout:90000});await expect(app).toHaveAttribute('data-imagery-status','ready',{timeout:30000});expect(await app.evaluate(e=>e.region.routeId)).toBe('rassypnaya-shushpa');

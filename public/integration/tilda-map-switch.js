@@ -12,31 +12,37 @@
 #vb-map-modes{display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px;margin:0 0 14px;font:13px Arial,sans-serif;color:#234b38}
 #vb-map-modes .vb-mode-group,#vb-map-modes .vb-filter-group{display:flex;gap:4px;align-items:center}
 #vb-map-modes .vb-mode-group{padding:4px;border:1px solid #d2dfd4;border-radius:15px;background:#e8eee7}
-#vb-map-modes button{min-height:44px;padding:8px 14px;border:1px solid transparent;border-radius:10px;color:#29543b;background:transparent;font:inherit;cursor:pointer}
+#vb-map-modes :is(.vb-mode-group,.vb-filter-group) button{min-height:44px;padding:8px 14px;border:1px solid transparent;border-radius:10px;color:#29543b;background:transparent;font:inherit;cursor:pointer}
 #vb-map-modes .vb-mode-group button{font-weight:600}
 #vb-map-modes .vb-mode-group button[aria-pressed=true]{background:#17623f;color:#fff;border-color:#17623f;box-shadow:0 2px 5px #193f2820}
 #vb-map-modes .vb-filter-group button{border-radius:22px;border-color:#d9e4d8;background:#fff}
 #vb-map-modes .vb-filter-group button[aria-pressed=true]{background:#e7efe2;color:#234b38;border-color:#9db798;font-weight:600}
-#vb-map-modes button:hover{background:#dbe6d8}
+#vb-map-modes :is(.vb-mode-group,.vb-filter-group) button:hover{background:#dbe6d8}
 #vb-map-modes .vb-mode-group button[aria-pressed=true]:hover{background:#125333}
 #vb-map-modes button:focus-visible,#vb-map-modes select:focus-visible{outline:3px solid #bd854b;outline-offset:2px}
 #vb-map-modes select{display:none;min-width:0;height:44px;padding:7px;border:1px solid #d4dfd0;border-radius:22px;color:#28503a;background:#fff;font:inherit}
 #vb-map-modes .vb-short{display:none}.vb-unified-root .vb-t1__tabs{display:none!important}
 #vb-map-link-note{font:13px/1.5 Arial,sans-serif;color:#3d604b}#vb-map-link-note:empty{display:none}
 .vb-map-unified-frame{position:absolute;inset:0;width:100%;height:100%;display:block;border:0;z-index:100;background:#f4f7f2}.vb-map-unified-frame[hidden]{display:none!important}.vb-map-unified-3d>:not(.vb-map-unified-frame){visibility:hidden!important;pointer-events:none!important}
-@media(max-width:640px){#vb-map-modes{flex-wrap:nowrap;gap:10px;font-size:12px}#vb-map-modes .vb-filter-group,#vb-map-modes .vb-full{display:none}#vb-map-modes .vb-short{display:inline}#vb-map-modes .vb-mode-group{flex:none}#vb-map-modes button{padding:8px 10px}#vb-map-modes select{display:block;flex:1;width:100%;font-size:16px}}
-@media(max-width:340px){#vb-map-modes{flex-wrap:wrap}#vb-map-modes .vb-mode-group{width:100%}#vb-map-modes .vb-mode-group button{flex:1}#vb-map-modes .vb-full{display:inline}#vb-map-modes .vb-short{display:none}#vb-map-modes select{flex-basis:100%}}`;
+@media(max-width:640px){#vb-map-modes{font-size:12px}#vb-map-modes .vb-filter-group,#vb-map-modes .vb-full{display:none}#vb-map-modes .vb-short{display:inline}#vb-map-modes select{display:block;width:100%;font-size:16px}}`;
   (scope===document?document.head:scope).append(style);
   const origin=new URL(mapURL).origin,url=new URL(mapURL);url.searchParams.set('place',config.place||'all');if(config.route)url.searchParams.set('route',config.route);if(config.autoFit==='false')url.searchParams.set('autoFit','false');url.searchParams.set('embed','1');url.searchParams.set('externalSearch','1');url.searchParams.set('parentOrigin',location.origin);
   const isScoped=config.routeScope==='0'?false:!!(config.route||config.place&&config.place!=='all');
   const bar=document.createElement('div');bar.id='vb-map-modes';bar.setAttribute('aria-label','Режим и объекты карты');
   const modes=document.createElement('div'),filters=document.createElement('div'),select=document.createElement('select');modes.className='vb-mode-group';modes.setAttribute('role','group');modes.setAttribute('aria-label','Способ отображения');filters.className='vb-filter-group';filters.setAttribute('role','group');filters.setAttribute('aria-label','Показать на карте');select.setAttribute('aria-label','Показать на карте');
+  const switches=document.createElement('div');switches.className='vb-map-switches';
+  function labeledSwitch(label,control){
+   const group=document.createElement('div'),caption=document.createElement('span');
+   group.className='vb-switch-field';caption.className='vb-switch-label';caption.textContent=label;caption.setAttribute('aria-hidden','true');
+   group.append(caption,control);switches.append(group);
+  }
+  labeledSwitch('Вид карты',modes);
   const button=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-label',label);b.addEventListener('click',fn);return b;};
   const ordinary=button('Карта',()=>show('yandex')),three=button('3D-карта',()=>show('3d'));
   ordinary.innerHTML='<span class="vb-full">Карта</span><span class="vb-short">Карта</span>';three.innerHTML='<span class="vb-full">3D-карта</span><span class="vb-short">3D</span>';modes.append(ordinary,three);
   const views={places:'Места',stamps:'Где поставить штамп',passport:'Где купить паспорт'},viewButtons={};
   for(const [view,label] of Object.entries(views)){const b=button(label,()=>setView(view));b.dataset.filter=view;filters.append(b);viewButtons[view]=b;const option=document.createElement('option');option.value=view;option.textContent=label;select.append(option);}
-  select.addEventListener('change',()=>setView(select.value));bar.append(modes,filters,select);host.before(bar);bar.after(note);
+  select.addEventListener('change',()=>setView(select.value));bar.append(switches,filters,select);host.before(bar);bar.after(note);
   const children=Array.from(host.children).map(el=>({el,inert:el.inert,aria:el.getAttribute('aria-hidden')}));
   const frame=document.createElement('iframe');frame.className='vb-map-unified-frame';frame.title='3D-карта Visit Beloretsk';frame.allow='fullscreen';frame.allowFullscreen=true;frame.hidden=true;host.append(frame);
   const toSource={malinovaya:'malinovaya1','malinovaya-3':'malinovaya',iremel:'bigIremel','inzerskie-zubchatki':'inzerskieZubchatki','maly-yamantau':'smallYamantau','arvyak-ryaz':'arvyakRyaz','arskiy-kamen':'arskiyKamen','sinie-skaly':'blueSky','kamennaya-rechka':'stoneyRiver'};
@@ -57,15 +63,22 @@
   let nearby=null;
   const trails=document.createElement('details');trails.className='vb-trails';const summary=document.createElement('summary');summary.textContent='Тропы';trails.append(summary);const trailList=document.createElement('div');trailList.className='vb-trails-list';trails.append(trailList);
   overview.innerHTML='<span aria-hidden="true">↺</span><span class="vb-reset-text">Все места</span>';
-  searchBox.append(searchInput,results);searchBar.append(searchBox,overview,trails);host.before(searchBar);
-  const toolbar=document.createElement('div');toolbar.className='vb-map-toolbar';bar.before(toolbar);toolbar.append(bar,searchBar);toolbar.after(note);
-  if(scope.vbImagery){scope.vbImagery.readConfig(new URL('imagery.json',script.src)).then(c=>{if(!c){basemap='scheme';updateBasemap();rememberBasemap();if(mode!=='3d'||ready)applyBasemap();return;}basemapControl=scope.vbImagery.switch(document,selectBasemap);toolbar.append(basemapControl.element);updateBasemap();if(mode!=='3d'||ready)applyBasemap();});}
+  const tools=document.createElement('div');tools.className='vb-map-tools';tools.append(overview,trails);
+  searchBox.append(searchInput,results);searchBar.append(searchBox,tools);bar.append(searchBar);
+  const toolbar=document.createElement('div');toolbar.className='vb-map-toolbar';bar.before(toolbar);toolbar.append(bar);toolbar.after(note);
+  if(scope.vbImagery){scope.vbImagery.readConfig(new URL('imagery.json',script.src)).then(c=>{if(!c){basemap='scheme';updateBasemap();rememberBasemap();if(mode!=='3d'||ready)applyBasemap();return;}basemapControl=scope.vbImagery.switch(document,selectBasemap);labeledSwitch('Подложка',basemapControl.element);updateBasemap();if(mode!=='3d'||ready)applyBasemap();});}
   const uiStyle=document.createElement('style');uiStyle.textContent=`
-.vb-map-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin:0 0 14px;position:relative;z-index:300}
+.vb-map-toolbar{margin:0 0 14px;position:relative;z-index:300}
 .vb-map-toolbar #vb-map-modes,.vb-map-toolbar .vb-map-search{margin:0}
-.vb-map-toolbar #vb-map-modes{gap:10px}
+.vb-map-toolbar #vb-map-modes{gap:10px;align-items:flex-start}
+.vb-map-switches,.vb-map-tools{display:flex;gap:6px;align-items:center}
+.vb-map-switches{flex-wrap:wrap}
+.vb-switch-field{display:flex;flex-direction:column;gap:4px}
+.vb-switch-label{padding-inline:4px;color:#456456;font-size:12px;font-weight:600;line-height:1.3}
 .vb-map-toolbar .vb-map-search{flex:1 1 380px;min-width:min(100%,380px);flex-wrap:wrap}
+@media(min-width:641px){.vb-map-toolbar #vb-map-modes>.vb-filter-group,.vb-map-toolbar #vb-map-modes>.vb-map-search{margin-top:20px}}
 .vb-map-toolbar .vb-search-box{max-width:none;min-width:12rem}
+.vb-map-toolbar .vb-search-results,.vb-map-toolbar .vb-trails-list{z-index:1}
 .vb-map-toolbar .vb-search-box input{height:44px;border-color:#d5ddd6;border-radius:12px;color:#193c30}
 .vb-map-toolbar .vb-search-box input:focus{outline-color:#193c30}
 #vb-map-modes .vb-mode-group{padding:3px;border-color:#d5ddd6;border-radius:12px;background:#eef2ee}
@@ -76,23 +89,31 @@
 #vb-map-modes .vb-filter-group button:is([data-filter=stamps],[data-filter=passport]){background:#f7f0e1;border-color:#e2d2ad;color:#7c5c1b}
 #vb-map-modes .vb-filter-group button:is([data-filter=stamps],[data-filter=passport]):hover{background:#efe3c6}
 #vb-map-modes .vb-filter-group button:is([data-filter=stamps],[data-filter=passport])[aria-pressed=true]{background:#9a7426;border-color:#9a7426;color:#fff}
-.vb-map-toolbar .vb-map-search>button,.vb-map-toolbar .vb-trails summary{min-height:44px;padding:8px 12px;border-color:#d5ddd6;color:#193c30;white-space:nowrap}
+.vb-map-toolbar .vb-map-tools>button,.vb-map-toolbar .vb-trails summary{min-height:44px;padding:8px 12px;border-color:#d5ddd6;color:#193c30;white-space:nowrap}
 .vb-map-toolbar .vb-search-reset,.vb-map-toolbar .vb-near{display:inline-flex;align-items:center;gap:6px;max-width:none}
+@media(min-width:641px){.vb-map-toolbar .vb-search-reset{display:block;max-width:170px}}
 .vb-near:disabled{opacity:.55;cursor:progress}.vb-near-head{margin:0;padding:10px 14px 4px;font:600 12px/1.3 TildaSans,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#7c5c1b}
 .vb-r-map-context{display:none!important}
-.vb-map-toolbar>.vb-basemap-group{order:1}
 @media(max-width:640px){
- .vb-map-toolbar{gap:8px 6px;margin-bottom:10px}
- .vb-map-toolbar #vb-map-modes{flex:1 1 100%}
+ .vb-map-toolbar{margin-bottom:10px}
+ .vb-map-toolbar #vb-map-modes{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'switches switches' 'search search' 'filter tools';gap:8px 6px}
+ .vb-map-switches{grid-area:switches;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));align-items:stretch}
+ .vb-switch-field{min-width:0}
+ .vb-map-switches .vb-mode-group,.vb-map-switches .vb-basemap-group{display:flex}
+ #vb-map-modes .vb-map-switches button{flex:1;min-width:44px;padding-inline:5px}
  .vb-map-toolbar .vb-map-search{display:contents}
- .vb-map-toolbar .vb-search-box{order:-1;flex:0 0 100%;min-width:0}
- .vb-map-toolbar .vb-trails,.vb-map-toolbar .vb-search-reset,.vb-map-toolbar .vb-near{order:1}
+ .vb-map-toolbar .vb-search-box{grid-area:search;min-width:0}
+ .vb-map-toolbar #vb-map-modes select{grid-area:filter}
+ .vb-map-tools{grid-area:tools}
  .vb-map-toolbar .vb-trails{position:static}
  .vb-map-toolbar .vb-trails-list{left:0;right:0;width:auto}
  .vb-map-toolbar .vb-search-reset,.vb-map-toolbar .vb-near{flex:none;width:44px;padding:0;justify-content:center;font-size:18px}
  .vb-map-toolbar .vb-reset-text,.vb-map-toolbar .vb-near-text{display:none}
  .vb-map-toolbar .vb-search-reset{font-size:0;overflow:hidden}
  .vb-map-toolbar .vb-search-reset::before{content:"↺";font-size:18px}
+}
+@media(max-width:360px){
+ .vb-map-toolbar #vb-map-modes{grid-template-areas:'switches switches' 'search search' 'filter filter' 'tools tools'}
 }
 `;(scope===document?document.head:scope).append(uiStyle);
   // Invitation to the 3D map: a relief thumbnail over the ordinary map; the heavy 3D map loads only on click.
