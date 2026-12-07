@@ -113,7 +113,26 @@ export class RegionController{
  // Route names belong to the clicked feature; keep the former bottom strip empty.
  refreshLegend(){const legend=this.host.$('.legend');if(legend){legend.hidden=true;legend.replaceChildren();}}
  applySeason(){const m=this.host.map;if(!m?.getLayer('snow'))return;m.setPaintProperty('snow','background-color',this.season==='summer'?'#d3d8bd':'#edf2ec');if(m.getLayer('region-surfaces'))m.setPaintProperty('region-surfaces','fill-opacity',this.season==='summer'?.72:.48);this.landscape.scene?.setSeason(this.season);}
- setupSearch(){const h=this.host,p=document.createElement('section');p.className='place-search';p.hidden=true;const input=document.createElement('input');input.type='search';input.placeholder='Название места';input.setAttribute('aria-label','Поиск по названию');const list=document.createElement('div');list.className='search-results';const render=()=>{list.replaceChildren();for(const place of [CITY,...PLACES].filter(p=>p.coordinates&&placeVisible(p,this.filters)&&(p.name+' '+(p.address||'')).toLocaleLowerCase('ru').includes(input.value.toLocaleLowerCase('ru')))){const b=this.button(place.name,place.name,()=>{p.hidden=true;this.searchToggle.setAttribute('aria-expanded','false');this.choose(place.id);});list.append(b);}};input.addEventListener('input',render);p.append(input,list);h.$('.shell').append(p);this.searchPanel=p;this.searchInput=input;this.renderSearch=render;render();}
+ setupSearch(){
+  const panel=document.createElement('section');panel.className='place-search';panel.hidden=true;
+  const input=document.createElement('input');input.type='search';input.placeholder='Название места';input.setAttribute('aria-label','Поиск по названию');
+  const list=document.createElement('div');list.className='search-results';
+  const render=()=>{
+   const query=input.value.toLocaleLowerCase('ru');
+   const places=[CITY,...PLACES].filter(p=>p.coordinates&&placeVisible(p,this.filters)&&`${p.name} ${p.address||''}`.toLocaleLowerCase('ru').includes(query));
+   list.replaceChildren();
+   for(const place of places){
+    list.append(this.button(place.name,place.name,()=>{
+     panel.hidden=true;
+     this.searchToggle.setAttribute('aria-expanded','false');
+     this.searchToggle.focus({preventScroll:true});
+     this.choose(place.id);
+    }));
+   }
+  };
+  input.addEventListener('input',render);panel.append(input,list);this.host.$('.shell').append(panel);
+  this.searchPanel=panel;this.searchInput=input;this.renderSearch=render;render();
+ }
  about(){this.host.$('dialog').innerHTML=`<header><h2>О карте</h2><button type="button" data-action="close-dialog" aria-label="Закрыть">×</button></header>
   <p>Рельеф и география Южного Урала. Зимнее оформление постоянно; оно не показывает текущую погоду. Люди, движение подъёмников и сосны высотой 20–30 м — иллюстрация, а не наблюдение в реальном времени.</p>
   <h3>Трассы и точность</h3><p class="source-counts"></p><p>Линии и разрывы трасс сохранены из OpenStreetMap. Статусы открытия, паспортные длины и перепады без подтверждения не показаны. Ширина катания в Абзаково приблизительная, по просекам OSM; точных границ трасс нет.</p>

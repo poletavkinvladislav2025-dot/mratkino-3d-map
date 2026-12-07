@@ -1,6 +1,6 @@
 # Satellite basemap for both existing maps
 
-Status: implemented, disabled until the owner configures a licensed imagery account. No satellite provider key is bundled. The existing schematic map remains the default; without a valid configuration, the unavailable switch is hidden.
+Status: enabled for the unified map with the owner's public browser key. The schematic map remains the default. Without a valid configuration, the satellite switch is hidden.
 
 ## Activate MapTiler
 
@@ -8,7 +8,7 @@ Status: implemented, disabled until the owner configures a licensed imagery acco
 2. Create a **public browser key** restricted to the actual hosts: `visitbeloretsk.ru`, any used `www` hostname, and `poletavkinvladislav2025-dot.github.io`. Use the provider's allowed-origin/HTTP-referrer settings for each host, including iframe requests originating from GitHub Pages.
 3. Edit `public/integration/imagery.json`: retain `schemaVersion: 1`, `provider: "maptiler"`; set `enabled: true` and `publicKey` to this restricted browser key. This file is public by design. Never put account passwords or secret server tokens here.
 4. Run the build and checks, then publish the existing unified release. No replacement Tilda block, map URL or route IDs are needed.
-5. Verify real imagery at Mраткино, Малиновая and Айгир, including close zoom, licensing attribution, terrain alignment, desktop/mobile controls and both modes. Imagery date/resolution and terrain resolution are separate; adding photography does not improve the DEM. This geographical quality check is pending the owner's key.
+5. Verify real imagery at Мраткино, Малиновая and Айгир, including close zoom, licensing attribution, terrain alignment, desktop/mobile controls and both modes. Imagery date/resolution and terrain resolution are separate; adding photography does not improve the DEM.
 
 The raster endpoint uses MapTiler Satellite v2 TileJSON; provider attribution is taken from TileJSON and the official MapTiler logo is shown while imagery is visible. Base OSM/DEM attribution remains intact. Do not substitute another provider without reviewing its documented API and use terms.
 

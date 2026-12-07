@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
   "provider": "maptiler",
-  "enabled": false,
-  "publicKey": ""
+  "enabled": true,
+  "publicKey": "fehE4JEcWkWWmzIgTkdJ"
 }
