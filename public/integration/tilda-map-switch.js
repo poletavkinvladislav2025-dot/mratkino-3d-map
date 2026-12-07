@@ -28,6 +28,7 @@
 @media(max-width:340px){#vb-map-modes{flex-wrap:wrap}#vb-map-modes .vb-mode-group{width:100%}#vb-map-modes .vb-mode-group button{flex:1}#vb-map-modes .vb-full{display:inline}#vb-map-modes .vb-short{display:none}#vb-map-modes select{flex-basis:100%}}`;
   (scope===document?document.head:scope).append(style);
   const origin=new URL(mapURL).origin,url=new URL(mapURL);url.searchParams.set('place',config.place||'all');if(config.route)url.searchParams.set('route',config.route);if(config.autoFit==='false')url.searchParams.set('autoFit','false');url.searchParams.set('embed','1');url.searchParams.set('externalSearch','1');url.searchParams.set('parentOrigin',location.origin);
+  const isScoped=config.routeScope==='0'?false:!!(config.route||config.place&&config.place!=='all');
   const bar=document.createElement('div');bar.id='vb-map-modes';bar.setAttribute('aria-label','Режим и объекты карты');
   const modes=document.createElement('div'),filters=document.createElement('div'),select=document.createElement('select');modes.className='vb-mode-group';modes.setAttribute('role','group');modes.setAttribute('aria-label','Способ отображения');filters.className='vb-filter-group';filters.setAttribute('role','group');filters.setAttribute('aria-label','Показать на карте');select.setAttribute('aria-label','Показать на карте');
   const button=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-label',label);b.addEventListener('click',fn);return b;};
@@ -50,23 +51,21 @@
 
   const searchBar=document.createElement('div');searchBar.className='vb-map-search';
   const searchBox=document.createElement('div');searchBox.className='vb-search-box';
-  const searchInput=document.createElement('input');searchInput.type='search';searchInput.placeholder='Найти место или маршрут…';searchInput.setAttribute('aria-label','Найти место или маршрут');searchInput.setAttribute('role','combobox');searchInput.setAttribute('aria-autocomplete','list');searchInput.setAttribute('aria-expanded','false');searchInput.setAttribute('aria-controls','vb-search-results');searchInput.autocomplete='off';
+  const searchInput=document.createElement('input');searchInput.type='search';searchInput.placeholder='Место или маршрут';searchInput.setAttribute('aria-label','Найти место или маршрут');searchInput.setAttribute('role','combobox');searchInput.setAttribute('aria-autocomplete','list');searchInput.setAttribute('aria-expanded','false');searchInput.setAttribute('aria-controls','vb-search-results');searchInput.autocomplete='off';
   const results=document.createElement('div');results.id='vb-search-results';results.className='vb-search-results';results.setAttribute('role','listbox');results.setAttribute('aria-label','Места и маршруты');results.hidden=true;
-  const overview=button('Все места',()=>{if(scopedPlace()){chooseRoute(selectedRoute||config.route);return;}selected=null;selectedRoute=null;pendingFocus=true;searchInput.value='';closeSearch();draw();if(mode==='3d'){if(ready&&!layoutPending)apply3D();}else applyYandex(true);});overview.className='vb-search-reset';overview.setAttribute('aria-label','Общий вид карты');
+  const overview=button('Все места',()=>{if(isScoped){chooseRoute(selectedRoute||config.route);return;}resetView(view);});overview.className='vb-search-reset';overview.setAttribute('aria-label','Общий вид карты');
   let nearby=null;
   const trails=document.createElement('details');trails.className='vb-trails';const summary=document.createElement('summary');summary.textContent='Тропы';trails.append(summary);const trailList=document.createElement('div');trailList.className='vb-trails-list';trails.append(trailList);
   overview.innerHTML='<span aria-hidden="true">↺</span><span class="vb-reset-text">Все места</span>';
   searchBox.append(searchInput,results);searchBar.append(searchBox,overview,trails);host.before(searchBar);
-  // One compact toolbar: view switch, filters, search and reset.
-  if(matchMedia('(max-width:640px)').matches)searchInput.placeholder='Место или маршрут…';
   const toolbar=document.createElement('div');toolbar.className='vb-map-toolbar';bar.before(toolbar);toolbar.append(bar,searchBar);toolbar.after(note);
   if(scope.vbImagery){scope.vbImagery.readConfig(new URL('imagery.json',script.src)).then(c=>{if(!c){basemap='scheme';updateBasemap();rememberBasemap();if(mode!=='3d'||ready)applyBasemap();return;}basemapControl=scope.vbImagery.switch(document,selectBasemap);toolbar.append(basemapControl.element);updateBasemap();if(mode!=='3d'||ready)applyBasemap();});}
   const uiStyle=document.createElement('style');uiStyle.textContent=`
 .vb-map-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin:0 0 14px;position:relative;z-index:300}
 .vb-map-toolbar #vb-map-modes,.vb-map-toolbar .vb-map-search{margin:0}
 .vb-map-toolbar #vb-map-modes{gap:10px}
-.vb-map-toolbar .vb-map-search{flex:1 1 380px;min-width:0}
-.vb-map-toolbar .vb-search-box{max-width:none}
+.vb-map-toolbar .vb-map-search{flex:1 1 380px;min-width:min(100%,380px);flex-wrap:wrap}
+.vb-map-toolbar .vb-search-box{max-width:none;min-width:12rem}
 .vb-map-toolbar .vb-search-box input{height:44px;border-color:#d5ddd6;border-radius:12px;color:#193c30}
 .vb-map-toolbar .vb-search-box input:focus{outline-color:#193c30}
 #vb-map-modes .vb-mode-group{padding:3px;border-color:#d5ddd6;border-radius:12px;background:#eef2ee}
@@ -81,7 +80,20 @@
 .vb-map-toolbar .vb-search-reset,.vb-map-toolbar .vb-near{display:inline-flex;align-items:center;gap:6px;max-width:none}
 .vb-near:disabled{opacity:.55;cursor:progress}.vb-near-head{margin:0;padding:10px 14px 4px;font:600 12px/1.3 TildaSans,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#7c5c1b}
 .vb-r-map-context{display:none!important}
-@media(max-width:640px){.vb-map-toolbar{gap:8px;margin-bottom:10px}.vb-map-toolbar #vb-map-modes{flex:1 1 100%}.vb-map-toolbar .vb-map-search{flex:1 1 100%;flex-wrap:nowrap;gap:6px}.vb-map-toolbar .vb-search-box{flex:1 1 auto;min-width:0}.vb-map-toolbar .vb-search-reset,.vb-map-toolbar .vb-near{flex:none;width:44px;padding:0;justify-content:center;font-size:18px}.vb-map-toolbar .vb-reset-text,.vb-map-toolbar .vb-near-text{display:none}.vb-map-toolbar .vb-search-reset{font-size:0;overflow:hidden}.vb-map-toolbar .vb-search-reset::before{content:"↺";font-size:18px}}
+.vb-map-toolbar>.vb-basemap-group{order:1}
+@media(max-width:640px){
+ .vb-map-toolbar{gap:8px 6px;margin-bottom:10px}
+ .vb-map-toolbar #vb-map-modes{flex:1 1 100%}
+ .vb-map-toolbar .vb-map-search{display:contents}
+ .vb-map-toolbar .vb-search-box{order:-1;flex:0 0 100%;min-width:0}
+ .vb-map-toolbar .vb-trails,.vb-map-toolbar .vb-search-reset,.vb-map-toolbar .vb-near{order:1}
+ .vb-map-toolbar .vb-trails{position:static}
+ .vb-map-toolbar .vb-trails-list{left:0;right:0;width:auto}
+ .vb-map-toolbar .vb-search-reset,.vb-map-toolbar .vb-near{flex:none;width:44px;padding:0;justify-content:center;font-size:18px}
+ .vb-map-toolbar .vb-reset-text,.vb-map-toolbar .vb-near-text{display:none}
+ .vb-map-toolbar .vb-search-reset{font-size:0;overflow:hidden}
+ .vb-map-toolbar .vb-search-reset::before{content:"↺";font-size:18px}
+}
 `;(scope===document?document.head:scope).append(uiStyle);
   // Invitation to the 3D map: a relief thumbnail over the ordinary map; the heavy 3D map loads only on click.
   const teaser=document.createElement('button');teaser.type='button';teaser.className='vb-3d-teaser';teaser.setAttribute('aria-label','Посмотреть горы в 3D');
@@ -98,7 +110,7 @@
 .vb-3d-teaser:hover{transform:translateY(-2px)}.vb-3d-teaser:focus-visible{outline:3px solid #bd854b;outline-offset:2px}
 .vb-3d-teaser img{display:block;width:100%;height:96px;object-fit:cover}
 .vb-3d-teaser span{display:flex;justify-content:space-between;align-items:center;padding:9px 12px}
-.vb-t1__map:has(.vb-t1__panel--open) .vb-3d-teaser,.vb-t1__map:has(.vb-t1__mcard--visible) .vb-3d-teaser{display:none}
+.vb-t1__map:has(.vb-t1__panel--open,.vb-t1__mcard--visible,.vb-route-detail:not([hidden])) .vb-3d-teaser{display:none}
 .vb-map-stats{margin:6px 0 0!important;font:600 14px/1.4 TildaSans,Arial,sans-serif!important;color:#7c5c1b!important;letter-spacing:.01em}
 @media(max-width:640px){.vb-3d-teaser{top:12px;right:12px;width:auto;flex-direction:row;align-items:center;border-radius:12px}.vb-3d-teaser img{width:44px;height:44px}.vb-3d-teaser span{padding:0 12px;gap:6px;font-size:13px}.vb-map-stats{font-size:13px!important;margin-top:4px!important}}
 `;
@@ -106,7 +118,7 @@
   if(!document.getElementById('vb-header-nav-fix')){const fix=document.createElement('style');fix.id='vb-header-nav-fix';fix.textContent='@media(max-width:1100px){.vb-header__nav{pointer-events:none}}@media(min-width:961px) and (max-width:1100px){.vb-header__menu{pointer-events:auto}}';document.head.append(fix);}
   let resultIndex=-1;
   function closeSearch(){nearby=null;results.hidden=true;searchInput.setAttribute('aria-expanded','false');searchInput.removeAttribute('aria-activedescendant');resultIndex=-1;}
-  function choosePlace(id){if(scopedPlace()){const r=selectedRouteMeta();if(r){chooseRoute(r.id);return;}}selected=id;selectedRoute=null;pendingFocus=false;closeSearch();searchInput.value='';draw();if(mode==='3d'){if(ready&&!layoutPending)apply3D();}else applyYandex(false);}
+  function choosePlace(id){if(scopedPlace()){const r=selectedRouteMeta();if(r){chooseRoute(r.id);return;}}selected=id;clearRoute();pendingFocus=false;closeSearch();searchInput.value='';draw();if(mode==='3d'){if(ready&&!layoutPending)apply3D();}else applyYandex(false);}
   function searchDraw(){
    if(results.hidden)return;results.replaceChildren();resultIndex=-1;searchInput.removeAttribute('aria-activedescendant');
    if(nearby&&!searchInput.value.trim()){const head=document.createElement('p');head.className='vb-near-head';head.textContent='Ближайшие к вам';results.append(head);for(const [i,item] of nearby.entries()){const row=button('',()=>choosePlace(item.id));row.setAttribute('role','option');row.setAttribute('aria-selected','false');row.id='vb-result-'+i;row.tabIndex=-1;const title=document.createElement('strong'),detail=document.createElement('small');title.textContent=item.name;detail.textContent=item.detail;row.append(title,detail);results.append(row);}return;}
@@ -134,30 +146,69 @@
   trails.addEventListener('toggle',()=>{if(trails.open)closeSearch();});
   if(!placeList.length)fetch(new URL('map-catalog.json',script.src)).then(r=>r.json()).then(d=>{placeList=d;draw();}).catch(()=>{});
   const routeCard=document.createElement('section');routeCard.className='vb-route-detail';routeCard.hidden=true;routeCard.setAttribute('aria-label','Описание маршрута');host.append(routeCard);
+  let renderedRoute=null;
   const routeStyle=document.createElement('style');routeStyle.textContent='.vb-route-detail{position:absolute;z-index:250;top:16px;right:16px;width:300px;max-height:calc(100% - 32px);overflow:auto;box-sizing:border-box;padding:20px;border:1px solid #d2dfd4;border-radius:16px;background:#fff;box-shadow:0 6px 24px #234b3820;color:#234b38;font:14px/1.6 Arial,sans-serif}.vb-route-detail h3{font-size:20px;line-height:1.3;margin:0 40px 12px 0}.vb-route-detail p{margin:8px 0}.vb-route-status{padding:10px;border-radius:10px;background:#fff4df}.vb-route-variants{margin-top:14px;border-top:1px solid #d2dfd4;padding-top:10px}.vb-route-variants button{display:block;width:100%;text-align:left}.vb-route-variants button[aria-pressed=true]{background:#e3efdf;border-color:#64866b}.vb-route-parent{font-size:12px;color:#6c7e71;padding-right:30px}.vb-route-detail button{margin:4px 4px 0 0}.vb-route-detail button{min-height:44px;padding:8px 12px;border:1px solid #d2dfd4;border-radius:10px;background:#f3f7ef;color:#234b38;font:inherit;cursor:pointer}.vb-route-detail .vb-route-close{position:absolute;top:6px;right:6px;width:44px;font-size:24px;background:#fff;border:0;margin:0}.vb-route-detail a{display:inline-block;color:#17623f;min-height:44px;padding:8px 0;box-sizing:border-box}.vb-route-detail[hidden]{display:none!important}@media(max-width:640px){.vb-route-detail{top:auto;bottom:12px;left:12px;right:12px;width:auto;max-height:45%;padding:16px}}.vb-map-search{display:flex;align-items:center;gap:10px;margin:0 0 14px;font:14px Arial,sans-serif;color:#234b38;position:relative;z-index:300}.vb-search-box{position:relative;flex:1;max-width:600px;min-width:0}.vb-search-box input{box-sizing:border-box;width:100%;height:48px;border:1px solid #ccdcd0;border-radius:14px;background:#fff;color:#234b38;font:16px Arial,sans-serif;padding:10px 16px}.vb-search-box input:focus{outline:2px solid #17623f;outline-offset:2px}.vb-search-results,.vb-trails-list{position:absolute;top:calc(100% + 8px);left:0;right:0;max-height:min(360px,50dvh);overflow:auto;background:white;border:1px solid #d2dfd4;border-radius:14px;box-shadow:0 12px 32px #234b3826;padding:6px;overscroll-behavior:contain}.vb-search-results[hidden]{display:none}.vb-map-search button,.vb-trails summary{min-height:44px;font:inherit;color:inherit;cursor:pointer;border:1px solid #d2dfd4;border-radius:12px;background:#fff;padding:10px 14px}.vb-search-results button{display:flex;flex-direction:column;gap:5px;text-align:left;width:100%;border:0}.vb-search-results button:hover,.vb-search-results button[aria-selected=true]{background:#edf3e9}.vb-search-results small{color:#6c7e71}.vb-search-results p{padding:12px}.vb-search-reset{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vb-trails{position:relative;flex:none}.vb-trails summary{box-sizing:border-box;list-style:none;display:flex;align-items:center}.vb-trails-list{left:auto;width:260px}.vb-trails-list button{display:block;width:100%;text-align:left;border:0}.vb-place-routes{margin:20px 0 0;border-top:1px solid #e0e8dd;padding-top:16px}.vb-place-routes h4{font-size:15px;margin:0 0 10px}.vb-place-routes button{display:block;width:100%;text-align:left;min-height:44px;border:1px solid #d2dfd4;border-left:4px solid var(--route-color,#17623f);background:#f5f8f2;color:#234b38;border-radius:10px;padding:10px 12px;margin:6px 0;font:14px/1.4 Arial,sans-serif;cursor:pointer}.vb-place-routes button:hover{background:#e7efe2}.vb-place-routes button:focus-visible,.vb-map-search button:focus-visible,.vb-trails summary:focus-visible{outline:3px solid #bd854b;outline-offset:2px}@media(max-width:640px){.vb-map-search{flex-wrap:wrap;gap:8px}.vb-search-box{flex-basis:100%;max-width:none}.vb-search-reset{flex:1;max-width:calc(100% - 85px);text-align:left}.vb-trails-list{width:min(280px,75vw)}.vb-t1__mcard{flex-direction:column;touch-action:pan-y}.vb-t1__mcard-bar{touch-action:none;border-top:0;border-bottom:1px solid #e0e8dd}.vb-t1__mcard-body{max-height:110px;overflow:auto}.vb-t1__mcard:not(.vb-t1__mcard--expanded) .vb-t1__gallery{display:none}.vb-t1__mcard--expanded .vb-t1__mcard-body{max-height:min(48dvh,360px)}.vb-route-detail{max-height:48%}}';(scope===document?document.head:scope).append(routeStyle);
+  routeStyle.textContent+=`
+.vb-t1__map-container{isolation:isolate}
+.vb-route-detail .vb-route-distance{font-weight:600;margin:0 0 8px}
+.vb-route-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.vb-route-actions button{margin:0}
+.vb-route-actions button:first-child{background:#193c30;color:#fff;border-color:#193c30}
+.vb-route-detail details{margin:4px 0 0;padding:0;border-top:1px solid #e0e8dd}
+.vb-route-detail summary{min-height:44px;align-content:center;font-weight:600;cursor:pointer}
+.vb-route-detail summary:focus-visible{outline:2px solid #193c30;outline-offset:-2px}
+@media(max-width:640px){.vb-t1__map .vb-osm-caption{width:max-content;max-width:112px;white-space:normal;overflow-wrap:anywhere;left:6px;top:15px;transform:translateX(-50%);text-align:center}}
+`;
   function selectedRouteMeta(){return routeList.find(r=>r.id===selectedRoute||r.aliases?.includes(selectedRoute));}
-  function scopedPlace(){return (config.route||config.place&&config.place!=='all')?(selectedRouteMeta()?.placeId||config.place):null;}
-  function rememberRoute(id,replace=false){if(!id)return;const r=routeList.find(r=>r.id===id||r.aliases?.includes(id));if(!r?.routeId)return;const u=new URL(location.href);u.searchParams.set('routeId',id);u.searchParams.set('placeId',r.placeId);history[replace?'replaceState':'pushState'](null,'',u);}
-  window.addEventListener('popstate',()=>{const id=new URLSearchParams(location.search).get('routeId');if(id&&routeList.some(r=>r.id===id||r.aliases?.includes(id)))chooseRoute(id,false);});
+  function scopedPlace(){return isScoped?(selectedRouteMeta()?.placeId||config.place):null;}
+  function rememberRoute(id){const r=routeList.find(r=>r.id===id||r.aliases?.includes(id));if(!r?.routeId)return;const u=new URL(location.href);u.searchParams.set('routeId',id);u.searchParams.set('placeId',r.placeId);if(u.href!==location.href)history.pushState(history.state,'',u);}
+  function clearRoute(){
+   selectedRoute=null;
+   if(isScoped)return;
+   const u=new URL(location.href);
+   if(!u.searchParams.has('routeId')&&!u.searchParams.has('placeId'))return;
+   u.searchParams.delete('routeId');
+   u.searchParams.delete('placeId');
+   history.replaceState(history.state,'',u);
+  }
+  window.addEventListener('popstate',()=>{
+   const params=new URLSearchParams(location.search),id=params.get('routeId');
+   if(id&&routeList.some(r=>r.id===id||r.aliases?.includes(id)))chooseRoute(id,false);
+   else if(!id&&!params.has('placeId')&&!isScoped&&selectedRoute)resetView(view);
+  });
   function routeDraw(){
    const current=selectedRouteMeta(),place=current?placeList.find(p=>p.canonicalId===(current.mapPlaceId||current.placeId)):placeList.find(p=>p.id===selected);
    overview.textContent=current||place?'× '+(place?.name||'')+(current?(place?' · ':'')+current.title:''):(view==='places'?'Все места':'Все точки');overview.title='Вернуться к общему виду';
    if(scopedPlace()){overview.textContent='Весь маршрут';overview.setAttribute('aria-label','Показать весь маршрут');filters.style.display='none';select.style.display='none';trails.hidden=true;}
    scope.vbRouteCatalog=routeList;scope.vbRefreshPlaceRoutes?.();searchDraw();
    trailList.replaceChildren();for(const r of routeList.filter(r=>r.placeId==='all'))trailList.append(button(r.title,()=>{trails.open=false;chooseRoute(r.id);}));
-   routeCard.hidden=mode!=='yandex'||!current||view!=='places';if(routeCard.hidden)return;const title=document.createElement('h3'),description=document.createElement('p');title.textContent=current.title;description.textContent=current.description||'';routeCard.replaceChildren();if(place){const parent=document.createElement('p');parent.className='vb-route-parent';parent.textContent=place.name;routeCard.append(parent);}routeCard.append(title,description);
+   routeCard.hidden=mode!=='yandex'||!current||view!=='places';
+   if(routeCard.hidden||renderedRoute===current.id)return;
+   renderedRoute=current.id;
+   const title=document.createElement('h3');title.textContent=current.title;
+   const close=button('×',()=>{if(isScoped){routeCard.hidden=true;return;}clearRoute();adapter()?.setFilter(view);draw();});
+   close.className='vb-route-close';close.setAttribute('aria-label','Закрыть маршрут');routeCard.replaceChildren(title,close);routeCard.scrollTop=0;
    const displayDistance=current.displayDistanceM??current.distanceM,displayLabel=current.displayDistanceLabel??current.distanceLabel;
-   if(displayDistance){const length=document.createElement('p');length.textContent=(displayLabel?displayLabel+': ':'')+'≈ '+(displayDistance/1000).toLocaleString('ru-RU',{maximumFractionDigits:1})+' км';routeCard.append(length);}
-   if(current.returnLabel){const returning=document.createElement('p');returning.textContent=current.returnLabel;routeCard.append(returning);}
+   if(displayDistance){const length=document.createElement('p');length.className='vb-route-distance';length.textContent=(displayLabel?displayLabel+': ':'')+'≈ '+(displayDistance/1000).toLocaleString('ru-RU',{maximumFractionDigits:1})+' км';routeCard.append(length);}
+   const actions=document.createElement('div');actions.className='vb-route-actions';
+   if(current.bounds)actions.append(button('Весь маршрут',()=>adapter()?.openRoute?.(current.id,{focus:true})));
+   if(place&&current.placeId!=='all'&&!isScoped)actions.append(button('← К месту',()=>choosePlace(place.id)));
+   if(actions.childElementCount)routeCard.append(actions);
    if(current.buildStatus&&current.buildStatus!=='ready'){const status=document.createElement('p');status.className='vb-route-status';status.textContent=(current.hasGeometry?'Маршрут неполный. ':'Линия пока не подтверждена. ')+(current.statusReason||'');routeCard.append(status);}
-   if(current.days){const days=document.createElement('p');days.textContent='Продолжительность: '+current.days+' дня';routeCard.append(days);}
-   if(current.geometrySource){const source=document.createElement('p');source.textContent=current.geometrySourceLabel||(current.geometrySource==='source_gpx'?'Линия из опубликованного GPX':'Расчёт по пешеходной сети OpenStreetMap');routeCard.append(source);}
-   if(current.sourceUrl){const source=document.createElement('a');source.href=current.sourceUrl;source.target='_blank';source.rel='noopener noreferrer';source.textContent='Описание и источник ↗';routeCard.append(source);}
-   if(current.downloadLabel&&current.downloadUrl){const a=document.createElement('a');a.href=current.downloadUrl;a.textContent=current.downloadLabel;a.target='_blank';a.rel='noopener noreferrer';const p=document.createElement('p');p.append(a);routeCard.append(p);}
-   if(current.routeId){const variants=document.createElement('div');variants.className='vb-route-variants';variants.setAttribute('aria-label','Варианты маршрута');for(const r of routeList.filter(r=>r.placeId===current.placeId)){const b=button(r.title+(r.buildStatus&&r.buildStatus!=='ready'?' · '+(r.hasGeometry?'неполный':'только точки'):''),()=>chooseRoute(r.id));b.dataset.routeId=r.id;b.setAttribute('aria-pressed',String(r.id===current.id));variants.append(b);}routeCard.append(variants);}
-   if(current.sourcePage){const a=document.createElement('a');a.href=current.sourcePage;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Сайт тропы ↗';routeCard.append(a);}
-   const back=current.placeId!=='all'?button('← К месту',()=>{const p=placeList.find(p=>p.canonicalId===(current.mapPlaceId||current.placeId));if(p)choosePlace(p.id);}):null;if(back)routeCard.append(back);
-   const fit=button('Весь маршрут',()=>adapter()?.openRoute?.(current.id,{focus:true}));const close=button('×',()=>{if(scopedPlace()){routeCard.hidden=true;return;}selectedRoute=null;adapter()?.setFilter(view);draw();});close.className='vb-route-close';close.setAttribute('aria-label','Закрыть маршрут');routeCard.append(fit,close);
+   const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Описание и источники';details.append(summary);
+   for(const text of [current.description,current.returnLabel,current.days&&'Продолжительность: '+current.days+' дня',current.geometrySource&&(current.geometrySourceLabel||(current.geometrySource==='source_gpx'?'Линия из опубликованного GPX':'Расчёт по пешеходной сети OpenStreetMap'))]){
+    if(!text)continue;const p=document.createElement('p');p.textContent=text;details.append(p);
+   }
+   for(const [href,label] of [[current.sourceUrl,'Описание и источник ↗'],[current.downloadUrl,current.downloadLabel],[current.sourcePage,'Сайт тропы ↗']]){
+    if(!href||!label)continue;const link=document.createElement('a'),p=document.createElement('p');link.href=href;link.textContent=label;link.target='_blank';link.rel='noopener noreferrer';p.append(link);details.append(p);
+   }
+   if(details.childElementCount>1)routeCard.append(details);
+   const alternatives=current.routeId?routeList.filter(r=>r.placeId===current.placeId):[];
+   if(alternatives.length>1){
+    const variants=document.createElement('details'),label=document.createElement('summary');variants.className='vb-route-variants';label.textContent='Варианты маршрута';variants.append(label);
+    for(const r of alternatives){const b=button(r.title+(r.buildStatus&&r.buildStatus!=='ready'?' · '+(r.hasGeometry?'неполный':'только точки'):''),()=>{chooseRoute(r.id);const heading=routeCard.querySelector('.vb-route-variants summary');if(heading){heading.parentElement.open=true;heading.focus();}});b.dataset.routeId=r.id;b.setAttribute('aria-pressed',String(r.id===current.id));variants.append(b);}
+    routeCard.append(variants);
+   }
   }
   function chooseRoute(id,remember=true){selectedRoute=routeList.some(r=>r.id===id||r.aliases?.includes(id))?id:null;if(remember)rememberRoute(selectedRoute);view='places';selected=placeList.find(p=>p.canonicalId===(selectedRouteMeta()?.mapPlaceId||selectedRouteMeta()?.placeId))?.id||null;pendingFocus=false;closeSearch();searchInput.value='';draw();if(mode==='3d'){if(ready&&!layoutPending)apply3D();}else applyYandex(false);}
   bus.addEventListener('vb-open-route',e=>chooseRoute(e.detail));
@@ -176,13 +227,14 @@
   }
   function apply3D(){applyBasemap();send('setFilters',{view,ski:view==='places'&&!(scopedPlace()&&selectedRouteMeta()?.routeId),nordic:view==='places'&&!(scopedPlace()&&selectedRouteMeta()?.routeId),hiking:view==='places'});if(selectedRoute){pendingFocus=false;send('openRoute',{routeId:selectedRoute,...(config.autoFit==='false'?{autoFit:false}:{})});return;}if(pendingFocus&&!selected){send('focusView',{view});pendingFocus=false;return;}pendingFocus=false;if(selected&&eligible(selected))send('openPlace',{placeId:adapter()?.canonicalId?.(selected)||'yandex:'+selected});}
   function lifecycle(){send(mode==='3d'&&!document.hidden?'resume':'suspend');if(mode==='3d'&&!document.hidden)send('resize');}
-  function setView(next){if(!Object.hasOwn(views,next))return;closeSearch();searchInput.value='';view=next;selected=null;selectedRoute=null;pendingFocus=true;draw();if(mode==='3d'){if(ready&&!layoutPending)apply3D();}else{applyYandex(true);}}
+  function resetView(next){closeSearch();searchInput.value='';view=next;selected=null;clearRoute();pendingFocus=true;draw();if(mode==='3d'){if(ready&&!layoutPending)apply3D();}else{applyYandex(true);}}
+  function setView(next){if(Object.hasOwn(views,next))resetView(next);}
   function show(next){
    if(mode==='yandex'&&next==='3d'){const state=adapter()?.getState();if(state){selected=state.sourceId||null;selectedRoute=state.routeId||null;}}
    const turn=++activation;layoutPending=next==='3d';
    if(next!=='3d')send('suspend');mode=next;host.classList.toggle('vb-map-unified-3d',mode==='3d');frame.hidden=mode!=='3d';
    for(const item of children){item.el.inert=mode==='3d'||item.inert;if(mode==='3d')item.el.setAttribute('aria-hidden','true');else if(item.aria===null)item.el.removeAttribute('aria-hidden');else item.el.setAttribute('aria-hidden',item.aria);}
-   if(mode==='3d'&&!loaded){url.searchParams.set('basemap',basemap);loaded=true;note.textContent='Загружаем 3D-карту…';slowTimer=setTimeout(()=>{if(!ready)note.textContent='Загрузка занимает больше времени. Можно вернуться к обычной карте.';},25000);frame.src=url.href;}
+   if(mode==='3d'&&!loaded){if(!isScoped){url.searchParams.delete('route');url.searchParams.set('place','all');}url.searchParams.set('basemap',basemap);loaded=true;note.textContent='Загружаем 3D-карту…';slowTimer=setTimeout(()=>{if(!ready)note.textContent='Загрузка занимает больше времени. Можно вернуться к обычной карте.';},25000);frame.src=url.href;}
    draw();if(mode==='yandex'){applyYandex(!selected);applyBasemap();}else if(!selected)pendingFocus=true;
    requestAnimationFrame(()=>{if(turn!==activation)return;frame.getBoundingClientRect();lifecycle();layoutPending=false;if(mode==='3d'&&ready)apply3D();if(mode==='yandex')window.dispatchEvent(new Event('resize'));});
   }

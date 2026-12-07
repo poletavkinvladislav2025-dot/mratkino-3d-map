@@ -23,3 +23,52 @@ test('shared search, place-specific cards and route selection stay consistent ac
  await page.setViewportSize({width:390,height:844});await find('Ялангас','Ялангас');await block.getByRole('button',{name:'3D-карта',exact:true}).click();await expect.poll(()=>app.evaluate(e=>e.region?.id),{timeout:60000}).toBe('yalangas');const grip=app.locator('.card-grip');await expect(grip).toBeVisible();const g=await grip.boundingBox();await page.mouse.move(g.x+g.width/2,g.y+8);await page.mouse.down();await page.mouse.move(g.x+g.width/2,g.y+60,{steps:5});await page.mouse.up();await expect(app.locator('.sidebar')).toHaveClass(/collapsed/);await app.getByRole('button',{name:'Развернуть карточку',exact:true}).click();await expect(app.locator('.sidebar')).not.toHaveClass(/collapsed/);await page.screenshot({path:'/tmp/map-search-3d-mobile.png'});
  expect(errors).toEqual([]);
 });
+
+test('mobile search uses the map width and resetting a shared route clears its URL',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.route(/\/integration\/review-ui\.html(?:\?.*)?$/,route=>route.fulfill({
+  contentType:'text/html',body:'<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><div class="t-rec"><script defer src="tilda-map-block.js"></script></div>'
+ }));
+ await page.goto('/integration/review-ui.html?basemap=scheme');
+ const block=page.locator('.vb-map-complete'),search=block.getByRole('combobox',{name:'Найти место или маршрут'});
+ const card=block.locator('.vb-route-detail'),teaser=block.getByRole('button',{name:'Посмотреть горы в 3D'});
+ const reset=block.getByRole('button',{name:'Общий вид карты',exact:true});
+ await expect(teaser).toBeVisible();
+ for(const width of [320,390]){
+  await page.setViewportSize({width,height:844});
+  const field=await search.boundingBox(),map=await block.locator('.vb-t1__map').boundingBox();
+  expect(field.width).toBeGreaterThanOrEqual(map.width-2);
+  await block.getByText('Тропы',{exact:true}).click();
+  const list=await block.locator('.vb-trails-list').boundingBox();
+  expect(list.x).toBeGreaterThanOrEqual(0);expect(list.x+list.width).toBeLessThanOrEqual(width);
+  await block.getByText('Тропы',{exact:true}).click();
+ }
+ await search.fill('Ялангас от А1');
+ await block.getByRole('option').filter({hasText:'Ялангас от А1'}).click();
+ await expect(page).toHaveURL(/routeId=yalangas-a1/);
+ await page.reload();
+ await expect(card.getByRole('heading',{name:'Ялангас от А1'})).toBeVisible();
+ await expect(card.locator('.vb-route-distance')).toContainText('км');
+ const fit=card.getByRole('button',{name:'Весь маршрут',exact:true});
+ await expect(fit).toBeVisible();
+ await fit.click();
+ await expect.poll(()=>block.evaluate(host=>{
+  const root=host.shadowRoot,map=root.querySelector('.vb-t1__map').getBoundingClientRect();
+  const cardTop=root.querySelector('.vb-route-detail').getBoundingClientRect().top;
+  const labels=[...root.querySelectorAll('.vb-osm-caption')];
+  return labels.length===2&&labels.every(label=>{
+   const bounds=label.getBoundingClientRect();
+   return bounds.left>=map.left&&bounds.right<=map.right&&bounds.bottom<=cardTop;
+  });
+ })).toBe(true);
+ await expect(teaser).toBeHidden();
+ await expect(card.locator('details[open]')).toHaveCount(0);
+ await card.getByText('Описание и источники',{exact:true}).click();
+ await expect(card.getByRole('link',{name:'Описание и источник ↗'})).toBeVisible();
+ await reset.click();
+ await expect(page).not.toHaveURL(/[?&](routeId|placeId)=/);
+ await expect(card).toBeHidden();
+ await page.reload();
+ await expect(card).toBeHidden();
+ await expect(teaser).toBeVisible();
+});

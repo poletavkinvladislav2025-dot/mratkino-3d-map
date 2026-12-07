@@ -29,7 +29,7 @@ function createOsmYmaps(ml,css){
   constructor(coords,properties={},options={}){this.id=++lineSeq;this.coords=coords;this.props=properties;this.events=new Events();this.options=new Options(options,()=>this.owner?.syncLines());this.geometry={getCoordinates:()=>this.coords,setCoordinates:c=>{this.coords=c;this.owner?.syncLines();}};}
   attach(owner){this.owner=owner;owner.lines.set(this.id,this);owner.syncLines();}
   detach(){const o=this.owner;if(!o)return;o.lines.delete(this.id);this.owner=null;o.syncLines();}
-  feature(){const o=this.options;return {type:'Feature',properties:{pid:this.id,color:o.get('strokeColor','#c0582f'),width:o.get('strokeWidth',3),opacity:o.get('strokeOpacity',.95),dash:o.get('strokeStyle','solid')!=='solid',z:o.get('zIndex',150)},geometry:{type:'LineString',coordinates:this.coords.map(toML)}};}
+  feature(){const o=this.options;return {type:'Feature',properties:{pid:this.id,color:o.get('strokeColor','#c0582f'),width:o.get('strokeWidth',3),opacity:o.get('strokeOpacity',.95),dash:o.get('strokeStyle','solid')!=='solid',z:o.get('zIndex',150),selected:o.get('routeSelected',false)},geometry:{type:'LineString',coordinates:this.coords.map(toML)}};}
  }
 
  class MapAdapter{
