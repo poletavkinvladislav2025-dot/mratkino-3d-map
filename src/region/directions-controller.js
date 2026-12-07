@@ -1,4 +1,6 @@
 import {DIRECTION_ROUTES,directionRoute,directionPlace,directionFeatures,directionPadding,routeStatus} from './directions.js';
+import {byId} from './presets.js';
+import {appendRouteSiteLink,routeSitePage} from './site-pages.js';
 const EMPTY={type:'FeatureCollection',features:[]};
 export class DirectionsController{
  constructor(region){this.region=region;this.host=region.host;this.markers=[];this.data=null;this.token=0;this.scope=null;}
@@ -53,6 +55,7 @@ export class DirectionsController{
   if(selected){
    const card=document.createElement('div');card.className='direction-card';card.setAttribute('aria-live','polite');h.cardTitle(card,selected.days===2?'Пеший маршрут · 2 дня':'Пеший маршрут',selected.title);
    if(selected.displayDistanceM)h.text(card,`${selected.displayDistanceLabel}: ≈ ${(selected.displayDistanceM/1000).toLocaleString('ru-RU',{maximumFractionDigits:1})} км.`,'direction-distance');
+   appendRouteSiteLink(card,routeSitePage(selected,byId(selected.mapPlaceId)),'О маршруте на Visit Beloretsk');
    if(selected.bounds){const fit=r.button('Весь маршрут','Показать весь маршрут',()=>this.fit(selected));fit.className='direction-fit';card.append(fit);}
    if(routeStatus(selected))h.text(card,routeStatus(selected)+'. '+selected.statusReason,'warning');
    const about=document.createElement('details'),label=document.createElement('summary');about.className='direction-about';about.open=!!aboutOpen;label.textContent='Описание и источники';about.append(label);

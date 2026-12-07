@@ -21,6 +21,9 @@ test('3D search, route selection and stamp filters stay synchronized across desk
  }
  expect(errors).toEqual([]);
 });
-test('ordinary map place markers open their named cards from the keyboard',async({page})=>{
- const h=await ordinary(page);await h.evaluate(e=>e.shadowRoot.VisitBeloretskYandex.setFilter('places',{focus:true}));const marker=h.getByRole('button',{name:'Водонапорная башня Белорецка',exact:true});await marker.focus();await marker.press('Enter');await expect.poll(()=>h.evaluate(e=>e.shadowRoot.VisitBeloretskYandex.getState().sourceId)).toBe('waterTower');await expect(h.locator('#vbT1Panel')).toHaveClass(/--open/);
+test('ordinary map place markers have a full-size target and open named cards from the keyboard',async({page})=>{
+ const h=await ordinary(page);await h.evaluate(e=>e.shadowRoot.VisitBeloretskYandex.setFilter('places',{focus:true}));const marker=h.getByRole('button',{name:'Водонапорная башня Белорецка',exact:true});
+ await expect(marker).toHaveCSS('width','44px');await expect(marker).toHaveCSS('height','44px');
+ await marker.focus();await marker.press('Enter');await expect.poll(()=>h.evaluate(e=>e.shadowRoot.VisitBeloretskYandex.getState().sourceId)).toBe('waterTower');await expect(h.locator('#vbT1Panel')).toHaveClass(/--open/);
+ await expect(marker).toHaveAttribute('aria-pressed','true');await expect(marker.locator('.vb-place-marker-caption')).toHaveText('Водонапорная башня Белорецка');
 });

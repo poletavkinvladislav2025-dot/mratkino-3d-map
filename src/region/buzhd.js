@@ -5,10 +5,6 @@ export const BUZHD_SOURCE='buzhd';
 export const BUZHD_HISTORY='https://visitbeloretsk.ru/uzkokoleyka';
 export const BUZHD_ATTRIBUTION='<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">Трасса: © участники OpenStreetMap · ODbL</a>';
 export const BUZHD_LINES={north:{color:'#1D5C45'},south:{color:'#2E9D6B'},tukan:{color:'#2F7FC1'},branch:{color:'#8A5CC2'},peat:{color:'#D9921B'}};
-export function railwayIconSVG(kind){
- const body=kind==='steam'?'<path d="M3 15V9h10v6M5 9V5h3v4M13 15V6h7v9M15 8h3M2 16h20M19 15l3 3"/>':kind==='diesel'?'<path d="M3 16V7h14l4 5v4M6 10h3m3 0h3M2 17h20"/>':'<circle cx="12" cy="12" r="4" fill="currentColor"/>';
- return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">'+body+(kind==='point'?'':'<circle cx="6" cy="19" r="2"/><circle cx="16" cy="19" r="2"/>')+'</svg>';
-}
 export const BUZHD_POINTS=[
  {id:'gr231',canonicalId:'narrowGauge2',name:'Паровоз ГР-231',coordinates:[58.33854,53.95218],color:'#B08D57',icon:'steam',description:'Памятник дороге на въезде в Белорецк. Построен в 1953 г. в ГДР, работал на БУЖД, на постаменте с 1982 г., сюда перенесён 16.07.2022.'},
  {id:'tu7',name:'Тепловоз ТУ7А (памятник)',coordinates:[58.39439,53.97998],color:'#B08D57',icon:'diesel',description:'Тепловоз узкоколейки, поставлен рядом с паровозом в 2002 г.'},

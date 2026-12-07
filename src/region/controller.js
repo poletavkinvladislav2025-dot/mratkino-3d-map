@@ -25,10 +25,10 @@ import {MAP_ICONS} from '../map-icons.js';
 import {CAMERA_CONTROL} from '../map-interaction.js';
 import {landmarkById} from '../landscape/landmark-plan.js';
 import {BuzhdController} from './buzhd-controller.js';
-import {railwayIconSVG} from './buzhd.js';
+import {placeMarkerSvg} from '../place-marker-icons.js';
 import {KrakaController} from './kraka.js';
 import {visibleMapArea} from '../map-visible-area.js';
-import {sitePage} from './site-pages.js';
+import {isNeighbor,sitePage} from './site-pages.js';
 // Overview label order: landmarks first, then the main ski centres. Lower ranks show on approach.
 const LABEL_PRIORITY={narrowGauge2:3,waterTower:3,malinovaya:3,mratkino:2,abzakovo:2,bannoye:2};
 
@@ -187,8 +187,8 @@ export class RegionController{
   if(p.photoReference&&p.photoReference!==p.sourceUrl){const photo=document.createElement('a');photo.href=p.photoReference;photo.target='_blank';photo.rel='noopener noreferrer';photo.textContent='Фото объекта ↗';card.append(photo);}
   if(p.access)h.text(card,p.access,'access-note');
   if(p.elevation)h.text(card,`Высота: ${p.elevation.toLocaleString('ru-RU')} м.`);
-  const page=sitePage(p)||p.sourceUrl||null;
-  if(page&&!page.includes('openstreetmap.org')){const a=document.createElement('a');a.href=page;a.target='_blank';a.rel='noopener';a.textContent=p.railwayIcon||['buzhd','narrowGauge1'].includes(p.id)?'История дороги →':'О месте ↗';card.append(a);}
+  const ownPage=sitePage(p),page=ownPage||p.sourceUrl;
+  if(page&&!page.includes('openstreetmap.org')){const a=document.createElement('a');a.href=page;a.target='_blank';a.rel='noopener noreferrer';a.textContent=ownPage?'О месте на Visit Beloretsk':p.railwayIcon||['buzhd','narrowGauge1'].includes(p.id)?'История дороги →':'О месте ↗';card.append(a);}
   renderPassportContent(card,p,this);
   if(p.id==='malinovaya')card.append(this.button('Рассмотреть скалы','Рассмотреть скалы',()=>{h.mode2D=false;h.flyToBounds([[58.3151,54.0029],[58.3165,54.0040]],35,64,true,17.5);this.cameraButton();}));
   if(p.id==='moose')h.text(card,'Приближённая 3D-композиция по фотографии: лосиха, самец и лосёнок.');
@@ -196,7 +196,7 @@ export class RegionController{
   if(p.id==='buzhd'){card.append(this.button('Показать полотно целиком','Показать полотно целиком',()=>this.buzhd.fit()));card.append(this.button('Рассмотреть паровоз','Рассмотреть паровоз ГР-231',()=>this.choose('gr231')));}
   if(p.id==='bolshoy-kraka')this.kraka.card(card);
   if(p.id==='kraka')card.append(this.button('Точки А и Б Большого Крака','Показать старт и видовую точку',()=>this.choose('bolshoy-kraka')));
-  const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Координаты и источник';details.append(summary);h.text(details,`${p.coordinates[1]}, ${p.coordinates[0]}`,'place-coordinates');if(p.elevation)h.text(details,'Высота по данным OpenStreetMap.');if(page){const a=document.createElement('a');a.href=page;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Источник ↗';details.append(a);}
+  const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Координаты и источник';details.append(summary);h.text(details,`${p.coordinates[1]}, ${p.coordinates[0]}`,'place-coordinates');if(p.elevation)h.text(details,'Высота по данным OpenStreetMap.');if(p.sourceUrl){const a=document.createElement('a');a.href=p.sourceUrl;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Источник ↗';details.append(a);}
   if(['malinovaya-2','malinovaya-3'].includes(p.id))h.text(details,'Контуры скал — OpenStreetMap; высота и отдельные каменные блоки показаны условно.');card.append(details);
  }
 
@@ -523,10 +523,14 @@ export class RegionController{
   const h=this.host;this.markers.forEach(m=>m.marker.remove());this.markers=[];this.stampAnchorFilter=null;
   for(const p of PLACES.filter(p=>p.coordinates&&p.id!=='buzhd')){
    const stamp=p.kind==='stamp-point';
-   const element=this.button(stamp?'':(p.kind==='peak'?'▲ ':'')+p.name,'Приблизить: '+p.name,()=>this.choose(p.id));
-   element.className=stamp?'stamp-pin':'place-label';if(stamp)element.innerHTML='<svg width=22 height=22 viewBox="0 0 24 24" aria-hidden=true><path d="M9 4a3 3 0 016 0c0 2-2 3-2 5v2h4l3 5H4l3-5h4V9c0-2-2-3-2-5zM4 20h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';if(stamp&&p.sellsPassport){const badge=document.createElement('span');badge.className='passport-badge';badge.textContent='+';badge.title='Продаётся паспорт';element.append(badge);}if(p.railwayIcon){const icon=document.createElement('span');icon.innerHTML=railwayIconSVG(p.railwayIcon);icon.style.color=p.railwayColor;element.prepend(icon);element.style.borderColor=p.railwayColor;}element.dataset.placeId=p.id;element.title=p.name;
+   const element=this.button(stamp?'':p.name,'Приблизить: '+p.name,()=>this.choose(p.id));
+   element.className=stamp?'stamp-pin':'place-label';
+   const markerPoint={...p,neighbor:isNeighbor(p)};
+   const symbol=document.createElement('span');symbol.className='vb-place-symbol';symbol.innerHTML=placeMarkerSvg(markerPoint);element.prepend(symbol);
+   if(stamp){const label=document.createElement('span');label.className='vb-stamp-caption';label.textContent=p.name;label.setAttribute('aria-hidden','true');element.append(label);}
+   element.dataset.placeId=p.id;element.title=p.name;
    const marker=new h.ml.Marker({element,anchor:stamp?'center':'bottom',occludedOpacity:.8}).setLngLat(p.coordinates).addTo(h.map);
-   this.markers.push({p,element,marker});
+   this.markers.push({p,element,marker,symbol,markerPoint});
   }
  }
  layoutLabels(){
@@ -534,8 +538,9 @@ export class RegionController{
   const enabled=h.$('[data-layer=labels]').checked,zoom=map.getZoom(),w=map.getContainer().clientWidth,hh=map.getContainer().clientHeight,occupied=[];
   const rank=p=>LABEL_PRIORITY[p.id]||0,sorted=[...this.markers].sort((a,b)=>Number(b.p.id===this.id)-Number(a.p.id===this.id)||rank(b.p)-rank(a.p)||Number(b.p.kind==='stamp-point')-Number(a.p.kind==='stamp-point')||Number(!!b.p.major)-Number(!!a.p.major));
   const widths=sorted.map(({element,p})=>element.offsetWidth||(p.kind==='stamp-point'?44:110));
-  for(const [index,{p,element,marker}] of sorted.entries()){
-   const stamp=p.kind==='stamp-point',point=map.project(p.coordinates);const selected=String(p.id===this.id);if(element.getAttribute('aria-pressed')!==selected){element.classList.toggle('selected',p.id===this.id);element.setAttribute('aria-pressed',selected);}
+  for(const [index,{p,element,marker,symbol,markerPoint}] of sorted.entries()){
+   const stamp=p.kind==='stamp-point',point=map.project(p.coordinates),active=p.id===this.id,selected=String(active);
+   if(element.getAttribute('aria-pressed')!==selected){element.classList.toggle('selected',active);element.setAttribute('aria-pressed',selected);symbol.innerHTML=placeMarkerSvg(markerPoint,active);}
    let offset=(p.railwayIcon||p.id==='moose')&&p.id===this.id&&zoom>=17?[0,-65]:stamp&&zoom>=12.4?(p.id==='stampStation'?[-28,-16]:p.id==='kiosk3'?[28,16]:[0,0]):[0,0];
    // Keep nearby stamp buttons selectable in compact views; leader lines retain their true anchors.
    if(stamp&&!this.filters.interesting&&zoom>=12.4){

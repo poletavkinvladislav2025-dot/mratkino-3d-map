@@ -175,6 +175,7 @@
 .vb-route-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
 .vb-route-actions button{margin:0}
 .vb-route-actions button:first-child{background:#193c30;color:#fff;border-color:#193c30}
+.vb-route-detail .vb-route-site-link{display:block;color:#17623f;font-weight:600;text-underline-offset:3px}
 .vb-route-detail details{margin:4px 0 0;padding:0;border-top:1px solid #e0e8dd}
 .vb-route-detail summary{min-height:44px;align-content:center;font-weight:600;cursor:pointer}
 .vb-route-detail summary:focus-visible{outline:2px solid #193c30;outline-offset:-2px}
@@ -211,6 +212,11 @@
    close.className='vb-route-close';close.setAttribute('aria-label','Закрыть маршрут');routeCard.replaceChildren(title,close);routeCard.scrollTop=0;
    const displayDistance=current.displayDistanceM??current.distanceM,displayLabel=current.displayDistanceLabel??current.distanceLabel;
    if(displayDistance){const length=document.createElement('p');length.className='vb-route-distance';length.textContent=(displayLabel?displayLabel+': ':'')+'≈ '+(displayDistance/1000).toLocaleString('ru-RU',{maximumFractionDigits:1})+' км';routeCard.append(length);}
+   if(current.siteUrl){
+    const site=document.createElement('a');site.className='vb-route-site-link';site.href=current.siteUrl;
+    site.textContent=current.category==='hiking'?'О маршруте на Visit Beloretsk':'О курорте на Visit Beloretsk';
+    site.target='_blank';site.rel='noopener noreferrer';routeCard.append(site);
+   }
    const actions=document.createElement('div');actions.className='vb-route-actions';
    if(current.bounds)actions.append(button('Весь маршрут',()=>adapter()?.openRoute?.(current.id,{focus:true})));
    if(place&&current.placeId!=='all'&&!isScoped)actions.append(button('← К месту',()=>choosePlace(place.id)));

@@ -1,5 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
 import {validateCommand} from '../src/region/integration.js';import {applyFilters,filterSnapshot,validateFilters} from '../src/region/filters.js';import {visibleLegendKinds} from '../src/region/legend.js';import {byId,PLACES} from '../src/region/presets.js';
+import {placeMarkerKind,placeMarkerSvg} from '../src/place-marker-icons.js';
+import {isNeighbor,routeSitePage} from '../src/region/site-pages.js';
 test('setFilters has a bounded schema, partial categories, deterministic views and no ambiguous modes',()=>{
  const base={ski:true,nordic:true,hiking:true,interesting:true,stamps:true,passport:false};
  for(const view of ['all','places','stamps','passport']){const p={view};assert.ok(validateCommand({type:'vb3d.command',version:1,id:'filter',command:'setFilters',payload:p}));assert.equal(filterSnapshot(applyFilters(base,p)).view,view);}
@@ -31,4 +33,35 @@ test('ordinary catalog is built from the same coordinates, descriptions, photos 
  assert.equal(catalog.filter(p=>p.kind==='stamp-point').length,6);assert.equal(catalog.filter(p=>p.sellsPassports).length,5);
  for(const p of catalog){const original=byId(p.canonicalId);assert.deepEqual(p.coords,[original.coordinates[1],original.coordinates[0]]);assert.equal(p.desc,original.description||'');for(const stamp of p.stamps||[])if(stamp.locationId)assert.ok(catalog.some(q=>q.id===stamp.locationId));}
  assert.equal(catalog.find(p=>p.id==='malinovaya').canonicalId,'malinovaya-3');assert.equal(catalog.find(p=>p.id==='malinovaya1').canonicalId,'malinovaya');
+});
+
+test('route destination pages and track provenance are published independently',()=>{
+ const routes=JSON.parse(fs.readFileSync('public/integration/route-catalog.json')).routes;
+ const places=JSON.parse(fs.readFileSync('public/integration/map-catalog.json'));
+ for(const route of routes){
+  const place=byId(route.mapPlaceId||route.placeId);
+  assert.equal(route.siteUrl||'',routeSitePage(route,place),route.id);
+ }
+ for(const [id,path] of [['vishnevaya-lomovka','/vishnevaya'],['small-iremel-tyulyuk','/small-iremel'],['sinyak-nikolaevka','/sinyak']]){
+  const route=routes.find(item=>item.id===id);
+  assert.equal(route.siteUrl,'https://visitbeloretsk.ru'+path);
+  assert.notEqual(new URL(route.sourceUrl).hostname,'visitbeloretsk.ru');
+ }
+ for(const [id,path] of [['factoryWhistle','/gudok'],['beloretsk-museum','/beloretskiy-muzey']]){
+  assert.equal(places.find(place=>place.canonicalId===id).url,'https://visitbeloretsk.ru'+path);
+ }
+ assert.equal(routes.find(route=>route.id==='long-distance/gut').siteUrl,undefined);
+});
+
+test('both catalog representations produce the same symbols and show sale badges only on sales points',()=>{
+ const places=JSON.parse(fs.readFileSync('public/integration/map-catalog.json'));
+ for(const place of places){
+  const original=byId(place.canonicalId);
+  assert.equal(placeMarkerSvg(place),placeMarkerSvg({...original,neighbor:isNeighbor(original)}),place.canonicalId);
+  assert.equal(placeMarkerSvg(place).includes('M22 25h6'),place.sellsPassports===true);
+ }
+ assert.equal(placeMarkerKind(byId('vishnevaya')),'mountain');
+ assert.equal(placeMarkerKind(byId('beloretsk-museum')),'culture');
+ assert.equal(placeMarkerKind(byId('stampStation')),'stamp');
+ assert.notEqual(placeMarkerSvg(byId('stampStation'),true),placeMarkerSvg(byId('stampStation')));
 });

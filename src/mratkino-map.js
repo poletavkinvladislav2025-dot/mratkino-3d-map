@@ -10,6 +10,7 @@ import {configureCameraControl,cameraLayoutKey} from './map-interaction.js';
 import {RegionController} from './region/controller.js';
 import {createRegionalStyle} from './region/style.js';
 import {classification,pisteId,catalog} from './region/piste-catalog.js';
+import {appendRouteSiteLink,sitePage} from './region/site-pages.js';
 
 const offlinePools=new Map();let sequence=0,protocolRegistered=false,offlineWorkerURL=null;
 const template=`
@@ -166,6 +167,7 @@ class MratkinoMap extends HTMLElement {
   const card=this.$('.card');card.replaceChildren();const p=f.properties,c=classification('mratkino',p);this.cardTitle(card,'Трасса',p.name);this.text(card,c.label.split(' · ')[0],'difficulty-value');
   this.text(card,p.slope==='north'?'Спуск на северном склоне Мраткино.':'Спуск на южном склоне Мраткино.');
   if(p.name==='С1'){this.text(card,'Закрыта · не обслуживается','trail-closure');this.text(card,'Участок зарастает елями.');}
+  if(this.region)appendRouteSiteLink(card,sitePage({id:'mratkino'}),'О курорте на Visit Beloretsk');
   const button=document.createElement('button');button.type='button';button.className='show-trail';button.textContent='Показать трассу';button.addEventListener('click',()=>this.flyToFeatures(this.data.trails.features.filter(x=>x.properties.name===p.name),this.cameras[p.slope]?.bearing||0));card.append(button);
   this.highlight();if(this.region)this.region.selectFeature('mratkino',pisteId('mratkino',p),meta);else this.openPanel(true);if(fly)this.flyToFeatures([f],this.cameras[p.slope]?.bearing||0);
  }
@@ -217,6 +219,7 @@ class MratkinoMap extends HTMLElement {
  selectLift(f,fly=false,meta={}){
   this.selected=null;this.renderList();this.highlight();const card=this.$('.card');card.replaceChildren();this.cardTitle(card,'Подъёмник',f.properties.name||'Подъёмник');
   this.text(card,f.properties.tags?.aerialway==='chair_lift'?'Кресельный подъёмник':'Тарельчатый бугельный подъёмник');
+  if(this.region)appendRouteSiteLink(card,sitePage({id:'mratkino'}),'О курорте на Visit Beloretsk');
   const b=document.createElement('button');b.type='button';b.className='show-trail';b.textContent='Показать подъёмник';b.addEventListener('click',()=>this.flyToFeatures([f],this.cameras[f.properties.slope]?.bearing||0));card.append(b);
   if(this.region)this.region.selectFeature('mratkino','mratkino/lift/'+f.properties.id,meta);else this.openPanel(true);if(fly)this.flyToFeatures([f],this.cameras[f.properties.slope]?.bearing||0);
  }

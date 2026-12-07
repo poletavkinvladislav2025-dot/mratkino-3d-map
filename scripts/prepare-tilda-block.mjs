@@ -6,7 +6,7 @@ import {placeKind} from '../src/region/card-content.js';
 import {sitePage,isNeighbor,kmFromCity} from '../src/region/site-pages.js';
 const legacyId=p=>p.sourceRecord?.sourceId||p.id;
 const byId=new Map(PLACES.map(p=>[p.id,p]));
-const catalog=PLACES.map(p=>({id:legacyId(p),canonicalId:p.id,kind:p.kind,name:p.name,type:isNeighbor(p)?'Соседний курорт':placeKind(p.kind),...(isNeighbor(p)?{neighbor:true,distanceKm:kmFromCity(p)}:{}),desc:p.description||'',coords:[p.coordinates[1],p.coordinates[0]],zoom:p.kind==='stamp-point'?16:p.kind==='resort'?13:15,...(Array.isArray(p.bounds)&&p.bounds.length===4?{bounds:p.bounds}:{}),url:sitePage(p)||p.sourceRecord?.url||p.url||(/^https:\/\/(www\.)?visitbeloretsk\.ru\//.test(p.sourceUrl||'')?p.sourceUrl:''),photos:(p.photos?.length?p.photos:p.photo?[{url:p.photo,alt:p.name}]:[]).map(p=>({src:p.url,alt:p.alt||''})),...(p.kind==='stamp-point'?{sellsPassports:p.sellsPassport===true,isStampFree:p.sellsPassport===false,passportInfo:p.conditions||'',stamps:p.stamps.map(s=>({name:s.name,...(s.placeId&&byId.has(s.placeId)?{locationId:legacyId(byId.get(s.placeId))}:{})}))}:{} )}));
+const catalog=PLACES.map(p=>({id:legacyId(p),canonicalId:p.id,kind:p.kind,...(p.railwayIcon?{railwayIcon:p.railwayIcon}:{}),name:p.name,type:isNeighbor(p)?'Соседний курорт':placeKind(p.kind),...(isNeighbor(p)?{neighbor:true,distanceKm:kmFromCity(p)}:{}),desc:p.description||'',coords:[p.coordinates[1],p.coordinates[0]],zoom:p.kind==='stamp-point'?16:p.kind==='resort'?13:15,...(Array.isArray(p.bounds)&&p.bounds.length===4?{bounds:p.bounds}:{}),url:sitePage(p)||p.sourceRecord?.url||p.url||(/^https:\/\/(www\.)?visitbeloretsk\.ru\//.test(p.sourceUrl||'')?p.sourceUrl:''),photos:(p.photos?.length?p.photos:p.photo?[{url:p.photo,alt:p.name}]:[]).map(p=>({src:p.url,alt:p.alt||''})),...(p.kind==='stamp-point'?{sellsPassports:p.sellsPassport===true,isStampFree:p.sellsPassport===false,passportInfo:p.conditions||'',stamps:p.stamps.map(s=>({name:s.name,...(s.placeId&&byId.has(s.placeId)?{locationId:legacyId(byId.get(s.placeId))}:{})}))}:{} )}));
 fs.writeFileSync('public/integration/map-catalog.json',JSON.stringify(catalog,null,2)+'\n');
 // Counters shown under the page title: district places, stamp points and walking routes that have a line on the map.
 const routeFile='public/integration/route-catalog.json',walking=fs.existsSync(routeFile)?JSON.parse(fs.readFileSync(routeFile,'utf8')).routes.filter(r=>r.status&&r.hasGeometry).length:0;
@@ -17,6 +17,7 @@ const runtime=fs.readFileSync('src/integration/yandex-runtime.js','utf8').replac
 const routeRuntime=fs.readFileSync('src/integration/yandex-route-lines.js','utf8').replace('export function','function')+'\n'+fs.readFileSync('src/integration/yandex-routes.js','utf8');
 // The ordinary map now runs on OpenStreetMap (MapLibre); the Yandex SDK loader stays in the repository but is not shipped.
 const sdkRuntime=fs.readFileSync('src/integration/osm-ymaps.js','utf8');
+const markerRuntime=fs.readFileSync('src/place-marker-icons.js','utf8').replaceAll('export ','');
 const imageryRuntime=fs.readFileSync('src/imagery.js','utf8').replaceAll('export ','');
 const focusRuntime=fs.readFileSync('src/map-visible-area.js','utf8').replace('export function','function');
 const vendorStyles=fs.readFileSync('src/integration/yandex-styles.js','utf8');
@@ -37,6 +38,7 @@ const scope=holder.attachShadow({mode:'open'});scope.innerHTML=${JSON.stringify(
 if(showIntro){const intro=scope.querySelector('.vb-t1__intro');intro.style.display='block';for(const tag of ['h1','p']){const old=previousIntro?.querySelector(tag),current=intro.querySelector(tag);if(old&&current)current.textContent=old.textContent;}}
 ${focusRuntime}
 ${imageryRuntime}
+${markerRuntime}
 const imageryStyle=document.createElement('style');imageryStyle.textContent=IMAGERY_CSS;scope.append(imageryStyle);scope.vbImagery={readConfig:readImageryConfig,switch:imagerySwitch};
 ${sdkRuntime}
 ${routeRuntime}
@@ -46,7 +48,7 @@ mirrorYandexStyles(scope);
 // Catalog is generated from PLACES, including the corrected tower and both Malinovaya IDs.
 config.integrationBase=base.href;
 mountYandex(${JSON.stringify(catalog)},config,scope);
-const loader=document.createElement('script');loader.src=new URL('tilda-map-switch.js?v=20261207-map-switches',base).href;for(const key of ['place','route','routeScope','view','autoFit','basemap'])if(config[key])loader.dataset[key]=config[key];loader.dataset.defaultMode=config.defaultMode||'yandex';loader.dataset.counts='${JSON.stringify(counts)}';loader.dataset.mapUrl=new URL('../?v=20261207-route-ui',base).href;loader.vbScope=scope;holder.after(loader);
+const loader=document.createElement('script');loader.src=new URL('tilda-map-switch.js?v=20261207-site-markers',base).href;for(const key of ['place','route','routeScope','view','autoFit','basemap'])if(config[key])loader.dataset[key]=config[key];loader.dataset.defaultMode=config.defaultMode||'yandex';loader.dataset.counts='${JSON.stringify(counts)}';loader.dataset.mapUrl=new URL('../?v=20261207-route-ui',base).href;loader.vbScope=scope;holder.after(loader);
 })();
 `;
 fs.writeFileSync('public/integration/tilda-map-block.js',output);

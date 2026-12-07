@@ -4,6 +4,7 @@ import {PLACES} from './presets.js';
 import {classification} from './piste-catalog.js';
 import {intersects} from './viewport.js';
 import {LINE_LOD} from '../landscape/config.js';
+import {appendRouteSiteLink,sitePage} from './site-pages.js';
 export class CatalogController{
  constructor(region){this.region=region;this.host=region.host;this.datasets={};this.pending=new Map();this.active=[];}
  setup(){const p=document.createElement('section');p.className='catalog-panel';p.hidden=true;this.host.$('.region-panel').after(p);this.panel=p;}
@@ -21,6 +22,7 @@ export class CatalogController{
   if(selected){
    const p=selected.properties,card=document.createElement('section');card.className='catalog-selection';h.cardTitle(card,routeKind(p.category),routeName(p));h.text(card,routeDescription(id,p),'route-description');
    if(p.category==='ski'){const c=classification(id,p);if(c.category!=='unknown')h.text(card,c.label.split(' · ')[0],'difficulty-value');}
+   appendRouteSiteLink(card,sitePage(place),'О курорте на Visit Beloretsk');
    card.append(this.region.button('Показать участок','Показать выбранный участок',()=>this.focus(selected)));
    const details=document.createElement('details'),summary=document.createElement('summary'),a=document.createElement('a');summary.textContent='Источник';a.href=p.sourceUrl;a.target='_blank';a.rel='noopener noreferrer';a.textContent='OpenStreetMap ↗';details.append(summary,a);card.append(details);this.panel.append(card);
   }

@@ -1,6 +1,7 @@
 import {LINE_LOD} from '../landscape/config.js';
 import {EMPTY,boundsFor} from '../map-data.js';
 import {classification,decoratePistes,pisteId,catalog} from './piste-catalog.js';
+import {appendRouteSiteLink,sitePage} from './site-pages.js';
 
 /** Abzakovo uses the same map, terrain and animated resort renderer as Mratkino. */
 export class SkiAreaController{
@@ -49,12 +50,14 @@ export class SkiAreaController{
   this.selectedIds(features.map(f=>f.properties.id));this.card.replaceChildren();const c=classification('abzakovo',features[0].properties);
   h.cardTitle(this.card,'Трасса',number?'№'+number:'Без номера');h.text(this.card,c.label.split(' · ')[0],'difficulty-value');
   h.text(this.card,'Горнолыжный спуск курорта Абзаково.');
+  appendRouteSiteLink(this.card,sitePage({id:'abzakovo'}),'О курорте на Visit Beloretsk');
   this.button('Показать трассу',()=>this.fit(features));
   h.region.selectFeature('abzakovo',number?pisteId('abzakovo',features[0].properties):null,meta);if(meta.focus)this.fit(features);return true;
  }
  selectLift(f,meta={}){
   const h=this.host,p=f.properties;this.selectedIds([p.id]);this.card.replaceChildren();h.cardTitle(this.card,'Подъёмник',p.name);
   h.text(this.card,p.tags.aerialway==='chair_lift'?`Открытые кресла · ${p.seats} места.`:'Тарельчатый бугельный подъёмник.');
+  appendRouteSiteLink(this.card,sitePage({id:'abzakovo'}),'О курорте на Visit Beloretsk');
 
   this.button('Показать подъёмник',()=>this.fit([f]));h.region.selectFeature('abzakovo','abzakovo/lift/'+p.id,meta);if(meta.focus)this.fit([f]);
  }

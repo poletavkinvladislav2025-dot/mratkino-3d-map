@@ -497,7 +497,7 @@
       58.141468
     ],
     "zoom": 15,
-    "url": "",
+    "url": "https://visitbeloretsk.ru/kraka",
     "photos": []
   },
   {
@@ -800,7 +800,7 @@
       58.6299562,
       53.8192472
     ],
-    "url": "",
+    "url": "https://visitbeloretsk.ru/abzakovo",
     "photos": []
   },
   {
@@ -930,7 +930,7 @@
       58.397944
     ],
     "zoom": 15,
-    "url": "",
+    "url": "https://visitbeloretsk.ru/gudok",
     "photos": [
       {
         "src": "https://static.tildacdn.com/tild3733-6561-4564-a461-383936316365/_____.png",
@@ -1030,6 +1030,7 @@
     "id": "narrowGauge2",
     "canonicalId": "narrowGauge2",
     "kind": "heritage",
+    "railwayIcon": "steam",
     "name": "Паровоз ГР-231",
     "type": "История и достопримечательности",
     "desc": "Памятник дороге на въезде в Белорецк. Паровоз ГР-231 построен в 1953 г. в ГДР, работал на БУЖД, на постаменте с 1982 г., сюда перенесён 16.07.2022.",
@@ -1535,7 +1536,7 @@
       58.408366
     ],
     "zoom": 15,
-    "url": "",
+    "url": "https://visitbeloretsk.ru/beloretskiy-muzey",
     "photos": [
       {
         "src": "https://upload.wikimedia.org/wikipedia/commons/1/17/Beloretsk_museum.JPG",
@@ -1615,7 +1616,7 @@
       58.411860466003
     ],
     "zoom": 15,
-    "url": "",
+    "url": "https://visitbeloretsk.ru/vishnevaya",
     "photos": []
   },
   {
@@ -1630,7 +1631,7 @@
       58.8972837
     ],
     "zoom": 15,
-    "url": "",
+    "url": "https://visitbeloretsk.ru/small-iremel",
     "photos": []
   },
   {
@@ -1645,13 +1646,14 @@
       58.7907438
     ],
     "zoom": 15,
-    "url": "",
+    "url": "https://visitbeloretsk.ru/sinyak",
     "photos": []
   },
   {
     "id": "tu7",
     "canonicalId": "tu7",
     "kind": "heritage",
+    "railwayIcon": "diesel",
     "name": "Тепловоз ТУ7А (памятник)",
     "type": "История и достопримечательности",
     "desc": "Тепловоз-памятник Белорецкой узкоколейки у бывшего места паровоза в Нижнем селении. Поставлен рядом с ГР-231 в 2002 году; паровоз впоследствии перенесён.",
@@ -1667,6 +1669,7 @@
     "id": "cut",
     "canonicalId": "cut",
     "kind": "heritage",
+    "railwayIcon": "point",
     "name": "Скальная выемка БУЖД",
     "type": "История и достопримечательности",
     "desc": "Скальная выемка бывшей Белорецкой узкоколейки у Тирлянского. Путь проходил через прорезанную в скале выемку — один из узнаваемых участков дороги.",
@@ -1682,6 +1685,7 @@
     "id": "shushpa",
     "canonicalId": "shushpa",
     "kind": "heritage",
+    "railwayIcon": "point",
     "name": "Бывшая станция Шушпа",
     "type": "История и достопримечательности",
     "desc": "Бывшая узловая станция Белорецкой узкоколейки: отсюда уходила ветка к Журавлиному болоту. Сегодня здесь Станционная улица.",
@@ -1697,6 +1701,7 @@
     "id": "arsha",
     "canonicalId": "arsha",
     "kind": "heritage",
+    "railwayIcon": "point",
     "name": "Бывший мост узкоколейки",
     "type": "История и достопримечательности",
     "desc": "Бывший мост узкоколейки на участке Тирлян — Верхнеаршинский. В 2006 году мост ещё стоял; это часть промышленной истории дороги.",

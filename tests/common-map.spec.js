@@ -49,6 +49,7 @@ test('mobile search uses the map width and resetting a shared route clears its U
  await page.reload();
  await expect(card.getByRole('heading',{name:'Ялангас от А1'})).toBeVisible();
  await expect(card.locator('.vb-route-distance')).toContainText('км');
+ await expect(card.getByRole('link',{name:'О маршруте на Visit Beloretsk'})).toHaveAttribute('href','https://visitbeloretsk.ru/yalangas');
  const fit=card.getByRole('button',{name:'Весь маршрут',exact:true});
  await expect(fit).toBeVisible();
  await fit.click();
