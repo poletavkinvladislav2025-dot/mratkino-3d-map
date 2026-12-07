@@ -1,8 +1,8 @@
 {
-  "previewRef": "6dc7ed339dcc6252e333380f99b179c469ebf703",
+  "previewRef": "315a1d8d70fc74fe8abea61821406e910b185ba6",
   "publicPath": "/mratkino-3d-map/preview/unified/",
   "workflow": "unified.yml",
-  "change": "Unify city landmark visibility and detail zooms and animate fountain jets with effects.",
-  "validated": "Source syntax checked. Updated landscape test viewport fixture and retained existing host interface.",
+  "change": "Synchronize the 74-place ordinary map catalog with the 3D catalog and restore 44 px controls in Tilda.",
+  "validated": "Production build, 93 unit checks, and focused browser checks with local tile fixtures.",
   "reason": "Use a fresh main dispatch SHA to distinguish the Pages release."
 }
