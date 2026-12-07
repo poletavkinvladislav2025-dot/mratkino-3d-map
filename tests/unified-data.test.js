@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
-import {validateCommand} from '../src/region/integration.js';import {applyFilters,filterSnapshot,validateFilters} from '../src/region/filters.js';import {visibleLegendKinds} from '../src/region/legend.js';import {byId} from '../src/region/presets.js';
+import {validateCommand} from '../src/region/integration.js';import {applyFilters,filterSnapshot,validateFilters} from '../src/region/filters.js';import {visibleLegendKinds} from '../src/region/legend.js';import {byId,PLACES} from '../src/region/presets.js';
 test('setFilters has a bounded schema, partial categories, deterministic views and no ambiguous modes',()=>{
  const base={ski:true,nordic:true,hiking:true,interesting:true,stamps:true,passport:false};
  for(const view of ['all','places','stamps','passport']){const p={view};assert.ok(validateCommand({type:'vb3d.command',version:1,id:'filter',command:'setFilters',payload:p}));assert.equal(filterSnapshot(applyFilters(base,p)).view,view);}
@@ -27,7 +27,8 @@ test('explicit view navigation is separate from non-moving filter updates',()=>{
 });
 test('ordinary catalog is built from the same coordinates, descriptions, photos and stamp links',()=>{
  const catalog=JSON.parse(fs.readFileSync('public/integration/map-catalog.json'));
- assert.equal(catalog.length,64);assert.equal(catalog.filter(p=>p.kind==='stamp-point').length,6);assert.equal(catalog.filter(p=>p.sellsPassports).length,5);
+ assert.deepEqual(catalog.map(p=>p.canonicalId).sort(),PLACES.map(p=>p.id).sort());
+ assert.equal(catalog.filter(p=>p.kind==='stamp-point').length,6);assert.equal(catalog.filter(p=>p.sellsPassports).length,5);
  for(const p of catalog){const original=byId(p.canonicalId);assert.deepEqual(p.coords,[original.coordinates[1],original.coordinates[0]]);assert.equal(p.desc,original.description||'');for(const stamp of p.stamps||[])if(stamp.locationId)assert.ok(catalog.some(q=>q.id===stamp.locationId));}
  assert.equal(catalog.find(p=>p.id==='malinovaya').canonicalId,'malinovaya-3');assert.equal(catalog.find(p=>p.id==='malinovaya1').canonicalId,'malinovaya');
 });

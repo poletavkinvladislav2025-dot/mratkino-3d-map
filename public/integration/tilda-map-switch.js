@@ -70,9 +70,9 @@
 .vb-map-toolbar .vb-search-box input{height:44px;border-color:#d5ddd6;border-radius:12px;color:#193c30}
 .vb-map-toolbar .vb-search-box input:focus{outline-color:#193c30}
 #vb-map-modes .vb-mode-group{padding:3px;border-color:#d5ddd6;border-radius:12px;background:#eef2ee}
-#vb-map-modes .vb-mode-group button{min-height:38px;padding:6px 14px;color:#193c30}
+#vb-map-modes .vb-mode-group button{padding:6px 14px;color:#193c30}
 #vb-map-modes .vb-mode-group button[aria-pressed=true],#vb-map-modes .vb-mode-group button[aria-pressed=true]:hover{background:#193c30;border-color:#193c30;color:#fff}
-#vb-map-modes .vb-filter-group button{min-height:40px;padding:6px 14px;border-color:#d5ddd6;color:#193c30;background:#fff}
+#vb-map-modes .vb-filter-group button{padding:6px 14px;border-color:#d5ddd6;color:#193c30;background:#fff}
 #vb-map-modes .vb-filter-group button[aria-pressed=true]{background:#e6ece7;border-color:#193c30;color:#193c30}
 #vb-map-modes .vb-filter-group button:is([data-filter=stamps],[data-filter=passport]){background:#f7f0e1;border-color:#e2d2ad;color:#7c5c1b}
 #vb-map-modes .vb-filter-group button:is([data-filter=stamps],[data-filter=passport]):hover{background:#efe3c6}
