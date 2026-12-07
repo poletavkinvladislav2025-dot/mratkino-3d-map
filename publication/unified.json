@@ -1,8 +1,8 @@
 {
-  "previewRef": "ec204094508ff8df906bf0cd86b966507d95c74f",
+  "previewRef": "f50cbc78883c1e4678efa4ccdc0b66a780196723",
   "publicPath": "/mratkino-3d-map/preview/unified/",
   "workflow": "unified.yml",
-  "change": "Clear the route URL on reset, make mobile search full width, streamline route cards, and improve selected track contrast on satellite imagery.",
+  "change": "Group labeled map view and basemap controls at the start of the Tilda toolbar on desktop and mobile.",
   "validated": "Production build, 94 unit checks, and focused browser checks with local tile fixtures.",
   "reason": "Use a fresh main dispatch SHA to distinguish the Pages release."
 }
