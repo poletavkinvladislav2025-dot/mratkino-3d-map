@@ -1,8 +1,8 @@
 {
-  "previewRef": "f50cbc78883c1e4678efa4ccdc0b66a780196723",
+  "previewRef": "971137b1be44bd3c30d23ac4ad7dcdf72be10d59",
   "publicPath": "/mratkino-3d-map/preview/unified/",
   "workflow": "unified.yml",
-  "change": "Group labeled map view and basemap controls at the start of the Tilda toolbar on desktop and mobile.",
-  "validated": "Production build, 94 unit checks, and focused browser checks with local tile fixtures.",
-  "reason": "Retry the same verified release with a fresh main commit after GitHub left the first dispatch queued without jobs."
+  "change": "Prefer Visit Beloretsk pages in route and place cards, and update place markers in the ordinary and 3D maps.",
+  "validated": "Production build, 96 unit checks, and focused desktop and mobile browser checks with local tile fixtures.",
+  "reason": "Update the continuing Unified map and its existing Tilda integration."
 }
