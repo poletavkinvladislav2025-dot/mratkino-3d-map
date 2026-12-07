@@ -4,5 +4,5 @@
   "workflow": "unified.yml",
   "change": "Group labeled map view and basemap controls at the start of the Tilda toolbar on desktop and mobile.",
   "validated": "Production build, 94 unit checks, and focused browser checks with local tile fixtures.",
-  "reason": "Use a fresh main dispatch SHA to distinguish the Pages release."
+  "reason": "Retry the same verified release with a fresh main commit after GitHub left the first dispatch queued without jobs."
 }
