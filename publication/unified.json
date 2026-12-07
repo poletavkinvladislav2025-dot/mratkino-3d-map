@@ -1,8 +1,8 @@
 {
-  "previewRef": "a6afb3e2f34c56d825467f4594715064d1985754",
+  "previewRef": "ec204094508ff8df906bf0cd86b966507d95c74f",
   "publicPath": "/mratkino-3d-map/preview/unified/",
   "workflow": "unified.yml",
-  "change": "Enable optional MapTiler satellite imagery and restore keyboard focus after selecting a place in 3D search.",
-  "validated": "Production build, 93 unit checks, and focused browser checks with local tile fixtures.",
+  "change": "Clear the route URL on reset, make mobile search full width, streamline route cards, and improve selected track contrast on satellite imagery.",
+  "validated": "Production build, 94 unit checks, and focused browser checks with local tile fixtures.",
   "reason": "Use a fresh main dispatch SHA to distinguish the Pages release."
 }
