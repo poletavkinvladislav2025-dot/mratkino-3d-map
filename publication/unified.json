@@ -1,8 +1,8 @@
 {
-  "previewRef": "315a1d8d70fc74fe8abea61821406e910b185ba6",
+  "previewRef": "a6afb3e2f34c56d825467f4594715064d1985754",
   "publicPath": "/mratkino-3d-map/preview/unified/",
   "workflow": "unified.yml",
-  "change": "Synchronize the 74-place ordinary map catalog with the 3D catalog and restore 44 px controls in Tilda.",
+  "change": "Enable optional MapTiler satellite imagery and restore keyboard focus after selecting a place in 3D search.",
   "validated": "Production build, 93 unit checks, and focused browser checks with local tile fixtures.",
   "reason": "Use a fresh main dispatch SHA to distinguish the Pages release."
 }
