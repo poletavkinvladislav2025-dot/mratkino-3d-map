@@ -1,5 +1,22 @@
 [
   {
+    "id": "beloretsk-bath-1",
+    "canonicalId": "beloretsk-bath-1",
+    "kind": "heritage",
+    "name": "Баня № 1",
+    "type": "История и достопримечательности",
+    "desc": "Городская баня у плотины Белорецкого пруда. Её начали строить в 1929 году, а открыли в 1932 году.",
+    "coords": [
+      53.971792,
+      58.402419
+    ],
+    "zoom": 15,
+    "url": "",
+    "photos": [],
+    "address": "Белорецк, улица Павла Точисского, 1",
+    "directionsUrl": "https://yandex.ru/maps/?rtext=~53.971792,58.402419&rtt=auto"
+  },
+  {
     "id": "aygir",
     "canonicalId": "aygir",
     "kind": "rocks",

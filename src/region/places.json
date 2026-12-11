@@ -1,5 +1,20 @@
 [
   {
+    "id": "beloretsk-bath-1",
+    "name": "Баня № 1",
+    "kind": "heritage",
+    "address": "Белорецк, улица Павла Точисского, 1",
+    "coordinates": [58.402419, 53.971792],
+    "coordinateStatus": "osm-building-matched",
+    "coordinateSource": "https://himchictki.ru/beloretsk/company/gorodskayabanya-belor/",
+    "osmId": "way/260308692",
+    "checkedOn": "2026-12-11",
+    "sourceUrl": "https://belrab.ru/articles/obshchestvo/2022-01-26/progulyaemsya-po-bolshoy-ulitse-zavernyom-na-kommercheskuyu-2668095",
+    "note": "Точка карточки находится внутри контура общественной бани по адресу Точисского, 1 в сохранённой выгрузке OpenStreetMap. Адрес также указан в приказе Минземимущества Башкортостана № 3688 (кадастровый номер 02:62:010805:743).",
+    "major": false,
+    "zoneRadiusKm": 0
+  },
+  {
     "id": "aygir",
     "name": "Айгир",
     "kind": "rocks",
