@@ -8,10 +8,12 @@ async function ready(page,place='all'){
 test('all imported cards, explicit two-way stamp links, separated original IDs and historical point',async({page})=>{
  test.setTimeout(300000);await page.setViewportSize({width:1365,height:900});const errors=[];page.on('pageerror',e=>errors.push(e.message));await ready(page,'factoryWhistle');
  const card=page.locator('.region-panel');await expect(card).toContainText('крыше котельной №1');await expect(card.locator('.passport-links li')).toHaveCount(2);
+ await expect(card.getByRole('link',{name:'О месте на Visit Beloretsk',exact:true})).toHaveAttribute('href','https://visitbeloretsk.ru/gudok');
  await card.getByRole('button',{name:'Поставить штамп: Центральная площадь',exact:true}).click();await expect(root(page)).toHaveAttribute('data-place','kiosk3');await expect(card.locator('.passport-links li')).toHaveCount(21);await expect(card).toContainText('при покупке сувенира');
  await card.getByRole('button',{name:'Открыть место: Белорецкий заводской гудок',exact:true}).click();await expect(root(page)).toHaveAttribute('data-place','factoryWhistle');
  for(const [input,canonical] of [['malinovaya1','malinovaya'],['yandex:malinovaya','malinovaya-3'],['narrowGauge1','narrowGauge1'],['narrowGauge2','narrowGauge2'],['beloretskFactory','beloretskFactory']]){await root(page).evaluate((e,id)=>e.region.choose(id,false),input);await expect(root(page)).toHaveAttribute('data-place',canonical);}
- await root(page).evaluate(e=>e.region.choose('lostSymbol',false));await expect(card).toContainText('Объект утрачен');expect(await root(page).evaluate(e=>e.map.getStyle().layers.some(l=>l.type==='fill-extrusion'))).toBe(false);
+ await root(page).evaluate(e=>e.region.choose('lostSymbol',false));await expect(card).toContainText('Объект утрачен');
+ expect(await root(page).evaluate(e=>e.map.getStyle().layers.some(l=>l.type==='fill-extrusion'&&l.layout?.visibility!=='none'))).toBe(false);
  await root(page).evaluate(e=>e.region.choose('stampStation',false));await expect(card.locator('.passport-links li')).toHaveCount(1);await expect(card).toContainText('Паспорт здесь не продаётся');expect(await card.getByRole('button',{name:/Открыть место/}).count()).toBe(0);
  await page.screenshot({path:'renders/passport-station-card.png',timeout:60000});expect(errors).toEqual([]);
 });

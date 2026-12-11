@@ -20,7 +20,15 @@ function createOsmYmaps(ml,css){
   attach(owner){if(this.marker)return;this.owner=owner;const el=document.createElement('div');el.className='vb-osm-pm';el.setAttribute('role','button');el.addEventListener('click',e=>{e.stopPropagation();if(this.options.get('visible',true))this.events.fire('click',{});});el.addEventListener('keydown',e=>{if(this.options.get('visible',true)&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();this.events.fire('click',{});}});this.el=el;this.render();this.marker=new ml.Marker({element:el,anchor:'top-left'}).setLngLat(toML(this.coords)).addTo(owner.ml);this.render();}
   detach(){this.marker?.remove();this.marker=null;}
   render(){const el=this.el;if(!el)return;const o=this.options;const visible=o.get('visible',true)!==false;el.style.display=visible?'':'none';el.tabIndex=visible?0:-1;el.setAttribute('aria-hidden',String(!visible));el.style.zIndex=String(o.get('zIndex',100));el.title=this.props.hintContent||'';el.setAttribute('aria-label',this.props.hintContent||this.props.iconCaption||'Точка на карте');
-   if(o.get('iconLayout')==='default#image'){const [w,h]=o.get('iconImageSize',[20,24]),[x,y]=o.get('iconImageOffset',[-w/2,-h]);Object.assign(el.style,{width:w+'px',height:h+'px',background:`url("${o.get('iconImageHref','')}") center/contain no-repeat`,cursor:'pointer'});el.textContent='';this.marker?.setOffset([x,y]);}
+   if(o.get('iconLayout')==='default#image'){
+    const [w,h]=o.get('iconImageSize',[20,24]),[x,y]=o.get('iconImageOffset',[-w/2,-h]);
+    const [hitW,hitH]=o.get('iconHitSize',[w,h]),active=o.get('iconSelected');
+    Object.assign(el.style,{width:hitW+'px',height:hitH+'px',background:`url("${o.get('iconImageHref','')}") center / ${w}px ${h}px no-repeat`,cursor:'pointer'});
+    el.textContent='';
+    if(active!==undefined)el.setAttribute('aria-pressed',String(active));
+    if(active){const label=document.createElement('span');label.className='vb-place-marker-caption';label.setAttribute('aria-hidden','true');label.textContent=this.props.hintContent;el.append(label);}
+    this.marker?.setOffset([x-(hitW-w)/2,y-(hitH-h)/2]);
+   }
    else{el.innerHTML='';const dot=document.createElement('span');dot.className='vb-osm-dot';el.append(dot);if(this.props.iconCaption){const t=document.createElement('span');t.className='vb-osm-caption';t.textContent=this.props.iconCaption;el.append(t);}this.marker?.setOffset([-6,-6]);}}
  }
 
@@ -29,7 +37,7 @@ function createOsmYmaps(ml,css){
   constructor(coords,properties={},options={}){this.id=++lineSeq;this.coords=coords;this.props=properties;this.events=new Events();this.options=new Options(options,()=>this.owner?.syncLines());this.geometry={getCoordinates:()=>this.coords,setCoordinates:c=>{this.coords=c;this.owner?.syncLines();}};}
   attach(owner){this.owner=owner;owner.lines.set(this.id,this);owner.syncLines();}
   detach(){const o=this.owner;if(!o)return;o.lines.delete(this.id);this.owner=null;o.syncLines();}
-  feature(){const o=this.options;return {type:'Feature',properties:{pid:this.id,color:o.get('strokeColor','#c0582f'),width:o.get('strokeWidth',3),opacity:o.get('strokeOpacity',.95),dash:o.get('strokeStyle','solid')!=='solid',z:o.get('zIndex',150)},geometry:{type:'LineString',coordinates:this.coords.map(toML)}};}
+  feature(){const o=this.options;return {type:'Feature',properties:{pid:this.id,color:o.get('strokeColor','#c0582f'),width:o.get('strokeWidth',3),opacity:o.get('strokeOpacity',.95),dash:o.get('strokeStyle','solid')!=='solid',z:o.get('zIndex',150),selected:o.get('routeSelected',false)},geometry:{type:'LineString',coordinates:this.coords.map(toML)}};}
  }
 
  class MapAdapter{

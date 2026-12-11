@@ -13,13 +13,17 @@ for(const width of [1365,390])test('real ordinary map filters the displayed mark
 });
 test('3D search, route selection and stamp filters stay synchronized across desktop and phone',async({page})=>{
  test.setTimeout(180000);const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/?place=all&effects=0');const h=page.locator('mratkino-map');await expect(h).toHaveAttribute('data-map-state','ready',{timeout:90000});await h.evaluate(e=>{window.auditMap=e.map;e.$('[data-layer=forest]').checked=false;e.region.layers();});
- for(const width of [1365,390]){await page.setViewportSize({width,height:900});await page.getByRole('button',{name:'Поиск мест',exact:true}).click();await page.getByRole('searchbox',{name:'Поиск по названию',exact:true}).fill('Малиновая');await expect.poll(()=>page.locator('.search-results button').count()).toBeGreaterThanOrEqual(3);await page.locator('.search-results button').first().click();await expect.poll(()=>h.evaluate(e=>e.region.cardOpen)).toBe(true);await page.keyboard.press('Escape');await expect.poll(()=>h.evaluate(e=>e.region.cardOpen)).toBe(false);
+ const search=page.getByRole('button',{name:'Поиск мест',exact:true});
+ for(const width of [1365,390]){await page.setViewportSize({width,height:900});await search.click();await page.getByRole('searchbox',{name:'Поиск по названию',exact:true}).fill('Малиновая');await expect.poll(()=>page.locator('.search-results button').count()).toBeGreaterThanOrEqual(3);await page.locator('.search-results button').first().click();await expect(h).toHaveAttribute('data-card-open','true');await expect(search).toBeFocused();await search.press('Escape');await expect(h).toHaveAttribute('data-card-open','false');
   await h.evaluate(e=>e.region.openRoute('rassypnaya-shushpa',{focus:true}));await expect(h).toHaveAttribute('data-route-fit','ready',{timeout:90000});await expect.poll(()=>h.evaluate(e=>e.region.routeId)).toBe('rassypnaya-shushpa');
   for(const view of ['stamps','passport','places']){await h.evaluate((e,view)=>e.region.focusView(view),view);const state=await h.evaluate(e=>({id:e.region.id,card:e.region.cardOpen,route:e.region.routeId,same:e.map===window.auditMap,filter:e.region.filters.passport?'passport':e.region.filters.stamps?'stamps':'places'}));expect(state.id).toBe('all');expect(state.card).toBe(false);expect(state.route).toBeFalsy();expect(state.same).toBe(true);expect(state.filter).toBe(view);}
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  }
  expect(errors).toEqual([]);
 });
-test('ordinary map place markers open their named cards from the keyboard',async({page})=>{
- const h=await ordinary(page);await h.evaluate(e=>e.shadowRoot.VisitBeloretskYandex.setFilter('places',{focus:true}));const marker=h.getByRole('button',{name:'Водонапорная башня Белорецка',exact:true});await marker.focus();await marker.press('Enter');await expect.poll(()=>h.evaluate(e=>e.shadowRoot.VisitBeloretskYandex.getState().sourceId)).toBe('waterTower');await expect(h.locator('#vbT1Panel')).toHaveClass(/--open/);
+test('ordinary map place markers have a full-size target and open named cards from the keyboard',async({page})=>{
+ const h=await ordinary(page);await h.evaluate(e=>e.shadowRoot.VisitBeloretskYandex.setFilter('places',{focus:true}));const marker=h.getByRole('button',{name:'Водонапорная башня Белорецка',exact:true});
+ await expect(marker).toHaveCSS('width','44px');await expect(marker).toHaveCSS('height','44px');
+ await marker.focus();await marker.press('Enter');await expect.poll(()=>h.evaluate(e=>e.shadowRoot.VisitBeloretskYandex.getState().sourceId)).toBe('waterTower');await expect(h.locator('#vbT1Panel')).toHaveClass(/--open/);
+ await expect(marker).toHaveAttribute('aria-pressed','true');await expect(marker.locator('.vb-place-marker-caption')).toHaveText('Водонапорная башня Белорецка');
 });

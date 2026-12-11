@@ -8,3 +8,5 @@ export const LANDSCAPE={
  provider:'https://tiles.openfreemap.org/planet',maxTileBytes:3*1024*1024,
 };
 export const LINE_LOD={enter:10.4,exit:10.0,prefetchFraction:.18,labels:13.4,models:13.4};
+
+export const CITY_LOD={enter:16,exit:15.7,detailEnter:17.2,detailExit:16.9,radiusKm:.65};

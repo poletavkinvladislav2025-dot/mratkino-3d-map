@@ -1,0 +1,377 @@
+[
+  {
+    "id": "director-houses",
+    "name": "Директорские дома",
+    "coordinates": [
+      58.3952916,
+      53.9664278
+    ],
+    "description": "Два жилых дома 1915–1916 годов на Красной улице, 7 и 9. Краснокирпичные здания связаны с историей управления Белорецким заводом.",
+    "sourceUrl": "https://base.garant.ru/411478323/",
+    "model": "houses",
+    "photos": [
+      {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/%D0%94%D0%B8%D1%80%D0%B5%D0%BA%D1%82%D0%BE%D1%80%D1%81%D0%BA%D0%B8%D0%B9_%D0%B4%D0%BE%D0%BC%2C_%D1%83%D0%BB._%D0%9A%D1%80%D0%B0%D1%81%D0%BD%D0%B0%D1%8F_7_(%D0%91%D0%B5%D0%BB%D0%BE%D1%80%D0%B5%D1%86%D0%BA).jpg/960px-%D0%94%D0%B8%D1%80%D0%B5%D0%BA%D1%82%D0%BE%D1%80%D1%81%D0%BA%D0%B8%D0%B9_%D0%B4%D0%BE%D0%BC%2C_%D1%83%D0%BB._%D0%9A%D1%80%D0%B0%D1%81%D0%BD%D0%B0%D1%8F_7_(%D0%91%D0%B5%D0%BB%D0%BE%D1%80%D0%B5%D1%86%D0%BA).jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:%D0%94%D0%B8%D1%80%D0%B5%D0%BA%D1%82%D0%BE%D1%80%D1%81%D0%BA%D0%B8%D0%B9_%D0%B4%D0%BE%D0%BC%2C_%D1%83%D0%BB._%D0%9A%D1%80%D0%B0%D1%81%D0%BD%D0%B0%D1%8F_7_(%D0%91%D0%B5%D0%BB%D0%BE%D1%80%D0%B5%D1%86%D0%BA).jpg",
+        "alt": "Директорский дом, Красная, 7",
+        "credit": "Toshishiro · Wikimedia Commons · CC BY-SA 4.0",
+        "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+      },
+      {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/39/%D0%94%D0%B8%D1%80%D0%B5%D0%BA%D1%82%D0%BE%D1%80%D1%81%D0%BA%D0%B8%D0%B9_%D0%B4%D0%BE%D0%BC%2C_%D1%83%D0%BB._%D0%9A%D1%80%D0%B0%D1%81%D0%BD%D0%B0%D1%8F_9_(%D0%91%D0%B5%D0%BB%D0%BE%D1%80%D0%B5%D1%86%D0%BA).jpg/960px-%D0%94%D0%B8%D1%80%D0%B5%D0%BA%D1%82%D0%BE%D1%80%D1%81%D0%BA%D0%B8%D0%B9_%D0%B4%D0%BE%D0%BC%2C_%D1%83%D0%BB._%D0%9A%D1%80%D0%B0%D1%81%D0%BD%D0%B0%D1%8F_9_(%D0%91%D0%B5%D0%BB%D0%BE%D1%80%D0%B5%D1%86%D0%BA).jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:%D0%94%D0%B8%D1%80%D0%B5%D0%BA%D1%82%D0%BE%D1%80%D1%81%D0%BA%D0%B8%D0%B9_%D0%B4%D0%BE%D0%BC%2C_%D1%83%D0%BB._%D0%9A%D1%80%D0%B0%D1%81%D0%BD%D0%B0%D1%8F_9_(%D0%91%D0%B5%D0%BB%D0%BE%D1%80%D0%B5%D1%86%D0%BA).jpg",
+        "alt": "Директорский дом, Красная, 9",
+        "credit": "Toshishiro · Wikimedia Commons · CC BY-SA 4.0",
+        "license": "https://creativecommons.org/licenses/by-sa/4.0/"
+      }
+    ],
+    "buildings": [
+      {
+        "osmWay": 509985429,
+        "ring": [
+          [
+            58.3952705,
+            53.9665575
+          ],
+          [
+            58.3954653,
+            53.9664166
+          ],
+          [
+            58.3953883,
+            53.9663798
+          ],
+          [
+            58.3953013,
+            53.9663376
+          ],
+          [
+            58.3952188,
+            53.9663964
+          ],
+          [
+            58.3951053,
+            53.9664786
+          ],
+          [
+            58.3952705,
+            53.9665575
+          ]
+        ],
+        "center": [
+          58.3952916,
+          53.9664278
+        ]
+      },
+      {
+        "osmWay": 509985428,
+        "ring": [
+          [
+            58.3957586,
+            53.9660432
+          ],
+          [
+            58.3959366,
+            53.9661366
+          ],
+          [
+            58.3960878,
+            53.9660368
+          ],
+          [
+            58.3961793,
+            53.9659765
+          ],
+          [
+            58.3960013,
+            53.9658831
+          ],
+          [
+            58.3957586,
+            53.9660432
+          ]
+        ],
+        "center": [
+          58.3959927,
+          53.9660152
+        ]
+      }
+    ]
+  },
+  {
+    "id": "metallurg-cinema",
+    "name": "Кинотеатр «Металлург»",
+    "coordinates": [
+      58.4090368,
+      53.968176
+    ],
+    "description": "Кинотеатр на площади Металлургов, ул. Карла Маркса, 70, корп. 1. После реконструкции снова открылся в 2012 году.",
+    "sourceUrl": "https://metallurg-cinema.ru/pages/history",
+    "model": "cinema",
+    "photoReference": "https://metallurg-cinema.ru/pages/history",
+    "buildings": [
+      {
+        "osmWay": 155236559,
+        "ring": [
+          [
+            58.4089398,
+            53.9683825
+          ],
+          [
+            58.4093832,
+            53.9681098
+          ],
+          [
+            58.4091338,
+            53.9679695
+          ],
+          [
+            58.4086904,
+            53.9682422
+          ],
+          [
+            58.4089398,
+            53.9683825
+          ]
+        ],
+        "center": [
+          58.4090368,
+          53.968176
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pilot-monument",
+    "name": "Памятник лётчикам-белоречанам",
+    "coordinates": [
+      58.40704,
+      53.961672
+    ],
+    "description": "Учебный самолёт Aero L-29 «Дельфин» на постаменте у гимназии № 14. Мемориал посвящён белорецким лётчикам Великой Отечественной войны. Метка привязана к адресу гимназии.",
+    "sourceUrl": "https://blog.belorcbs.ru/pamyatniki-i-pamyatnye-mesta/u-istoka-pamyatnika-2/",
+    "model": "plane",
+    "photoReference": "https://blog.belorcbs.ru/pamyatniki-i-pamyatnye-mesta/u-istoka-pamyatnika-2/"
+  },
+  {
+    "id": "beloretsk-airport",
+    "name": "Бывший аэропорт Белорецка",
+    "coordinates": [
+      58.3402019,
+      53.9384373
+    ],
+    "description": "Бывший аэропорт Белорецка. На его территории проходили автомобильные соревнования «Взлётка». Машины в 3D показывают условную сцену заездов.",
+    "sourceUrl": "https://blog.belorcbs.ru/sport-i-turizm-razdel/sport-i-turizm/sorevnovaniya-po-driftu-avtogonkam-vzlyotka/",
+    "model": "airport",
+    "runway": {
+      "osmWay": 29329222,
+      "line": [
+        [
+          58.3534088,
+          53.9400803
+        ],
+        [
+          58.3519381,
+          53.9398973
+        ],
+        [
+          58.3402019,
+          53.9384373
+        ],
+        [
+          58.3388392,
+          53.9382682
+        ],
+        [
+          58.328828,
+          53.9370262
+        ]
+      ]
+    }
+  },
+  {
+    "id": "krutoy-kamen",
+    "name": "Крутой камень",
+    "coordinates": [
+      58.4101694,
+      53.9774386
+    ],
+    "description": "Скала на левом берегу Белорецкого пруда, неподалёку от городского пляжа. Отсюда открывается вид на пруд и город.",
+    "sourceUrl": "https://nashural.ru/dostoprimechatelnosti-urala/bashkortostan/beloretskij-plyazh-i-skala-krutoj-kamen-marshrut-v-mobilnom-prilozhenii-kuda/",
+    "model": "cliff",
+    "osmNode": 11906928543
+  },
+  {
+    "id": "tverdyshev-monument",
+    "name": "Памятник Ивану Твёрдышеву",
+    "coordinates": [
+      58.398393,
+      53.970985
+    ],
+    "description": "Памятник основателю Белорецкого железоделательного завода. Его открыли в 2012 году на площади перед заводоуправлением.",
+    "sourceUrl": "https://umb.belorcbs.ru/dostoprimechatelnosti-i-pamyatnye-mesta/",
+    "model": "founder"
+  },
+  {
+    "id": "beloretsk-museum",
+    "name": "Белорецкий историко-краеведческий музей",
+    "coordinates": [
+      58.408366,
+      53.9726175
+    ],
+    "description": "Музей на ул. Ленина, 30А. В экспозиции — история заводов Белоречья, быт жителей и коллекция уральских минералов.",
+    "sourceUrl": "https://www.culture.ru/institutes/11885/beloreckii-istoriko-kraevedcheskii-muzei",
+    "model": "museum",
+    "photos": [
+      {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/1/17/Beloretsk_museum.JPG",
+        "source": "https://commons.wikimedia.org/wiki/File:Beloretsk_museum.JPG",
+        "alt": "Белорецкий историко-краеведческий музей, 2010 год",
+        "credit": "Ильшат Саитгалин · Wikimedia Commons · CC BY-SA 3.0",
+        "license": "https://creativecommons.org/licenses/by-sa/3.0/"
+      }
+    ],
+    "buildings": [
+      {
+        "osmWay": 155182877,
+        "ring": [
+          [
+            58.4083087,
+            53.9725089
+          ],
+          [
+            58.4085537,
+            53.972645
+          ],
+          [
+            58.4084232,
+            53.9727262
+          ],
+          [
+            58.4081783,
+            53.97259
+          ],
+          [
+            58.4083087,
+            53.9725089
+          ]
+        ],
+        "center": [
+          58.408366,
+          53.9726175
+        ]
+      }
+    ]
+  },
+  {
+    "id": "steelworker-monument",
+    "name": "Памятник сталевару",
+    "coordinates": [
+      58.340521,
+      53.95313
+    ],
+    "description": "Монумент металлургам на въезде со стороны Уфы. Моделью для скульптора послужил сталевар БМК Анатолий Машевский.",
+    "sourceUrl": "https://blog.belorcbs.ru/wp-content/uploads/2024/10/kzd-2025-beloreck.pdf",
+    "model": "steelworker"
+  },
+  {
+    "id": "metallurgists-palace",
+    "name": "Дворец культуры металлургов",
+    "coordinates": [
+      58.3978209,
+      53.9668276
+    ],
+    "description": "Дворец культуры на ул. Ленина, 18. Здание признано объектом культурного наследия регионального значения.",
+    "sourceUrl": "https://bashkor-gov.ru/doc/85329",
+    "model": "palace",
+    "photoReference": "https://www.bashinform.ru/news/culture/2022-10-07/dvorets-kultury-metallurgov-v-beloretske-obrel-zonu-ohrany-2979628",
+    "buildings": [
+      {
+        "osmWay": 260316626,
+        "ring": [
+          [
+            58.3983953,
+            53.9668312
+          ],
+          [
+            58.3978081,
+            53.9672124
+          ],
+          [
+            58.3972574,
+            53.9669189
+          ],
+          [
+            58.3973873,
+            53.9668346
+          ],
+          [
+            58.3977201,
+            53.967012
+          ],
+          [
+            58.3978883,
+            53.9669028
+          ],
+          [
+            58.3973785,
+            53.966631
+          ],
+          [
+            58.3977218,
+            53.9664081
+          ],
+          [
+            58.3983532,
+            53.9667447
+          ],
+          [
+            58.398299,
+            53.9667798
+          ],
+          [
+            58.3983953,
+            53.9668312
+          ]
+        ],
+        "center": [
+          58.3978209,
+          53.9668276
+        ]
+      }
+    ]
+  },
+  {
+    "id": "metallurgists-square",
+    "name": "Площадь Металлургов",
+    "coordinates": [
+      58.409779,
+      53.967655
+    ],
+    "description": "Пешеходная площадь в центре Белорецка, рядом с кинотеатром «Металлург». В центре ансамбля — фонтан.",
+    "sourceUrl": "https://www.belorlib.ru/wp-content/uploads/2023/07/kratkaya-istoriya-beloreczka.pdf",
+    "model": "square",
+    "fountain": {
+      "osmWay": 168719501,
+      "ring": [
+        [
+          58.4094617,
+          53.9678869
+        ],
+        [
+          58.4097134,
+          53.9677245
+        ],
+        [
+          58.4098025,
+          53.9677723
+        ],
+        [
+          58.4095509,
+          53.9679347
+        ]
+      ],
+      "photoReference": "https://nashural.ru/dostoprimechatelnosti-urala/bashkortostan/luchshie-dostoprimechatelnosti-beloretska-v-turisticheskom-marshrute-pamyati-alii-sultanovoj-mobilnoe-prilozhenie-kuda/"
+    }
+  }
+]

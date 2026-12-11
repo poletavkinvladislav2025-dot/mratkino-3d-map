@@ -7,6 +7,8 @@ import {WaterTowerModel,WATER_TOWER} from './water-tower.js';
 import {RodeoModel} from './rodeo-model.js';
 import {RODEO,rodeoFrame} from './rodeo-plan.js';
 import * as T from 'three';
+import {CityLandmark} from './city-landmark.js';
+import {cityBuildingParts} from './city-building.js';
 import {saplingPlacements} from '../resort-scene-data.js';
 import {EthnoparkModel} from './ethnopark-model.js';
 import {ethnopark as ethno} from './ethnopark-settings.js';
@@ -45,20 +47,27 @@ export class LandscapeScene{
   if(this.rocks&&(this.rocksRevision!==revision||Math.abs(base-this.rocksBase)>.4)){this.rocks.dispose();this.rocks=null;}
   if(!this.rocks){this.rocks=new MalinovayaRockModel(this.scene,(x,y)=>{const z=this.map.queryTerrainElevation(rockFrame.toLngLat([x,y]));return Number.isFinite(z)?z:base;});this.rocks.group.position.set(...this.local(MALINOVAYA_ROCKS.center),0);this.rocks.group.scale.setScalar(this.ml.MercatorCoordinate.fromLngLat(MALINOVAYA_ROCKS.center).meterInMercatorCoordinateUnits()/this.units);this.rocksRevision=revision;this.rocksBase=base;this.map.triggerRepaint();}
  }
- showWaterTower(show){
+ showWaterTower(show,detailed=true){
   if(!show){this.tower?.dispose();this.tower=null;return;}
   const z=this.map.queryTerrainElevation(WATER_TOWER.center);if(!Number.isFinite(z)||z===0&&!this.map.isSourceLoaded('dem'))return;
-  if(!this.tower)this.tower=new WaterTowerModel(this.scene);
+  if(this.tower?.detailed!==detailed){
+   this.tower?.dispose();
+   this.tower=new WaterTowerModel(this.scene,detailed);
+  }
   const scale=this.ml.MercatorCoordinate.fromLngLat(WATER_TOWER.center).meterInMercatorCoordinateUnits()/this.units;
   this.tower.group.position.set(...this.local(WATER_TOWER.center),z*scale);this.tower.group.scale.setScalar(scale);this.map.triggerRepaint();
  }
- showLandmarks(ids,revision=0){
+ showLandmarks(ids,revision=0,cityDetailed=true){
   const wanted=new Set(ids);
   for(const [id,entry] of this.landmarks)if(!wanted.has(id)){entry.model.dispose();this.landmarks.delete(id);}
   for(const plan of LANDMARKS.filter(p=>wanted.has(p.id))){
    const z=this.map.queryTerrainElevation(plan.center);if(!Number.isFinite(z)||z===0&&!this.map.isSourceLoaded('dem'))continue;
-   let entry=this.landmarks.get(plan.id);if(entry&&(Math.abs(entry.z-z)>.4||plan.kind==='rocks'&&entry.revision!==revision)){entry.model.dispose();this.landmarks.delete(plan.id);entry=null;}
-   if(!entry){const height=(x,y)=>{const value=this.map.queryTerrainElevation(plan.frame.toLngLat([x,y]));return Number.isFinite(value)?value:z;};const model=plan.kind==='moose'?new MooseMonument(this.scene):plan.kind==='cave'?new ShulganCave(this.scene):plan.kind==='bort'?new BortTree(this.scene):new MalinovayaRockModel(this.scene,height,{id:plan.id+'-rocks',columns:h=>landmarkColumns(plan,h)});entry={model,z,revision};this.landmarks.set(plan.id,entry);}
+   const detailed=plan.kind!=='city-landmark'||cityDetailed;
+   let entry=this.landmarks.get(plan.id);if(entry&&(entry.detailed!==detailed||Math.abs(entry.z-z)>.4||plan.kind==='rocks'&&entry.revision!==revision)){entry.model.dispose();this.landmarks.delete(plan.id);entry=null;}
+   if(!entry){const height=(x,y)=>{const value=this.map.queryTerrainElevation(plan.frame.toLngLat([x,y]));return Number.isFinite(value)?value:z;};const angle=(plan.bearing||0)*Math.PI/180;
+    const elevationAt=(x,y)=>height(x*Math.cos(angle)-y*Math.sin(angle),x*Math.sin(angle)+y*Math.cos(angle))-z;
+    const buildings=cityBuildingParts(plan);
+    const model=plan.kind==='city-landmark'?new CityLandmark(this.scene,plan,{mobile:this.mobile,elevationAt,buildings,detailed}):plan.kind==='moose'?new MooseMonument(this.scene):plan.kind==='cave'?new ShulganCave(this.scene):plan.kind==='bort'?new BortTree(this.scene):new MalinovayaRockModel(this.scene,height,{id:plan.id+'-rocks',columns:h=>landmarkColumns(plan,h)});entry={model,z,revision,buildings,detailed};this.landmarks.set(plan.id,entry);}
    const scale=this.ml.MercatorCoordinate.fromLngLat(plan.center).meterInMercatorCoordinateUnits()/this.units;const placed=plan.kind!=='rocks';entry.model.group.position.set(...this.local(plan.center),placed?z*scale:0);entry.model.group.scale.setScalar(scale);if(placed)entry.model.group.rotation.z=(plan.bearing||0)*Math.PI/180;
   }
   this.map.triggerRepaint();
@@ -68,7 +77,7 @@ export class LandscapeScene{
  setForest(value){if(this.forestVisible===value)return;this.forestVisible=value;this.trunks.visible=value;this.crowns.forEach(m=>m.visible=value);this.map.triggerRepaint();}
  schedule(){clearTimeout(this.timer);this.timer=null;if(this.disposed||!this.animating||document.hidden)return;this.timer=setTimeout(()=>{this.timer=null;if(!this.disposed)this.map.triggerRepaint();},1000/(this.mobile?15:22));}
  render(gl,args){if(this.disposed)return;const now=performance.now(),dt=this.animating&&!document.hidden&&this.last?Math.min(.1,(now-this.last)/1000):0;this.last=this.animating?now:0;
-  if(dt){if(this.rodeo)this.rodeo.update(dt);this.stats.elapsed+=dt;this.wind.value=this.stats.elapsed;this.behaviorClock=(this.behaviorClock||0)+dt;if(this.park&&this.map.getZoom()>=ethno.lod.animate&&this.behaviorClock>=.09){this.park.update(Math.min(.15,this.behaviorClock));this.behaviorClock=0;}}
+  if(dt){if(this.rodeo)this.rodeo.update(dt);this.landmarks.get('beloretsk-airport')?.model.update(dt);this.landmarks.get('metallurgists-square')?.model.update(dt);this.stats.elapsed+=dt;this.wind.value=this.stats.elapsed;this.behaviorClock=(this.behaviorClock||0)+dt;if(this.park&&this.map.getZoom()>=ethno.lod.animate&&this.behaviorClock>=.09){this.park.update(Math.min(.15,this.behaviorClock));this.behaviorClock=0;}}
   if(this.park)this.park.update(0);
   this.camera.projectionMatrix.copy(this.matrix.fromArray(args.defaultProjectionData.mainMatrix)).multiply(this.transform);this.renderer.resetState();this.renderer.setViewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight);this.renderer.render(this.scene,this.camera);this.renderer.resetState();this.stats.frames++;this.schedule();
  }

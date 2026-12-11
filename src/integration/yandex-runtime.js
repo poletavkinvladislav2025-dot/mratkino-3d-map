@@ -51,63 +51,15 @@ function mountYandex(catalog,config,scope){
 
 
   /* ═══════════════════════════════════════════
-     MARKER SVGs — Diamond + Station Star
+     MAP MARKERS
      ═══════════════════════════════════════════ */
-  var ENC=encodeURIComponent;
-
-  function starPath(cx,cy,outerR,innerR){
-    var pts=[];
-    for(var i=0;i<10;i++){
-      var r=i%2===0?outerR:innerR;
-      var a=-Math.PI/2+(i*Math.PI/5);
-      pts.push((cx+r*Math.cos(a)).toFixed(2)+' '+(cy+r*Math.sin(a)).toFixed(2));
-    }
-    return 'M '+pts[0]+' L '+pts.slice(1).join(' L ')+' Z';
+  function markerAppearance(place,active=false){
+    const stamp=place.kind==='stamp-point',size=place.neighbor?24:28;
+    const [dx,dy]=place.id==='stampStation'?[-28,-16]:place.id==='kiosk3'?[28,16]:[0,0];
+    return {iconLayout:'default#image',iconImageHref:'data:image/svg+xml,'+encodeURIComponent(placeMarkerSvg(place,active)),
+      iconImageSize:[size,size],iconHitSize:[44,44],iconImageOffset:[dx-size/2,dy-(stamp?size/2:size)],
+      iconSelected:active,zIndex:active?240:place.neighbor?10:100};
   }
-
-  function makeDiamondSvg(fill,w,h,active){
-    var cx=w/2,cy=h/2;
-    var path='M '+cx+' 0 L '+w+' '+cy+' L '+cx+' '+h+' L 0 '+cy+' Z';
-    var sw=active?3:2.5;
-    var inner='';
-    if(active){
-      var ir=Math.min(cx,cy)*0.36;
-      inner='<circle cx="'+cx+'" cy="'+cy+'" r="'+ir+'" fill="none" stroke="white" stroke-width="2"/>';
-    }else{
-      var dr=Math.min(cx,cy)*0.26;
-      inner='<circle cx="'+cx+'" cy="'+cy+'" r="'+dr+'" fill="white" opacity="0.9"/>';
-    }
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'">'
-      +'<path d="'+path+'" fill="'+fill+'" stroke="white" stroke-width="'+sw+'" stroke-linejoin="round"/>'
-      +inner+'</svg>';
-  }
-
-  function makeStationSvg(fill,w,h,active){
-    var cx=w/2,cy=h/2;
-    var path='M '+cx+' 0 L '+w+' '+cy+' L '+cx+' '+h+' L 0 '+cy+' Z';
-    var sw=active?3:2.5;
-    var oR=Math.min(cx,cy)*(active?0.38:0.32);
-    var iR=oR*0.42;
-    var star='<path d="'+starPath(cx,cy,oR,iR)+'" fill="white" opacity="0.95"/>';
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'">'
-      +'<path d="'+path+'" fill="'+fill+'" stroke="white" stroke-width="'+sw+'" stroke-linejoin="round"/>'
-      +star+'</svg>';
-  }
-
-  var GREEN='#1B4332',TERRA='#B85C38';
-
-  var greenDef='data:image/svg+xml,'+ENC(makeDiamondSvg(GREEN,20,24,false));
-  var terraDef='data:image/svg+xml,'+ENC(makeDiamondSvg(TERRA,20,24,false));
-  var greenSel='data:image/svg+xml,'+ENC(makeDiamondSvg(GREEN,30,36,true));
-  // Resorts outside the district stay on the map but read as secondary.
-  var mutedDef='data:image/svg+xml,'+ENC(makeDiamondSvg('#8b9a91',16,19,false));
-  var terraSel='data:image/svg+xml,'+ENC(makeDiamondSvg(TERRA,30,36,true));
-  var stationDef='data:image/svg+xml,'+ENC(makeStationSvg(TERRA,20,24,false));
-  var stationSel='data:image/svg+xml,'+ENC(makeStationSvg(TERRA,30,36,true));
-
-  function iconOffset(id,active){var d=id==='stampStation'?[-28,-16]:id==='kiosk3'?[28,16]:[0,0];return [(active?-15:-10)+d[0],(active?-36:-24)+d[1]];}
-
-  function isStation(d){return d&&d.isStampFree===true;}
 
   var arrowSvg='<svg class="vb-t1__stamp-btn-arrow" viewBox="0 0 14 14" fill="none"><path d="M1 7h11M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var routeSvg='<svg class="vb-t1__route-link-icon" viewBox="0 0 12 12" fill="none"><path d="M1.5 10.5L10.5 1.5M10.5 1.5H4.5M10.5 1.5V7.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -266,11 +218,7 @@ function mountYandex(catalog,config,scope){
   function deselectMarker(){
     if(selectedIdx>=0&&markers[selectedIdx]){
       var m=markers[selectedIdx];
-      var isLoc=m.type==='location';
-      var st=isStation(m.data);
-      m.placemark.options.set('iconImageHref',st?stationDef:(isLoc?(m.data.neighbor?mutedDef:greenDef):terraDef));
-      m.placemark.options.set('iconImageSize',m.data.neighbor?[16,19]:[20,24]);
-      m.placemark.options.set('iconImageOffset',m.data.neighbor?[-8,-19]:iconOffset(m.dataId,false));
+      m.placemark.options.set(markerAppearance(m.data));
     }
     selectedIdx=-1;
     // Clear the mobile sheet even on desktop: it must not return after a resize.
@@ -328,12 +276,7 @@ function mountYandex(catalog,config,scope){
     currentImageIdx=0;
     isTransitioning=true;
     var m=markers[idx];
-    var isLoc=m.type==='location';
-    var st=isStation(m.data);
-
-    m.placemark.options.set('iconImageHref',st?stationSel:(isLoc?greenSel:terraSel));
-    m.placemark.options.set('iconImageSize',[30,36]);
-    m.placemark.options.set('iconImageOffset',iconOffset(m.dataId,true));
+    m.placemark.options.set(markerAppearance(m.data,true));
 
     var vis=getVis();
     for(var i=0;i<vis.length;i++)if(vis[i]===idx){updCounter(i,vis.length);break;}
@@ -403,6 +346,20 @@ function mountYandex(catalog,config,scope){
     var target=Math.max(1,Math.min(21,zoom+direction));
     if(target!==zoom)map.setZoom(target,{duration:180,checkZoomRange:true});
   }
+
+  // The published Tilda wrapper captures wheel events on the map frame.
+  // Handle plain wheel input at the enclosing root before it reaches that wrapper.
+  const wheelRoot=mapContainer.getRootNode();
+  wheelRoot.addEventListener('wheel',function(event){
+    if(!map||event.ctrlKey||event.metaKey||!event.deltaY||Math.abs(event.deltaX)>Math.abs(event.deltaY))return;
+    if(!event.composedPath().includes(mapContainer)||!mapContainer.closest('.vb-t1__map')?.querySelector('.vb-r-wheel-hint'))return;
+    event.preventDefault();
+    event.stopPropagation();
+    const delta=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?160:1);
+    const change=Math.max(-1,Math.min(1,-delta/115));
+    const zoom=map.getZoom(),target=Math.max(1,Math.min(21,zoom+change));
+    if(target!==zoom)map.setZoom(target,{duration:0,checkZoomRange:true});
+  },{capture:true,passive:false});
 
   /* ═══ Собственный разворот карты ═══ */
   var fsExpandPath='M3 7V3h4M13 7V3H9M3 9v4h4M13 9v4H9';
@@ -504,19 +461,14 @@ function mountYandex(catalog,config,scope){
 
     for(var i=0;i<locations.length;i++){(function(j){
       var l=locations[j];
-      var pm=new ymaps.Placemark(l.coords,{hintContent:l.name},{
-        iconLayout:'default#image',iconImageHref:l.neighbor?mutedDef:greenDef,iconImageSize:l.neighbor?[16,19]:[20,24],iconImageOffset:l.neighbor?[-8,-19]:[-10,-24],zIndex:l.neighbor?10:100
-      });
+      var pm=new ymaps.Placemark(l.coords,{hintContent:l.name},markerAppearance(l));
       map.geoObjects.add(pm);
       markers.push({placemark:pm,type:'location',dataId:l.id,data:l});
     })(i);}
 
     for(var i=0;i<stampPoints.length;i++){(function(j){
       var sp=stampPoints[j];
-      var st=isStation(sp);
-      var pm=new ymaps.Placemark(sp.coords,{hintContent:sp.name},{
-        iconLayout:'default#image',iconImageHref:st?stationDef:terraDef,iconImageSize:[20,24],iconImageOffset:iconOffset(sp.id,false),visible:false
-      });
+      var pm=new ymaps.Placemark(sp.coords,{hintContent:sp.name},{...markerAppearance(sp),visible:false});
       map.geoObjects.add(pm);
       markers.push({placemark:pm,type:'kiosk',dataId:sp.id,data:sp});
     })(i);}
