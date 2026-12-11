@@ -146,3 +146,6 @@
 .explorer .passport-links button:hover{background:#efe3c6}
 .explorer .region-panel .stamp-heading{color:var(--vb-brass-strong)}
 .explorer .region-panel .passport-availability{color:var(--vb-brass-strong);font-weight:600}
+.explorer .place-directions{display:flex;width:max-content;align-items:center;min-height:44px;margin:6px 0;padding:8px 14px;border:1px solid var(--vb-border);border-radius:var(--vb-radius);background:var(--vb-soft);color:var(--vb-ink);font-weight:600;text-decoration:none}
+.explorer .place-directions:hover{background:var(--vb-sand)}
+.explorer .place-directions:focus-visible{outline:2px solid var(--vb-brass-strong);outline-offset:2px}

@@ -4,7 +4,7 @@ import {DIRECTION_ROUTES,directionRoute,directionPlace,defaultDirectionRoute,dir
 import {CatalogLifeController} from './catalog-life.js';
 import {ROCK_SURFACES} from '../landscape/malinovaya-rock-plan.js';
 import {rodeoMask,rodeoFrame} from '../landscape/rodeo-plan.js';
-import {placeKind} from './card-content.js';
+import {placeDirectionsUrl,placeKind} from './card-content.js';
 import {PLACES,CITY,presetFor,byId,distanceKm} from './presets.js';
 import {EMPTY,boundsFor} from '../map-data.js';
 import {resortFacilities} from './style.js';
@@ -183,7 +183,17 @@ export class RegionController{
   card.replaceChildren();h.$('h1').textContent=p?.name||'Белорецкий район';h.$('.sidebar').scrollTop=0;h.$('.panel-body').scrollTop=0;
   h.cardTitle(card,placeKind(p?.kind),p?.name||'Ваш маршрут');
   if(!p)return;this.gallery.mount(card,p);
+  if(p.address)h.text(card,p.address,'place-address');
   if(p.description)h.text(card,p.description,p.historical?'historical-note':'place-description');
+  if(p.address){
+   const directions=document.createElement('a');
+   directions.className='place-directions';
+   directions.href=placeDirectionsUrl(p.coordinates);
+   directions.target='_blank';
+   directions.rel='noopener noreferrer';
+   directions.textContent='Как добраться';
+   card.append(directions);
+  }
   if(p.photoReference&&p.photoReference!==p.sourceUrl){const photo=document.createElement('a');photo.href=p.photoReference;photo.target='_blank';photo.rel='noopener noreferrer';photo.textContent='Фото объекта ↗';card.append(photo);}
   if(p.access)h.text(card,p.access,'access-note');
   if(p.elevation)h.text(card,`Высота: ${p.elevation.toLocaleString('ru-RU')} м.`);

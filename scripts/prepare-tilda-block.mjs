@@ -2,11 +2,16 @@ import {directionPlace,DIRECTION_PLACES,PLACE_ONLY_ROUTES} from '../src/region/d
 /** Reuse the owner's ordinary-map card UI with the SAME data as the existing 3D map. */
 import fs from 'node:fs';
 import {PLACES} from '../src/region/presets.js';
-import {placeKind} from '../src/region/card-content.js';
+import {placeDirectionsUrl,placeKind} from '../src/region/card-content.js';
 import {sitePage,isNeighbor,kmFromCity} from '../src/region/site-pages.js';
 const legacyId=p=>p.sourceRecord?.sourceId||p.id;
 const byId=new Map(PLACES.map(p=>[p.id,p]));
 const catalog=PLACES.map(p=>({id:legacyId(p),canonicalId:p.id,kind:p.kind,...(p.railwayIcon?{railwayIcon:p.railwayIcon}:{}),name:p.name,type:isNeighbor(p)?'Соседний курорт':placeKind(p.kind),...(isNeighbor(p)?{neighbor:true,distanceKm:kmFromCity(p)}:{}),desc:p.description||'',coords:[p.coordinates[1],p.coordinates[0]],zoom:p.kind==='stamp-point'?16:p.kind==='resort'?13:15,...(Array.isArray(p.bounds)&&p.bounds.length===4?{bounds:p.bounds}:{}),url:sitePage(p)||p.sourceRecord?.url||p.url||(/^https:\/\/(www\.)?visitbeloretsk\.ru\//.test(p.sourceUrl||'')?p.sourceUrl:''),photos:(p.photos?.length?p.photos:p.photo?[{url:p.photo,alt:p.name}]:[]).map(p=>({src:p.url,alt:p.alt||''})),...(p.kind==='stamp-point'?{sellsPassports:p.sellsPassport===true,isStampFree:p.sellsPassport===false,passportInfo:p.conditions||'',stamps:p.stamps.map(s=>({name:s.name,...(s.placeId&&byId.has(s.placeId)?{locationId:legacyId(byId.get(s.placeId))}:{})}))}:{} )}));
+for(const entry of catalog){
+ const place=byId.get(entry.canonicalId);
+ if(place.address)entry.address=place.address;
+ entry.directionsUrl=placeDirectionsUrl(place.coordinates);
+}
 fs.writeFileSync('public/integration/map-catalog.json',JSON.stringify(catalog,null,2)+'\n');
 // Counters shown under the page title: district places, stamp points and walking routes that have a line on the map.
 const routeFile='public/integration/route-catalog.json',walking=fs.existsSync(routeFile)?JSON.parse(fs.readFileSync(routeFile,'utf8')).routes.filter(r=>r.status&&r.hasGeometry).length:0;

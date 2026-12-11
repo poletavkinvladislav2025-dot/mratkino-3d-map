@@ -32,6 +32,13 @@ test('ordinary catalog is built from the same coordinates, descriptions, photos 
  assert.deepEqual(catalog.map(p=>p.canonicalId).sort(),PLACES.map(p=>p.id).sort());
  assert.equal(catalog.filter(p=>p.kind==='stamp-point').length,6);assert.equal(catalog.filter(p=>p.sellsPassports).length,5);
  for(const p of catalog){const original=byId(p.canonicalId);assert.deepEqual(p.coords,[original.coordinates[1],original.coordinates[0]]);assert.equal(p.desc,original.description||'');for(const stamp of p.stamps||[])if(stamp.locationId)assert.ok(catalog.some(q=>q.id===stamp.locationId));}
+ for(const entry of catalog){
+  const place=byId(entry.canonicalId);
+  assert.equal(entry.address,place.address,place.id);
+  const url=new URL(entry.directionsUrl);
+  assert.equal(url.origin,'https://yandex.ru');
+  assert.equal(url.searchParams.get('rtext'),`~${place.coordinates[1]},${place.coordinates[0]}`);
+ }
  assert.equal(catalog.find(p=>p.id==='malinovaya').canonicalId,'malinovaya-3');assert.equal(catalog.find(p=>p.id==='malinovaya1').canonicalId,'malinovaya');
 });
 

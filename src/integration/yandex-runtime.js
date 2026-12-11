@@ -123,7 +123,7 @@ function mountYandex(catalog,config,scope){
   /* ═══ Render content ═══ */
   // «Как добраться» opens a route from the visitor's position in Yandex Maps; «Поделиться» gives a link to this exact place.
   function wayButtons(data){
-    return '<a class="vb-t1__way-link" href="https://yandex.ru/maps/?rtext=~'+data.coords[0]+','+data.coords[1]+'&rtt=auto" target="_blank" rel="noopener noreferrer">Как добраться '+routeSvg+'</a>'
+    return '<a class="vb-t1__way-link" href="'+data.directionsUrl+'" target="_blank" rel="noopener noreferrer">Как добраться '+routeSvg+'</a>'
       +'<button type="button" class="vb-t1__share-btn" data-share-id="'+(data.canonicalId||data.id)+'" data-share-name="'+String(data.name).replace(/"/g,'&quot;')+'">Поделиться</button>';
   }
   function sharePlace(button){
@@ -135,6 +135,13 @@ function mountYandex(catalog,config,scope){
   }
   function renderContent(data,type){
     var h='';
+    var addressHtml='';
+    if(data.address){
+      var address=document.createElement('p');
+      address.className='vb-t1__card-desc vb-t1__card-address';
+      address.textContent=data.address;
+      addressHtml=address.outerHTML;
+    }
     if(type==='location'){
       h+=renderGallery(data);
       h+='<div class="vb-t1__card-type">'+data.type+(data.neighbor&&data.distanceKm?' · ≈ '+data.distanceKm+' км от Белорецка':'')+'</div>';
@@ -143,6 +150,7 @@ function mountYandex(catalog,config,scope){
       }else{
         h+='<h3 class="vb-t1__card-name">'+data.name+'</h3>';
       }
+      h+=addressHtml;
       var locDesc=data.desc||placeDescs[data.id]||'';
       if(locDesc)h+='<p class="vb-t1__card-desc">'+locDesc+'</p>';
       h+='<div class="vb-t1__actions">';
@@ -169,6 +177,7 @@ function mountYandex(catalog,config,scope){
       h+='<div class="vb-t1__card-badge'+(!sellsP?' vb-t1__card-badge--green':'')+'">'+(!sellsP?'ШТАМП-СТАНЦИЯ':'ТОЧКА СО ШТАМПАМИ')+'</div>';
       if(isFree)h+='<div class="vb-t1__card-tag">Бесплатный штамп</div>';
       h+='<h3 class="vb-t1__card-name">'+data.name+'</h3>';
+      h+=addressHtml;
       if(data.desc)h+='<p class="vb-t1__card-desc">'+data.desc+'</p>';
       h+='<div class="vb-t1__actions">'+wayButtons(data)+'</div>';
       if(!sellsP){h+='<div class="vb-t1__passport-info vb-t1__passport-info--muted">'+(data.passportInfo||'Здесь можно бесплатно поставить коллекционный штамп. Паспорта в этой точке не продаются.')+'</div>';}

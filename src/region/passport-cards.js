@@ -8,7 +8,6 @@ export function renderPassportContent(card,p,region){
  const h=region.host;
  const list=document.createElement('ul');list.className='passport-links';
  if(p.kind==='stamp-point'){
-  h.text(card,p.address);
   h.text(card,p.sellsPassport?'Паспорт туриста продаётся':'Паспорт здесь не продаётся.','passport-availability');
   h.text(card,p.sellsPassport?p.conditions:p.conditions.replace(' Паспорта здесь не продаются.',''));
   const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Штампы в этой точке · '+p.stamps.length;details.open=true;details.append(summary);card.append(details);card=details;
