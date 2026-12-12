@@ -260,7 +260,8 @@ class MratkinoMap extends HTMLElement {
   const mobile=matchMedia('(max-width:760px)').matches;
   const base=mobile?{top:80,bottom:60,left:35,right:50}:{top:95,bottom:90,left:75,right:85},card=this.region?.cameraPadding()||{},padding=Object.fromEntries(Object.entries(base).map(([key,value])=>[key,Math.max(value,card[key]||0)]));
   const camera=map.cameraForBounds(bounds,{bearing,padding,absolutePadding:true,maxZoom});if(!camera)return;
-  map.stop();map.easeTo({...camera,pitch:this.mode2D?0:pitch,bearing,duration:animate?this.duration():0,essential:false});
+  const targetPitch=this.mode2D?0:pitch;
+  map.stop();map.easeTo({...camera,pitch:targetPitch,bearing,duration:animate?this.duration():0,essential:false});
  }
  addMarkers(){
   this.labelCameraKey=null;

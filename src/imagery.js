@@ -16,13 +16,38 @@ export function imageryGroundLayers(layers,variant){return layers.filter(l=>vari
 export class MapImagery{
  constructor(map,{configURL,config,variant='region',logoURL,onChange=()=>{},onStatus=()=>{}}={}){
   this.map=map;this.variant=variant;this.logoURL=logoURL;this.onChange=onChange;this.onStatus=onStatus;this.mode='scheme';this.hidden=new Map();this.loaded=false;this.disposed=false;
-  this.style=()=>{this.hidden.clear();this.loaded=false;this.sync();};this.data=e=>{if(e.sourceId===IMAGERY_SOURCE&&e.sourceDataType==='content'&&this.mode==='satellite'){this.loaded=true;this.sync();this.onStatus('ready');}};
-  this.error=e=>{if(e.sourceId===IMAGERY_SOURCE&&this.mode==='satellite'){this.mode='scheme';this.sync();this.onChange('scheme');this.onStatus('error');}};
+  this.style=()=>{this.hidden.clear();this.loaded=false;if(this.mode==='satellite')this.waitForTile();this.sync();};
+  this.data=e=>{
+   if(e.sourceId!==IMAGERY_SOURCE||e.tile?.state!=='loaded'||this.mode!=='satellite'||this.loaded)return;
+   this.loaded=true;clearTimeout(this.tileTimer);this.sync();this.onStatus('ready');
+  };
+  this.error=e=>{
+   if(e.sourceId!==IMAGERY_SOURCE||this.mode!=='satellite')return;
+   if(!e.tile||[401,403,429].includes(e.error?.status))this.fail();
+  };
   this.idle=()=>this.sync();map.on('idle',this.idle);map.on('style.load',this.style);map.on('sourcedata',this.data);map.on('error',this.error);
   this.ready=(config!==undefined?Promise.resolve(imageryConfig(config)):readImageryConfig(configURL)).then(c=>{if(this.disposed)return false;this.config=c;return !!c;});
  }
- async set(mode){if(!validBasemap(mode))throw Error('INVALID_BASEMAP');await this.ready;if(this.disposed)return;if(mode==='satellite'&&!this.config)throw Error('IMAGERY_NOT_CONFIGURED');if(this.mode===mode){this.sync();return;}this.mode=mode;this.sync();this.onChange(mode);this.onStatus(mode==='satellite'&&!this.loaded?'loading':'ready');}
+ waitForTile(){clearTimeout(this.tileTimer);this.tileTimer=setTimeout(()=>this.fail(),15000);this.onStatus('loading');}
+ fail(){
+  if(this.mode!=='satellite')return;
+  clearTimeout(this.tileTimer);this.loaded=false;this.retrySource=true;this.mode='scheme';this.sync();this.onChange('scheme');this.onStatus('error');
+ }
+ async set(mode){
+  if(!validBasemap(mode))throw Error('INVALID_BASEMAP');
+  await this.ready;if(this.disposed)return;
+  if(mode==='satellite'&&!this.config)throw Error('IMAGERY_NOT_CONFIGURED');
+  if(this.mode===mode){this.sync();return;}
+  this.mode=mode;
+  if(mode==='satellite'&&!this.loaded)this.waitForTile();else{clearTimeout(this.tileTimer);this.onStatus('ready');}
+  this.sync();this.onChange(mode);
+ }
  sync(){const m=this.map;if(this.disposed||!m.getStyle()?.layers)return;
+  if(this.mode==='satellite'&&this.retrySource){
+   this.retrySource=false;
+   if(m.getLayer(IMAGERY_LAYER))m.removeLayer(IMAGERY_LAYER);
+   if(m.getSource(IMAGERY_SOURCE))m.removeSource(IMAGERY_SOURCE);
+  }
   if(this.mode==='satellite'&&this.config&&!m.getSource(IMAGERY_SOURCE)){m.addSource(IMAGERY_SOURCE,imagerySource(this.config));const layers=m.getStyle().layers||[],before=this.variant==='ordinary'?layers.find(l=>l.type==='symbol')?.id:layers.find(l=>l.id==='trail-area')?.id;m.addLayer({id:IMAGERY_LAYER,type:'raster',source:IMAGERY_SOURCE,layout:{visibility:'visible'},paint:{'raster-fade-duration':200}},before);}
   const visibility=this.mode==='satellite'?'visible':'none';if(m.getLayer(IMAGERY_LAYER)&&m.getLayoutProperty(IMAGERY_LAYER,'visibility')!==visibility)m.setLayoutProperty(IMAGERY_LAYER,'visibility',visibility);
   const active=this.mode==='satellite'&&this.loaded;
@@ -47,5 +72,5 @@ export class MapImagery{
   if(m.getLayer(id)&&m.getLayoutProperty(id,'visibility')!==visibility)m.setLayoutProperty(id,'visibility',visibility);
  }
  brand(show){const m=this.map;if(show&&!this.brandControl&&m.addControl&&this.logoURL){const doc=m.getContainer().ownerDocument,el=doc.createElement('div'),a=doc.createElement('a'),img=doc.createElement('img');el.className='maplibregl-ctrl vb-imagery-brand';a.href='https://www.maptiler.com/';a.target='_blank';a.rel='noopener noreferrer';img.src=this.logoURL;img.alt='MapTiler';a.append(img);el.append(a);this.brandControl={onAdd:()=>el,onRemove:()=>el.remove()};m.addControl(this.brandControl,'bottom-left');}if(this.brandControl?.onAdd)this.brandControl.onAdd().hidden=!show;}
- dispose(){this.disposed=true;this.map.off('idle',this.idle);this.map.off('style.load',this.style);this.map.off('sourcedata',this.data);this.map.off('error',this.error);if(this.brandControl&&this.map.hasControl?.(this.brandControl))this.map.removeControl(this.brandControl);}
+ dispose(){this.disposed=true;clearTimeout(this.tileTimer);this.map.off('idle',this.idle);this.map.off('style.load',this.style);this.map.off('sourcedata',this.data);this.map.off('error',this.error);if(this.brandControl&&this.map.hasControl?.(this.brandControl))this.map.removeControl(this.brandControl);}
 }

@@ -152,7 +152,6 @@ export class RegionController{
   if(this.initial.route)await this.openRoute(this.initial.route,{silent:true,focus:!this.initial.camera&&this.initial.autoFit!==false});
   this.cardOpen=this.initial.card!==false&&this.id!=='all'&&(this.id!=='buzhd'||this.localPlace==='buzhd');this.renderCard();
   if(this.initial.camera)h.map.jumpTo(this.initial.camera);
-  else if(this.slopeViews&&this.id==='mratkino'&&h.resortLoaded)this.fitResortView('south',false);
   if(this.legendBound!==h.map){this.legendBound=h.map;h.map.on('data',()=>{if(!this.statusTimer)this.statusTimer=setTimeout(()=>{this.statusTimer=null;this.updateLoadStatus();},180);});h.map.on('idle',()=>this.updateLoadStatus());h.map.on('idle',()=>this.refreshLegend());h.map.on('moveend',()=>{this.cameraButton();if(this.resizePending){this.resizePending=false;this.resizeLayout(true);}});}this.applySeason();this.sync();this.bootstrapped=true;this.resizeLayout(false,true);this.bridge.tryReady();
  }
  setupImagery(){const h=this.host;if(this.imagery?.map===h.map)return;this.imagery?.dispose();this.imagery=new MapImagery(h.map,{configURL:h.url('integration/imagery.json'),logoURL:h.url('integration/maptiler-logo.svg'),onChange:mode=>{this.basemap=mode;this.basemapControl.update(mode);h.setAttribute('data-basemap',mode);this.layers();this.sync();this.bridge.updateURL();this.bridge.event('basemapChanged',{basemap:mode});},onStatus:status=>this.imageryStatus(status)});this.imagery.ready.then(available=>{if(h.abort.aborted)return;this.basemapRow.hidden=!available;if(!available){this.basemap='scheme';this.basemapControl.update('scheme');h.setAttribute('data-basemap','scheme');this.bridge.updateURL();this.layers();}h.setAttribute('data-satellite-available',String(available));this.resizeLayout(true);if(available&&this.basemap==='satellite')this.setBasemap('satellite').catch(()=>this.imageryStatus('error'));});}
@@ -162,7 +161,7 @@ export class RegionController{
   id=byId(id)?.id||id;this.buzhd.popup?.remove();if(id!=='rodeo')this.rodeoBagFocus=false;
   if(byId(id)?.kind==='stamp-point'&&(!this.filters.stamps||this.filters.passport&&!byId(id).sellsPassport))this.setFilters({view:'stamps'},meta);else if(byId(id)&&byId(id).kind!=='stamp-point'&&!this.filters.interesting)this.setFilters({view:'places'},meta);
   if(id!=='all'&&!byId(id))throw Error('UNKNOWN_PLACE');
-  ++this.directions.token;this.directions.clearPoints();const h=this.host;this.id=id;this.routeId=null;this.importActive=false;h.selected=null;h.setAttribute('data-place',id);h.removeAttribute('data-route');h.$('.place-select').value=id;this.cardOpen=id!=='all'&&(meta.initial?this.initial.card!==false:true);this.renderPlace();this.renderCard();
+  ++this.directions.token;this.directions.clearPoints();const h=this.host;if(id==='mratkino'&&this.id!==id)this.slopeView='south';this.id=id;this.routeId=null;this.importActive=false;h.selected=null;h.setAttribute('data-place',id);h.removeAttribute('data-route');h.$('.place-select').value=id;this.cardOpen=id!=='all'&&(meta.initial?this.initial.card!==false:true);this.renderPlace();this.renderCard();
   if(!h.map?.getLayer('snow'))return;
   h.highlight();if(this.ski.data){this.ski.selectedIds([]);this.ski.card?.replaceChildren();}this.hiking.selected=null;this.hiking.card.replaceChildren();
   if(meta.navigate!==false){h.map.stop();if(id==='all')this.overview(animate);else{const p=this.preset();h.mode2D=p.pitch<10;h.map.easeTo({center:p.center,zoom:p.zoom,pitch:p.pitch,bearing:p.bearing,padding:this.cameraPadding(),duration:animate?h.duration():0});this.cameraButton();}}
@@ -174,6 +173,7 @@ export class RegionController{
   if(id==='buzhd'){this.buzhd.visible=true;this.buzhd.sync();if(meta.navigate!==false)this.buzhd.fit(animate);}
   this.bridge.updateURL();
   try{if(id==='mratkino')await this.ensureResort();else if(id==='abzakovo')await this.ski.ensure();else if(hikingArea(id))await this.hiking.enter(id);else if(byId(id)?.geometryUrl)await this.catalog.ensure(id);}catch(e){this.dataError(e,'Данные места временно недоступны.');}
+  if(id==='mratkino'&&this.id===id&&!this.routeId&&meta.navigate!==false)this.fitResortView(this.slopeView,animate);
   this.sync();
  }
  overview(animate=true){if(this.directions.scoped&&directionRoute(this.routeId)){this.directions.fit(directionRoute(this.routeId),animate);return;}const h=this.host;if(!h.map)return;this.showCard(false);this.longDistance.popup?.remove();const p=presetFor('all'),camera=h.map.cameraForBounds(p.bounds,{padding:45,bearing:p.bearing});h.map.stop();h.map.easeTo({...camera,pitch:p.pitch,bearing:p.bearing,duration:animate?h.duration():0});}
@@ -218,10 +218,11 @@ export class RegionController{
  }
  renderCard(){
   const h=this.host;if(!h.$('.sidebar'))return;h.$('.sidebar').hidden=!this.cardOpen;h.setAttribute('data-card-open',String(this.cardOpen));
+  this.updateSlopeViews();
   this.updateLocalChoices();
-  const compactResort=this.slopeViews&&!this.slopeViews.hidden;
+  const compactResort=this.localDockActive()&&!this.slopeViews.hidden;
   const resortDetails=compactResort&&this.routeId?.startsWith('mratkino/');
-  h.$('.region-panel').hidden=this.importActive||!!resortDetails||!!(this.localChoices&&!this.localChoices.hidden&&this.routeId);
+  h.$('.region-panel').hidden=this.importActive||!!resortDetails||!!(this.localDockActive()&&!this.localChoices.hidden&&this.routeId);
   h.$('.resort-content').hidden=this.importActive||this.id!=='mratkino'||!h.resortLoaded||(compactResort&&!resortDetails);
   h.$('.lift-list').hidden=!!compactResort;
   if(compactResort){
@@ -283,20 +284,14 @@ export class RegionController{
  }
  setupLocalControls(style){
   const h=this.host;
-  const route=directionRoute(this.initial.route);
-  const initialPlace=route?.mapPlaceId||this.initial.place;
-  const hiking=directionPlace(initialPlace);
-  if(initialPlace==='mratkino'&&!this.initial.route){
-   this.setupResortControls();
-  }else if(['abzakovo','bannoye','kushtau','buzhd'].includes(initialPlace)||hiking&&DIRECTION_ROUTES.filter(r=>r.placeId===hiking.placeId&&r.hasGeometry).length>1){
-   this.localPlace=initialPlace;
-   this.localChoices=document.createElement('div');
-   this.localChoices.className='place-map-choices';
-   this.localChoices.hidden=true;
-   this.localChoices.setAttribute('role','group');
-   this.localChoices.setAttribute('aria-label','Объекты на карте');
-   this.basemapRow.after(this.localChoices);
-  }else return;
+  this.compactPlace=directionRoute(this.initial.route)?.mapPlaceId||this.initial.place;
+  this.setupResortControls();
+  this.localChoices=document.createElement('div');
+  this.localChoices.className='place-map-choices';
+  this.localChoices.hidden=true;
+  this.localChoices.setAttribute('role','group');
+  this.localChoices.setAttribute('aria-label','Объекты на карте');
+  this.slopeViews.after(this.localChoices);
   const sidebar=h.$('.sidebar');
   const summary=document.createElement('button');
   summary.type='button';
@@ -353,23 +348,26 @@ export class RegionController{
   `;
  }
  localDockActive(){
-  return !!(this.slopeViews&&!this.slopeViews.hidden||this.localChoices&&!this.localChoices.hidden);
+  return this.compactPlace==='mratkino'&&this.slopeViews?.hidden===false
+   ||this.localChoices?.hidden===false&&this.localPlace===this.compactPlace;
  }
  updateLocalChoices(){
   const row=this.localChoices;
   if(!row)return;
-  const h=this.host,id=this.localPlace;
+  const h=this.host,current=this.id;
+  const id=this.localPlace==='buzhd'&&['narrowGauge1','arsha','gr231'].includes(current)?'buzhd':current;
   const railway=id==='buzhd';
-  const active=!this.importActive&&(this.id===id||railway&&['narrowGauge1','arsha','gr231'].includes(this.id));
-  row.hidden=!active;
-  h.$('.shell').classList.toggle('mratkino-local-controls',active);
-  h.$('.shell').classList.toggle('place-local-controls',active);
-  if(!active)return;
   const hiking=directionPlace(id);
-  const data=id==='abzakovo'?this.ski.data:this.catalog.datasets[id];
-  if(!hiking&&!railway&&!data){row.hidden=true;h.$('.shell').classList.remove('mratkino-local-controls','place-local-controls');return;}
-  if(!this.localChoicesBuilt||this.localChoicesData!==data){
-   this.localChoicesBuilt=true;
+  const data=id==='abzakovo'?this.ski.data:['bannoye','kushtau'].includes(id)?this.catalog.datasets[id]:null;
+  const variants=hiking?DIRECTION_ROUTES.filter(r=>r.placeId===hiking.placeId):[];
+  const active=!this.importActive&&(railway||variants.filter(r=>r.hasGeometry).length>1||!!data);
+  const rebuild=this.localPlace!==id||this.localChoicesData!==data;
+  this.localPlace=active?id:null;
+  row.hidden=!active;
+  h.$('.shell').classList.toggle('mratkino-local-controls',this.localDockActive());
+  h.$('.shell').classList.toggle('place-local-controls',active&&this.localDockActive());
+  if(!active)return;
+  if(rebuild){
    this.localChoicesData=data;
    row.replaceChildren();
    const choices=[];
@@ -382,9 +380,10 @@ export class RegionController{
     this.showCard(true);
    });
    if(hiking){
-    for(const route of DIRECTION_ROUTES.filter(r=>r.placeId===hiking.placeId&&r.hasGeometry)){
+    for(const route of variants){
      const names={'malinovaya-first':'Первая из Белорецка','malinovaya-third':'Третья из Отнурка','malinovaya-three-through':'Три вершины насквозь','malinovaya-three-return':'Три вершины с возвратом'};
-     choices.push([route.id,names[route.id]||route.title,()=>this.directions.open(route.id,{focus:true})]);
+     const label=names[route.id]||route.title;
+     choices.push([route.id,route.hasGeometry?label:label+' · только точки',()=>this.directions.open(route.id,{focus:true})]);
     }
    }else if(railway){
     choices.push(['','Вся линия',overview]);
@@ -426,15 +425,19 @@ export class RegionController{
   const trails=h.data.trails.features;
   const bounds=boundsFor(view==='overview'?trails:trails.filter(trail=>trail.properties.slope===view));
   const bearing=h.cameras[view==='overview'?'south':view]?.bearing??0;
+  h.map.stop();
+  h.map.resize();
+  h.map.setPadding({top:0,right:0,bottom:0,left:0});
+  h.mode2D=false;
   h.flyToBounds(bounds,bearing,42,animate,14.7);
  }
  updateSlopeViews(){
   if(!this.slopeViews)return;
-  const h=this.host,show=this.id==='mratkino';
+  const h=this.host,show=this.id==='mratkino'&&!this.importActive;
   this.slopeViews.hidden=!show;
-  h.$('.shell').classList.toggle('mratkino-local-controls',show);
   if(!show)return;
   const selected=h.findTrail(h.selected);
+  if(selected&&this.routeId?.startsWith('mratkino/trail/'))this.slopeView=selected.properties.slope;
 
   for(const button of this.slopeViews.querySelectorAll('[data-slope]')){
    const view=button.dataset.slope;

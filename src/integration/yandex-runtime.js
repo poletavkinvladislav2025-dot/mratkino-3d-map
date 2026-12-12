@@ -9,6 +9,7 @@ function mountYandex(catalog,config,scope){
   var placeDescs={};
 
   var currentTab='places',selectedIdx=-1,currentImageIdx=0,isTransitioning=false,isFs=false;
+  var resortSlope=null;
   var ymaps=null,map=null,markers=[],vbRoutes=null;
 
   /* ═══ DOM ═══ */
@@ -194,16 +195,35 @@ function mountYandex(catalog,config,scope){
   }
 
   // Both map engines use the shared canonical placeId → route relationship.
+  function resortTrails(routes){
+    return routes.filter(r=>r.placeId==='mratkino'&&r.category==='ski'&&(!resortSlope||resortSlope==='overview'||r.id.startsWith('mratkino/trail/'+resortSlope+'-')));
+  }
+  function fitOrdinaryResort(padding){
+    const trails=resortTrails(scope.vbRouteCatalog||[]).filter(r=>r.bounds);
+    if(!trails.length)return false;
+    const bounds=trails.reduce((b,r)=>[[Math.min(b[0][0],r.bounds[0][1]),Math.min(b[0][1],r.bounds[0][0])],[Math.max(b[1][0],r.bounds[1][1]),Math.max(b[1][1],r.bounds[1][0])]],[[90,180],[-90,-180]]);
+    const {top,right,bottom,left}=padding;
+    map.setBounds(bounds,{maxZoom:17,zoomMargin:[top+24,right+24,bottom+24,left+24],duration:300});
+    return true;
+  }
   function renderPlaceRoutes(container,data){
     var previous=container.querySelector('.vb-place-routes');if(previous)previous.remove();
     var routes=(scope.vbRouteCatalog||[]).filter(function(r){return (r.mapPlaceId||r.placeId)===data.canonicalId;});
     if(!routes.length)return;
     var section=document.createElement('section');section.className='vb-place-routes';section.setAttribute('aria-label','Маршруты этого места');
+    if(data.canonicalId==='mratkino'){
+      const ski=new Set(resortTrails(routes));
+      routes=routes.filter(r=>r.category!=='ski'||ski.has(r));
+    }
     var groups=[['hiking','Пешие маршруты'],['ski','Горнолыжные трассы'],['lift','Подъёмники'],['nordic','Беговые лыжи'],['tubing','Тюбинг'],['training','Учебные участки']];
     groups.forEach(function(group){var list=routes.filter(function(r){return r.category===group[0];});if(!list.length)return;var title=document.createElement('h4');title.textContent=group[1];section.append(title);list.forEach(function(r){var b=document.createElement('button');b.type='button';b.textContent=r.title+((r.displayDistanceM??r.distanceM)?' · '+((r.displayDistanceM??r.distanceM)/1000).toLocaleString('ru-RU',{maximumFractionDigits:1})+' км':'')+(r.closed?' · Закрыта':'')+(r.buildStatus&&r.buildStatus!=='ready'?' · '+(r.hasGeometry?'неполный':'только точки'):'');b.dataset.routeId=r.id;b.style.setProperty('--route-color',r.color);section.append(b);});});
     container.append(section);
   }
   scope.vbRefreshPlaceRoutes=function(){if(selectedIdx<0)return;var data=markers[selectedIdx].data;for(var container of [panelBody,mcardBodyInner]){if(container.dataset.placeId===data.id)renderPlaceRoutes(container,data);}};
+  scope.vbSetResortSlope=function(slope){
+    resortSlope=slope;
+    if(markers[selectedIdx]?.data.canonicalId==='mratkino'){scope.vbRefreshPlaceRoutes();repositionMap();}
+  };
 
   /* ═══ Navigation ═══ */
   function getVis(){
@@ -247,6 +267,7 @@ function mountYandex(catalog,config,scope){
       var desktop=mapContainer.ownerDocument.documentElement.clientWidth>960;
       var card=desktop?panel:mcard,open=desktop?panel.classList.contains('vb-t1__panel--open'):mcard.classList.contains('vb-t1__mcard--visible');
       var box=open?card.getBoundingClientRect():null,target=visibleMapArea(mapRect,box,desktop?'right':'bottom'),zoom=map.getZoom();
+      if(m.data.canonicalId==='mratkino'&&resortSlope&&fitOrdinaryResort(target.padding))return;
       var point=typeof map.pointToScreen==='function'?map.pointToScreen(m.data.coords):null;
       if(point&&Math.abs(point[0]-target.x)<1&&Math.abs(point[1]-target.y)<1)return;
       if(typeof map.focusPoint==='function'){map.focusPoint(m.data.coords,[target.x,target.y],zoom,{duration:400});return;}
