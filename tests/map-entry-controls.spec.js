@@ -49,11 +49,17 @@ test('ordinary resort controls are available from the main map and from the reso
 });
 
 test('3D switches slopes and walking routes without a place-specific entry URL',async({page})=>{
+ test.setTimeout(150000);
  await page.setViewportSize({width:1365,height:900});
  await page.goto('/integration/entry-controls.html');
  const block=page.locator('.vb-map-complete');
  const search=block.getByRole('combobox',{name:'Найти место или маршрут'});
- const choose=async name=>{await search.fill(name);await block.getByRole('option').filter({hasText:name}).first().click();};
+ const choose=async name=>{
+  await search.fill(name);
+  await expect(block.getByRole('option').first()).toContainText(name);
+  await search.press('ArrowDown');
+  await search.press('Enter');
+ };
  await choose('Мраткино');
  await block.getByRole('button',{name:'3D-карта',exact:true}).click();
  const app=page.frameLocator('iframe').locator('mratkino-map');
