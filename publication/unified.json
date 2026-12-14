@@ -1,8 +1,8 @@
 {
-  "previewRef": "971137b1be44bd3c30d23ac4ad7dcdf72be10d59",
+  "previewRef": "8ca8cfc08f2a09ec0c05fbf79768684095fe0848",
   "publicPath": "/mratkino-3d-map/preview/unified/",
   "workflow": "unified.yml",
-  "change": "Prefer Visit Beloretsk pages in route and place cards, and update place markers in the ordinary and 3D maps.",
-  "validated": "Production build, 96 unit checks, and focused desktop and mobile browser checks with local tile fixtures.",
+  "change": "Preserve Mratkino slopes across map modes, clear stale route links, and improve route framing on mobile and in 3D.",
+  "validated": "Production build, 98 unit checks, catalogue validation, and focused browser checks with local tile fixtures.",
   "reason": "Update the continuing Unified map and its existing Tilda integration."
 }
