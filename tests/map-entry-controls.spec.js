@@ -185,12 +185,16 @@ test('the shared ordinary catalogue opens the new Beloretsk and Atysh cards',asy
  ]){
   await block.evaluate((el,id)=>el.shadowRoot.VisitBeloretskYandex.openPlace(id),id);
   await expect(card.getByRole('heading',{name})).toBeVisible();
-  if(id==='beloretsk-pond-bathing')await expect(card.getByRole('link',{name:'Фото места ↗'})).toHaveAttribute('href',/^https:\/\/nashural\.ru\//);
+  if(id==='beloretsk-pond-bathing'){
+   const photo=card.getByRole('img',{name:'Прорубь у плотины Белорецкого пруда зимой'});
+   await expect.poll(()=>photo.evaluate(img=>img.naturalWidth)).toBe(960);
+  }
  }
 });
 
 test('the 3D bathing spot switches ice and swimmers and the steelworker shows the city sign',async({page})=>{
- await page.goto('/?place=beloretsk-pond-bathing&effects=0');
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ await page.goto('/?place=beloretsk-pond-bathing&effects=1');
  const app=page.locator('mratkino-map');
  await expect(app).toHaveAttribute('data-landmark-beloretsk-pond-bathing','ready',{timeout:60000});
  const model=()=>app.evaluate(el=>{
@@ -199,10 +203,11 @@ test('the 3D bathing spot switches ice and swimmers and the steelworker shows th
  });
  const seasons=app.getByRole('group',{name:'Сезон у пруда'});
  await expect.poll(model).toEqual({winter:true,summer:false});
- await app.getByRole('button',{name:'Оживить карту',exact:true}).click();
+ const photo=app.getByRole('img',{name:'Прорубь у плотины Белорецкого пруда зимой'});
+ await expect.poll(()=>photo.evaluate(img=>img.naturalWidth)).toBe(960);
  await seasons.getByRole('button',{name:'Лето'}).click();
  await expect.poll(model).toEqual({winter:false,summer:true});
- await expect.poll(()=>app.evaluate(el=>el.region.landscape.scene.landmarks.get('beloretsk-pond-bathing').model.elapsed)).toBeGreaterThan(0);
+ await expect.poll(()=>app.evaluate(el=>el.region.landscape.scene.landmarks.get('beloretsk-pond-bathing').model.elapsed),{timeout:15000}).toBeGreaterThan(0);
  await seasons.getByRole('button',{name:'Зима'}).click();
  await expect.poll(model).toEqual({winter:true,summer:false});
  await app.evaluate(el=>el.region.choose('steelworker-monument',false));

@@ -1577,8 +1577,13 @@
     ],
     "zoom": 15,
     "url": "",
-    "photos": [],
-    "photoReference": "https://nashural.ru/dostoprimechatelnosti-urala/bashkortostan/beloretskij-plyazh-i-skala-krutoj-kamen-marshrut-v-mobilnom-prilozhenii-kuda/",
+    "photos": [
+      {
+        "src": "integration/photos/beloretsk-pond-winter.jpg",
+        "alt": "Прорубь у плотины Белорецкого пруда зимой"
+      }
+    ],
+    "address": "Белорецк, у плотины Белорецкого пруда",
     "directionsUrl": "https://yandex.ru/maps/?rtext=~53.972094,58.401472&rtt=auto"
   },
   {

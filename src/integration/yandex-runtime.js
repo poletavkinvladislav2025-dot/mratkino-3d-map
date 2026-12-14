@@ -73,13 +73,15 @@ function mountYandex(catalog,config,scope){
   var routeSvg='<svg class="vb-t1__route-link-icon" viewBox="0 0 12 12" fill="none"><path d="M1.5 10.5L10.5 1.5M10.5 1.5H4.5M10.5 1.5V7.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var stampSvg='<svg class="vb-t1__stamp-icon" viewBox="0 0 16 16" fill="none"><rect x="1" y="3" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.2"/><path d="M4 7.5L6.5 10L12 5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-  /* ═══ Photo bank: чтение URL из статичных <img> элементов ═══ */
+  const photoBase=new URL('../',config.integrationBase);
+  const photoUrl=photo=>new URL(photo.src,photoBase).href;
+
   function getPhotos(id){var p=catalog.find(function(p){return p.id===id;});return p?p.photos:[];}
 
   function renderGallery(data){
     var photos=getPhotos(data.id);
     if(!photos.length)return'';
-    var h='<div class="vb-t1__gallery"><img class="vb-t1__gallery-img" src="'+photos[0].src+'" alt="'+(photos[0].alt||data.name||'')+'" loading="lazy">';
+    var h='<div class="vb-t1__gallery"><img class="vb-t1__gallery-img" src="'+photoUrl(photos[0])+'" alt="'+(photos[0].alt||data.name||'')+'" loading="lazy">';
     if(photos.length>1){
       h+='<div class="vb-t1__gallery-nav">';
       h+='<button class="vb-t1__gallery-btn" data-dir="-1" aria-label="Назад"><svg class="vb-t1__gallery-icon" viewBox="0 0 14 14" fill="none"><path d="M9 1L3 7l6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
@@ -98,7 +100,7 @@ function mountYandex(catalog,config,scope){
     if(currentImageIdx>=photos.length)currentImageIdx=0;
     var c=document.getElementById('vbT1MapContainer').ownerDocument.documentElement.clientWidth>960?panelBody:mcardBodyInner;
     var img=c.querySelector('.vb-t1__gallery-img'),cnt=c.querySelector('.vb-t1__gallery-count');
-    if(img)img.src=photos[currentImageIdx].src;
+    if(img){img.src=photoUrl(photos[currentImageIdx]);img.alt=photos[currentImageIdx].alt||markers[selectedIdx].data.name||'';}
     if(cnt)cnt.textContent=(currentImageIdx+1)+' / '+photos.length;
   }
 

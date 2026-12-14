@@ -24,6 +24,12 @@ export class PondBathingModel {
   opening.closePath();
   ice.holes.push(opening);
   this.ice=build(this.winter,new T.ShapeGeometry(ice,20),0xd5e7ee,0,0,.13);
+  this.iceOutline=[];
+  const vertices=this.ice.geometry.attributes.position;
+  for(let i=0;i<vertices.count;i++){
+   const x=vertices.getX(i),y=vertices.getY(i);
+   if(Math.abs(x)>2||Math.abs(y)>1.3)this.iceOutline.push({i,x,y});
+  }
   build(this.winter,new T.PlaneGeometry(3.8,2.4),0x174969,0,0,.11);
   for(const side of [-1,1]){
    build(this.winter,new T.BoxGeometry(4,.17,.11),0x94785c,0,side*1.24,.22);
@@ -51,13 +57,18 @@ export class PondBathingModel {
   this.winter.visible=season!=='summer';
   this.summer.visible=season==='summer';
   this.freeze=animate&&this.winter.visible ? .72 : 1;
-  this.ice.scale.set(this.freeze,this.freeze,1);
+  this.resizeIce();
+ }
+ resizeIce(){
+  const vertices=this.ice.geometry.attributes.position;
+  for(const {i,x,y} of this.iceOutline)vertices.setXY(i,x*this.freeze,y*this.freeze);
+  vertices.needsUpdate=true;
  }
  update(dt){
   if(this.winter.visible){
    if(this.freeze<1){
     this.freeze=Math.min(1,this.freeze+.18*dt);
-    this.ice.scale.set(this.freeze,this.freeze,1);
+    this.resizeIce();
    }
    return;
   }
