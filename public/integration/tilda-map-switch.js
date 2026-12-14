@@ -227,10 +227,12 @@
    const params=new URLSearchParams(location.search),id=params.get('routeId'),place=params.get('placeId');
    if(id&&routeList.some(r=>r.id===id||r.aliases?.includes(id)))chooseRoute(id,false);
    else if(!id&&placeList.some(p=>p.id===place||p.canonicalId===place))choosePlace(toSource[place]||place,false);
-   else if(!id&&!isScoped&&selectedRoute)resetView(view);
+   else if(!id&&!isScoped&&(selectedRoute||selected))resetView(view);
   });
   function routeDraw(){
    const current=selectedRouteMeta(),place=current?placeList.find(p=>p.canonicalId===(current.mapPlaceId||current.placeId)):placeList.find(p=>p.id===selected);
+   const trailSlope=/^mratkino\/trail\/(north|south)-/.exec(selectedRoute)?.[1];
+   if(trailSlope&&trailSlope!==resortSlope){resortSlope=trailSlope;scope.vbSetResortSlope?.(resortSlope);}
    drawResortSlopes(view==='places'?place?.canonicalId:null);
    overview.textContent=current||place?'× '+(place?.name||'')+(current?(place?' · ':'')+current.title:''):(view==='places'?'Все места':'Все точки');overview.title='Вернуться к общему виду';
    if(scopedPlace()){overview.textContent='Весь маршрут';overview.setAttribute('aria-label','Показать весь маршрут');filters.style.display='none';select.style.display='none';trails.hidden=true;}
@@ -301,7 +303,17 @@
     else note.textContent='Для фильтра покупки паспорта на обычной карте установите небольшой адаптер Яндекса из инструкции.';
    }finally{internal=false;}
   }
-  function apply3D(){applyBasemap();send('setFilters',{view,ski:view==='places'&&!(scopedPlace()&&selectedRouteMeta()?.routeId),nordic:view==='places'&&!(scopedPlace()&&selectedRouteMeta()?.routeId),hiking:view==='places'});if(selectedRoute){pendingFocus=false;send('openRoute',{routeId:selectedRoute,...(config.autoFit==='false'?{autoFit:false}:{})});return;}if(pendingFocus&&!selected){send('focusView',{view});pendingFocus=false;return;}pendingFocus=false;if(selected&&eligible(selected))send('openPlace',{placeId:placeList.find(p=>p.id===selected)?.canonicalId||adapter()?.canonicalId?.(selected)||selected});}
+  function apply3D(){
+   applyBasemap();
+   send('setFilters',{view,ski:view==='places'&&!(scopedPlace()&&selectedRouteMeta()?.routeId),nordic:view==='places'&&!(scopedPlace()&&selectedRouteMeta()?.routeId),hiking:view==='places'});
+   if(selectedRoute){pendingFocus=false;send('openRoute',{routeId:selectedRoute,...(config.autoFit==='false'?{autoFit:false}:{})});return;}
+   if(pendingFocus&&!selected){send('focusView',{view});pendingFocus=false;return;}
+   pendingFocus=false;
+   if(selected&&eligible(selected)){
+    const placeId=placeList.find(p=>p.id===selected)?.canonicalId||adapter()?.canonicalId?.(selected)||selected;
+    send('openPlace',{placeId,...(placeId==='mratkino'&&resortSlope?{slope:resortSlope}:{})});
+   }
+  }
   function lifecycle(){send(mode==='3d'&&!document.hidden?'resume':'suspend');if(mode==='3d'&&!document.hidden)send('resize');}
   function resetView(next){closeSearch();searchInput.value='';view=next;selected=null;clearRoute();pendingFocus=true;draw();if(mode==='3d'){if(ready&&!layoutPending)apply3D();}else{applyYandex(true);}}
   function setView(next){if(Object.hasOwn(views,next))resetView(next);}
@@ -317,16 +329,27 @@
   window.addEventListener('message',e=>{
    if(e.origin!==origin||e.source!==frame.contentWindow)return;const m=e.data;if(!m||m.type!=='vb3d.event'||m.version!==1)return;
    if(m.event==='ready'){ready=true;clearTimeout(slowTimer);note.textContent='';lifecycle();if(mode==='3d'&&!layoutPending)apply3D();}
+   if(mode!=='3d')return;
    if(m.event==='basemapChanged'&&['scheme','satellite'].includes(m.payload?.basemap)){basemap=m.payload.basemap;updateBasemap();rememberBasemap();}
    if(m.event==='basemapUnavailable'){note.textContent='Снимки не загрузились. Показана схема.';}
    if(m.event==='filtersChanged'&&Object.hasOwn(views,m.payload?.filters?.view)){view=m.payload.filters.view;draw();}
-   if(m.event==='placeSelected'&&typeof m.payload?.placeId==='string'){const id=m.payload.placeId;selectedRoute=null;selected=id==='all'?null:id.startsWith('yandex:')?id.slice(7):toSource[id]||id;draw();}
+   if(m.event==='placeSelected'&&typeof m.payload?.placeId==='string'){const id=m.payload.placeId;if(selectedRoute&&!m.payload.routeId)clearRoute();selected=id==='all'?null:id.startsWith('yandex:')?id.slice(7):toSource[id]||id;draw();}
+   if(m.event==='slopeChanged'&&['north','south','overview'].includes(m.payload?.slope)){clearRoute();selected='mratkino';resortSlope=m.payload.slope;scope.vbSetResortSlope?.(resortSlope);draw();}
    if(m.event==='routeSelected'&&typeof m.payload?.routeId==='string'){selectedRoute=m.payload.routeId;rememberRoute(selectedRoute);draw();}
    if(m.event==='error'&&m.payload?.code==='WEBGL_UNAVAILABLE'){clearTimeout(slowTimer);show('yandex');ordinary.focus();note.textContent='3D недоступна в этом браузере. Открыта обычная карта.';}
   });
   for(const tab of root?.querySelectorAll('.vb-t1__tab')||[])tab.addEventListener('click',e=>{if(internal)return;if(mode==='3d'){e.preventDefault();e.stopImmediatePropagation();}view=tab.dataset.tab==='places'?'places':'stamps';draw();if(mode==='3d')setView(view);},true);
   window.addEventListener('hashchange',()=>{if(location.hash==='#map-stamps')setView('stamps');if(location.hash==='#map')setView('places');});
-  bus.addEventListener('vb-yandex-change',e=>{if(internal||mode!=='yandex')return;const state=e.detail;if(Object.hasOwn(views,state?.view))view=state.view;selected=typeof state?.sourceId==='string'?state.sourceId:null;if(selected&&view==='places')loadRoutes();const nextRoute=typeof state?.routeId==='string'?state.routeId:null;if(nextRoute&&nextRoute!==selectedRoute)rememberRoute(nextRoute);selectedRoute=nextRoute;draw();});
+  bus.addEventListener('vb-yandex-change',e=>{
+   if(internal||mode!=='yandex')return;
+   const state=e.detail;if(Object.hasOwn(views,state?.view))view=state.view;
+   selected=typeof state?.sourceId==='string'?state.sourceId:null;
+   if(selected&&view==='places')loadRoutes();
+   const nextRoute=typeof state?.routeId==='string'?state.routeId:null;
+   if(nextRoute&&nextRoute!==selectedRoute)rememberRoute(nextRoute);
+   if(!nextRoute&&selected&&selectedRoute)clearRoute();
+   selectedRoute=nextRoute;draw();
+  });
   bus.addEventListener('vb-yandex-open-3d',()=>show('3d'));
   bus.addEventListener('vb-yandex-routes-error',()=>{routeRecovery.hidden=false;});
   bus.addEventListener('vb-retry-routes',()=>loadRoutes(true));

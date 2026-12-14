@@ -174,7 +174,7 @@ export class RegionController{
   id=byId(id)?.id||id;this.buzhd.popup?.remove();if(id!=='rodeo')this.rodeoBagFocus=false;
   if(byId(id)?.kind==='stamp-point'&&(!this.filters.stamps||this.filters.passport&&!byId(id).sellsPassport))this.setFilters({view:'stamps'},meta);else if(byId(id)&&byId(id).kind!=='stamp-point'&&!this.filters.interesting)this.setFilters({view:'places'},meta);
   if(id!=='all'&&!byId(id))throw Error('UNKNOWN_PLACE');
-  const change=++this.directions.token,resort=['mratkino','abzakovo'].includes(id);this.directions.clearPoints();const h=this.host;if(id==='mratkino')this.slopeView='overview';this.id=id;this.routeId=null;this.importActive=false;h.selected=null;h.setAttribute('data-place',id);h.removeAttribute('data-route');h.$('.place-select').value=id;this.cardOpen=id!=='all'&&(meta.initial?this.initial.card!==false:true);this.renderPlace();this.renderCard();
+  const change=++this.directions.token,resort=['mratkino','abzakovo'].includes(id);this.directions.clearPoints();const h=this.host;if(id==='mratkino')this.slopeView=meta.slope||'overview';this.id=id;this.routeId=null;this.importActive=false;h.selected=null;h.setAttribute('data-place',id);h.removeAttribute('data-route');h.$('.place-select').value=id;this.cardOpen=id!=='all'&&(meta.initial?this.initial.card!==false:true);this.renderPlace();this.renderCard();
   if(!h.map?.getLayer('snow'))return;
   h.highlight();if(this.ski.data){this.ski.selectedIds([]);this.ski.card?.replaceChildren();}this.hiking.selected=null;this.hiking.card.replaceChildren();
   const navigate=()=>{h.map.stop();if(id==='all')this.overview(animate);else{const p=this.preset();h.mode2D=p.pitch<10;h.map.easeTo({center:p.center,zoom:p.zoom,pitch:p.pitch,bearing:p.bearing,padding:this.cameraPadding(),duration:animate?mapFrameDuration():0});this.cameraButton();}};
@@ -267,7 +267,7 @@ export class RegionController{
   if(routeId)h.setAttribute('data-route',routeId);else h.removeAttribute('data-route');
   if(place!=='mratkino'){h.selected=null;h.highlight();}if(place!=='abzakovo'&&this.ski.data)this.ski.selectedIds([]);
   this.renderPlace();this.renderCard();this.hiking.draw();this.directions.sync();this.bridge.updateURL();
-  if(!meta.silent){if(placeChanged)this.bridge.event('placeSelected',{placeId:place});if(routeId)this.bridge.event('routeSelected',{placeId:place,routeId});}
+  if(!meta.silent){if(placeChanged)this.bridge.event('placeSelected',{placeId:place,routeId});if(routeId)this.bridge.event('routeSelected',{placeId:place,routeId});}
  }
  async openRoute(id,meta={}){
   if(Object.hasOwn(PLACE_ONLY_ROUTES,id)){await this.choose(PLACE_ONLY_ROUTES[id],meta.focus!==false,meta);return;}
@@ -296,6 +296,7 @@ export class RegionController{
     this.showCard(true);
     this.fitResortView(view,true);
     this.updateSlopeViews();
+    this.bridge.event('slopeChanged',{slope:view});
    });
    button.dataset.slope=view;
    views.append(button);

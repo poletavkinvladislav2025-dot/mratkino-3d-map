@@ -16,7 +16,8 @@ export function cameraPayload(p){
 export function validateCommand(d){
  if(!record(d)||d.type!=='vb3d.command'||d.version!==1||typeof d.id!=='string'||!/^[A-Za-z0-9_.:-]{1,80}$/.test(d.id)||Object.keys(d).some(k=>!['type','version','id','command','payload'].includes(k)))return null;
  const p=d.payload??{};if(!record(p))return null;
- if(d.command==='openPlace'&&Object.keys(p).length===1&&places.has(p.placeId))return {...d,payload:p};
+ if(d.command==='openPlace'&&Object.keys(p).every(k=>['placeId','slope'].includes(k))&&places.has(p.placeId)
+  &&(p.slope===undefined||canonicalPlaceId(p.placeId)==='mratkino'&&['north','south','overview'].includes(p.slope)))return {...d,payload:p};
  if(d.command==='openRoute'&&Object.keys(p).every(k=>['routeId','autoFit'].includes(k))&&knownRoute(p.routeId)&&(p.autoFit===undefined||typeof p.autoFit==='boolean'))return {...d,payload:p};
  if(d.command==='setBasemap'&&Object.keys(p).length===1&&validBasemap(p.basemap))return {...d,payload:p};
  if(d.command==='setCamera'&&cameraPayload(p))return {...d,payload:p};
@@ -76,7 +77,7 @@ export class IntegrationBridge{
  async execute(c){
   const r=this.region,h=this.host;clearTimeout(this.cameraTimer);this.cameraTimer=null;this.suppressCamera=true;
   try{
-   if(c.command==='openPlace')await r.choose(c.payload.placeId,true,{silent:true});
+   if(c.command==='openPlace')await r.choose(c.payload.placeId,true,{silent:true,slope:c.payload.slope});
    if(c.command==='setBasemap')await r.setBasemap(c.payload.basemap);
    if(c.command==='setFilters')r.setFilters(c.payload,{silent:true});
    if(c.command==='focusView')await r.focusView(c.payload.view,{silent:true});

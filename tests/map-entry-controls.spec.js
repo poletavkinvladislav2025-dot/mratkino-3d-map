@@ -60,6 +60,7 @@ test('ordinary resort controls are available from the main map and from the reso
    await block.getByRole('button',{name:'3D-карта',exact:true}).click();
    const app=page.frameLocator('iframe').locator('mratkino-map');
    await expect(app.getByRole('button',{name:'Северный склон',exact:true})).toBeEnabled({timeout:60000});
+   await expect(app.getByRole('button',{name:'Южный склон',exact:true})).toHaveAttribute('aria-pressed','true');
   }
  }
 });
@@ -88,6 +89,14 @@ test('3D switches slopes and walking routes without a place-specific entry URL',
  await expect.poll(()=>app.evaluate(el=>el.map.getPitch())).toBeGreaterThan(30);
  await app.locator('.mratkino-trail-controls [data-trail-name="С2"]').click();
  await expect(app).toHaveAttribute('data-route','mratkino/trail/north-2');
+ await expect(page).toHaveURL(/routeId=mratkino/);
+ await north.click();
+ await expect(page).not.toHaveURL(/[?&]routeId=/);
+ await block.getByRole('button',{name:'Карта',exact:true}).click();
+ await expect(block.getByRole('button',{name:'Северный склон',exact:true})).toHaveAttribute('aria-pressed','true');
+ await expect(block.locator('#vbT1PanelBody [data-route-id^="mratkino/trail/north-"]')).toHaveCount(3);
+ await block.getByRole('button',{name:'3D-карта',exact:true}).click();
+ await expect(north).toHaveAttribute('aria-pressed','true');
  await choose('Ялангас');
  await expect(north).toBeHidden();
  await app.locator('[data-local-choice="yalangas-a2"]').click();
@@ -96,6 +105,18 @@ test('3D switches slopes and walking routes without a place-specific entry URL',
  await expect.poll(()=>abzakovoFits(app),{timeout:20000}).toBe(true);
  await app.locator('[data-local-choice="abzakovo/trail/1"]').click();
  await expect(app).toHaveAttribute('data-route','abzakovo/trail/1');
+});
+
+test('choosing a map marker clears a previous route from the shared link',async({page})=>{
+ await page.goto('/integration/entry-controls.html?routeId=yalangas-a1');
+ const block=page.locator('.vb-map-complete');
+ await expect(block.locator('.vb-route-detail')).toContainText('Ялангас от А1');
+ const marker=block.getByRole('button',{name:'Водонапорная башня Белорецка',exact:true});
+ await marker.focus();
+ await marker.press('Enter');
+ await expect(block.locator('#vbT1PanelBody')).toHaveAttribute('data-place-id','waterTower');
+ await expect(page).not.toHaveURL(/[?&](routeId|placeId)=/);
+ await expect(block.locator('.vb-route-detail')).toBeHidden();
 });
 
 test('both maps load the satellite again after a provider failure',async({page})=>{

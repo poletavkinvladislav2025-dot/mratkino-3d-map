@@ -10,6 +10,8 @@ test('integration accepts explicit coordinates, stable IDs and only bounded sche
  for(const payload of [{},{center:[58,54]},{center:{lat:100,lng:58}},{zoom:NaN},{pitch:86},{zoom:'14'},{zoom:14,unexpected:1}])assert.equal(cameraPayload(payload),null);
  for(const id of ROUTE_IDS)assert.ok(validateCommand(command('openRoute',{routeId:id})));
  for(const payload of [{routeId:'abzakovo/trail/6'},{placeId:'arbitrary'},{placeId:'mratkino',url:'https://invalid.test'}])assert.equal(validateCommand(command('openPlace',payload)),null);
+ assert.ok(validateCommand(command('openPlace',{placeId:'mratkino',slope:'north'})));
+ for(const payload of [{placeId:'abzakovo',slope:'north'},{placeId:'mratkino',slope:'unknown'}])assert.equal(validateCommand(command('openPlace',payload)),null);
  assert.equal(validateCommand({...command('resize',{}),version:2}),null);
  assert.equal(validateCommand(command('setCamera',{center:{lat:54,lng:58},zoom:30})),null);
  assert.equal(validateCommand(command('resume',{value:true})),null);
