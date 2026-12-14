@@ -98,6 +98,7 @@ test('3D switches slopes and walking routes without a place-specific entry URL',
  await block.getByRole('button',{name:'3D-карта',exact:true}).click();
  await expect(north).toHaveAttribute('aria-pressed','true');
  await choose('Ялангас');
+ await expect(app).toHaveAttribute('data-place','yalangas',{timeout:40000});
  await expect(north).toBeHidden();
  await app.locator('[data-local-choice="yalangas-a2"]').click();
  await expect(app).toHaveAttribute('data-route','yalangas-a2');

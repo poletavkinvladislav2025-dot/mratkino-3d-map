@@ -3,14 +3,23 @@ import fs from 'node:fs';
 const catalog=JSON.parse(fs.readFileSync('public/integration/map-catalog.json','utf8'));
 import {fakeYandex} from './fixtures/fake-yandex.js';
 for(const mobile of [false,true])test(`complete ordinary block filters data and frames correct bounds ${mobile?'mobile':'desktop'}`,async({page})=>{
- await page.setViewportSize(mobile?{width:390,height:844}:{width:1365,height:900});await page.addInitScript(fakeYandex);await page.route('**/integration/complete-demo.html',route=>route.fulfill({contentType:'text/html',body:fs.readFileSync('tests/fixtures/tilda-complete.html','utf8')}));await page.goto('/integration/complete-demo.html');
- await expect(page.locator('#vb-map-modes')).toHaveAttribute('data-mode','yandex');expect(await page.evaluate(()=>window.yandexMarkers.length)).toBe(57);
+ await page.setViewportSize(mobile?{width:390,height:844}:{width:1365,height:900});await page.route('**/integration/complete-demo.html',route=>route.fulfill({contentType:'text/html',body:fs.readFileSync('tests/fixtures/tilda-complete.html','utf8')}));await page.goto('/integration/complete-demo.html');
+ const block=page.locator('.vb-map-complete'),markers=block.locator('.vb-osm-pm');
+ await expect(block.locator('#vb-map-modes')).toHaveAttribute('data-mode','yandex');
+ await expect(markers).toHaveCount(catalog.length);
  const choose=async view=>mobile?page.locator('#vb-map-modes select').selectOption(view):page.locator('[data-filter="'+view+'"]').click();
  for(const view of ['stamps','passport','places','stamps','passport']){
-  await choose(view);const state=await page.evaluate(()=>({view:document.querySelector('.vb-map-complete').shadowRoot.VisitBeloretskYandex.getState(),visible:window.yandexMarkers.map((p,i)=>p.values.visible?i:-1).filter(i=>i>=0),last:window.yandexCalls.at(-1)}));
-  expect(state.view.view).toBe(view);expect(state.view.sourceId).toBeNull();const expected=catalog.filter(p=>view==='places'?p.kind!=='stamp-point':p.kind==='stamp-point'&&(view!=='passport'||p.sellsPassports));expect(state.visible).toHaveLength(expected.length);
-  const visible=state.visible.map(i=>catalog.filter(p=>p.kind!=='stamp-point').concat(catalog.filter(p=>p.kind==='stamp-point'))[i]);expect(visible.map(p=>p.id).sort()).toEqual(expected.map(p=>p.id).sort());
-  expect(state.last.action).toBe('bounds');if(view==='places')expect(state.last.bounds).toEqual([[53.75,58.25],[54.07,58.72]]);else for(const p of expected){expect(p.coords[0]).toBeGreaterThanOrEqual(state.last.bounds[0][0]);expect(p.coords[0]).toBeLessThanOrEqual(state.last.bounds[1][0]);}
+  await choose(view);
+  const expected=catalog.filter(p=>view==='places'?p.kind!=='stamp-point':p.kind==='stamp-point'&&(view!=='passport'||p.sellsPassports));
+  const state=await block.evaluate(e=>e.shadowRoot.VisitBeloretskYandex.getState());
+  expect(state.view).toBe(view);expect(state.sourceId).toBeNull();
+  const names=await markers.evaluateAll(es=>es.filter(el=>el.getAttribute('aria-hidden')==='false').map(el=>el.getAttribute('aria-label')).sort());
+  expect(names).toEqual(expected.map(p=>p.name).sort());
+  const points=view==='places'?[[53.75,58.25],[54.07,58.72]]:expected.map(p=>p.coords);
+  await expect.poll(()=>block.evaluate((e,points)=>{
+   const [[south,west],[north,east]]=e.shadowRoot.VisitBeloretskYandex.getCamera().bounds;
+   return points.every(([lat,lng])=>lat>=south&&lat<=north&&lng>=west&&lng<=east);
+  },points)).toBe(true);
  }
  await page.evaluate(()=>document.querySelector('.vb-map-complete').shadowRoot.VisitBeloretskYandex.openPlace('kiosk3'));await expect(page.locator(mobile?'#vbT1Mcard':'#vbT1Panel')).toContainText('Центральная площадь');await choose('places');await page.waitForTimeout(350);await expect(page.locator('#vbT1Panel')).not.toHaveClass(/--open/);await expect(page.locator('#vbT1Mcard')).not.toHaveClass(/--visible/);
  expect(await page.evaluate(()=>document.querySelector('.vb-map-complete').shadowRoot.VisitBeloretskYandex.canonicalId('malinovaya1'))).toBe('malinovaya');expect(await page.evaluate(()=>document.querySelector('.vb-map-complete').shadowRoot.VisitBeloretskYandex.canonicalId('malinovaya'))).toBe('malinovaya-3');expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
@@ -56,7 +65,7 @@ test('published Tilda combination upgrades an existing legacy map and isolates f
  await expect.poll(()=>app.evaluate(e=>e.map.getZoom()),{timeout:30000}).toBeGreaterThan(12.4);
  await expect.poll(()=>app.evaluate(e=>e.region.markers.filter(m=>m.p.kind==='stamp-point'&&m.element.style.visibility==='visible').length),{timeout:30000}).toBe(5);
  // A repeated copy of the T123 loader reuses the installed map.
- await page.addScriptTag({url:'http://127.0.0.1:5175/integration/tilda-map-block.js'});await expect(block).toHaveCount(1);await expect(block.locator('iframe')).toHaveCount(1);
+ await page.addScriptTag({url:'/integration/tilda-map-block.js'});await expect(block).toHaveCount(1);await expect(block.locator('iframe')).toHaveCount(1);
  await page.screenshot({path:'renders/tilda-migration-isolated.png',timeout:60000});
  await page.setViewportSize({width:390,height:844});await block.locator('#vb-map-modes select').selectOption('stamps');
  await expect(block.locator('#vb-map-modes')).toHaveAttribute('data-mode','3d');

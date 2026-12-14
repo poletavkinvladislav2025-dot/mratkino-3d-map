@@ -1,7 +1,30 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
 import {DIRECTION_ROUTES,ALL_DIRECTION_ROUTES,PLACE_ONLY_ROUTES,directionRoute,directionPlace,directionPadding} from '../src/region/directions.js';
 import {readURLState,validateCommand} from '../src/region/integration.js';
+import {DirectionsController} from '../src/region/directions-controller.js';
 const source=JSON.parse(fs.readFileSync('data/directions/input/routes.json')),geo=JSON.parse(fs.readFileSync('public/region/directions/routes.geojson')),audit=JSON.parse(fs.readFileSync('data/directions/build-audit.json'));
+test('route framing waits for the next idle frame if the camera moves during layout',t=>{
+ const frames=[],listeners=new Map();
+ let moving=false,status;
+ globalThis.requestAnimationFrame=callback=>frames.push(callback);
+ t.after(()=>{delete globalThis.requestAnimationFrame;});
+ const map={
+  on:(name,callback)=>listeners.set(name,callback),off:name=>listeners.delete(name),
+  getSource:()=>null,isMoving:()=>moving,project:()=>({x:150,y:150}),
+  getContainer:()=>({clientWidth:300,clientHeight:300,getBoundingClientRect:()=>({left:0,top:0})})
+ };
+ const controller=new DirectionsController({
+  host:{map,abort:{aborted:false},setAttribute:(_,value)=>{status=value;}},
+  framingPadding:()=>({left:20,right:20,top:20,bottom:20})
+ });
+ controller.finishTerrainFit({points:[{coordinates:[58,54]}]});
+ listeners.get('idle')();
+ moving=true;frames.shift()();
+ assert.equal(status,'pending');
+ moving=false;listeners.get('idle')();frames.shift()();
+ assert.equal(status,'ready');
+ assert.equal(listeners.size,0);
+});
 test('every supplied route has one stable ID, explicit completeness and source provenance; old links resolve without duplicate lines',()=>{
  assert.deepEqual(ALL_DIRECTION_ROUTES.map(r=>r.id),source.routes.map(r=>r.id));assert.equal(new Set(ALL_DIRECTION_ROUTES.map(r=>r.id)).size,46);
  // Owner 12.11.2026: Arskiy Kamen and Kamennaya Rechka are reached by road; their old route ids open the place.

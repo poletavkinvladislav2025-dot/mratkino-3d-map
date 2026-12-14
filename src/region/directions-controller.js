@@ -25,8 +25,11 @@ export class DirectionsController{
   this.cancelTerrainFit?.();this.host.setAttribute('data-route-fit','pending');const m=this.host.map,token=this.token;let stopped=false;
   const cleanup=()=>{stopped=true;m.off('idle',idle);m.off('movestart',manual);};
   const manual=e=>{if(e.originalEvent){cleanup();this.host.setAttribute('data-route-fit','cancelled');}};
-  const idle=()=>{if(stopped)return;if(token!==this.token){cleanup();return;}if(m.getSource('dem')&&!m.isSourceLoaded('dem')||route.hasGeometry&&!this.data)return;cleanup();requestAnimationFrame(()=>{
-   if(token!==this.token||m.isMoving()||this.host.abort.aborted)return;
+  const idle=()=>{if(stopped)return;if(token!==this.token){cleanup();return;}if(m.getSource('dem')&&!m.isSourceLoaded('dem')||route.hasGeometry&&!this.data)return;requestAnimationFrame(()=>{
+   if(stopped)return;
+   if(token!==this.token||this.host.abort.aborted){cleanup();return;}
+   if(m.isMoving())return;
+   cleanup();
    const rect=m.getContainer(),p=this.region.framingPadding(),screen=[];
    const add=c=>{const q=m.project(c.slice(0,2));if(Number.isFinite(q.x)&&Number.isFinite(q.y))screen.push([q.x,q.y]);};
    for(const f of this.data?.features||[])if(f.properties.routeId===route.id)for(const c of f.geometry.coordinates)add(c);
