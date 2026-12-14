@@ -1,5 +1,39 @@
 [
   {
+    "id": "beloretsk-uroki",
+    "name": "Скала Уроки",
+    "kind": "rocks",
+    "coordinates": [58.400483, 53.9708592],
+    "coordinateStatus": "osm-reference-matched",
+    "osmId": "node/9954224008",
+    "sourceUrl": "https://www.openstreetmap.org/node/9954224008",
+    "major": false,
+    "zoneRadiusKm": 0
+  },
+  {
+    "id": "medvezhya-cave",
+    "name": "Медвежья пещера",
+    "kind": "cave",
+    "coordinates": [57.2729641, 54.5562675],
+    "coordinateStatus": "osm-reference-matched",
+    "osmId": "node/6451269385",
+    "sourceUrl": "https://www.openstreetmap.org/node/6451269385",
+    "major": false,
+    "zoneRadiusKm": 0
+  },
+  {
+    "id": "beloretsk-district-administration",
+    "name": "Администрация Белорецкого района",
+    "kind": "heritage",
+    "address": "Белорецк, улица Ленина, 71",
+    "coordinates": [58.413445, 53.973982],
+    "coordinateStatus": "osm-building-matched",
+    "osmId": "way/155127456",
+    "sourceUrl": "https://www.openstreetmap.org/way/155127456",
+    "major": false,
+    "zoneRadiusKm": 0
+  },
+  {
     "id": "beloretsk-bath-1",
     "name": "Баня № 1",
     "kind": "heritage",

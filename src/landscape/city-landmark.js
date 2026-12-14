@@ -401,6 +401,30 @@ export class CityLandmark {
     const arm=round(g,side*height*.25,0,1.7+height*.54,height*.075,height*.09,height*.235,color);
     arm.rotation.y=side*(steel?.2:.38);
    }
+   if(steel&&plan.inscription){
+    const signX=6.9, ground=elevationAt(signX,0), signZ=ground+1.32;
+    box(g,signX,0,ground+.24,8.6,1.16,.48,0x8f8a82);
+    box(g,signX,0,signZ,8.1,.38,1.57,0x343e3b);
+    if(typeof document!=='undefined'){
+     const canvas=document.createElement('canvas');
+     canvas.width=640;canvas.height=128;
+     const ctx=canvas.getContext('2d');
+     if(ctx){
+      ctx.fillStyle='#fbf0db';ctx.font='bold 91px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText(plan.inscription.toUpperCase(),320,67);
+      const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;
+      const material=new T.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false});
+      materials.set('steelworker-inscription',material);
+      for(const side of [-1,1]){
+       const label=new T.Mesh(new T.PlaneGeometry(7.65,1.5),material);
+       label.name='Белорецк';
+       label.rotation.x=Math.PI/2;label.rotation.y=side>0?Math.PI:0;
+       label.position.set(signX,side*.2,signZ);
+       g.add(label);
+      }
+     }
+    }
+   }
   }
   scene.add(g);
   this.materials=materials;

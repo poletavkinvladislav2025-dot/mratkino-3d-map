@@ -1,5 +1,54 @@
 [
   {
+    "id": "beloretsk-uroki",
+    "canonicalId": "beloretsk-uroki",
+    "kind": "rocks",
+    "name": "Скала Уроки",
+    "type": "Скалы",
+    "desc": "Скала со смотровой площадкой у плотины Белорецкого пруда. Отсюда открывается вид на пруд и город.",
+    "coords": [
+      53.9708592,
+      58.400483
+    ],
+    "zoom": 15,
+    "url": "",
+    "photos": [],
+    "directionsUrl": "https://yandex.ru/maps/?rtext=~53.9708592,58.400483&rtt=auto"
+  },
+  {
+    "id": "medvezhya-cave",
+    "canonicalId": "medvezhya-cave",
+    "kind": "cave",
+    "name": "Медвежья пещера",
+    "type": "Пещера",
+    "desc": "Вход в пещеру в долине Лемезы, примерно в ста метрах от водопада Атыш по прямой. Подход и условия посещения требуют уточнения.",
+    "coords": [
+      54.5562675,
+      57.2729641
+    ],
+    "zoom": 15,
+    "url": "",
+    "photos": [],
+    "directionsUrl": "https://yandex.ru/maps/?rtext=~54.5562675,57.2729641&rtt=auto"
+  },
+  {
+    "id": "beloretsk-district-administration",
+    "canonicalId": "beloretsk-district-administration",
+    "kind": "heritage",
+    "name": "Администрация Белорецкого района",
+    "type": "История и достопримечательности",
+    "desc": "Здание администрации Белорецкого района на улице Ленина. Здесь работают подразделения муниципальной администрации.",
+    "coords": [
+      53.973982,
+      58.413445
+    ],
+    "zoom": 15,
+    "url": "",
+    "photos": [],
+    "address": "Белорецк, улица Ленина, 71",
+    "directionsUrl": "https://yandex.ru/maps/?rtext=~53.973982,58.413445&rtt=auto"
+  },
+  {
     "id": "beloretsk-bath-1",
     "canonicalId": "beloretsk-bath-1",
     "kind": "heritage",
@@ -1516,6 +1565,23 @@
     "directionsUrl": "https://yandex.ru/maps/?rtext=~53.969501,58.413822&rtt=auto"
   },
   {
+    "id": "beloretsk-pond-bathing",
+    "canonicalId": "beloretsk-pond-bathing",
+    "kind": "natural",
+    "name": "Место купания у бани № 1",
+    "type": "Природное место",
+    "desc": "Место у плотины Белорецкого пруда рядом с баней № 1. Летом здесь купаются, зимой устраивают прорубь. Сезонная сцена на карте иллюстративная.",
+    "coords": [
+      53.972094,
+      58.401472
+    ],
+    "zoom": 15,
+    "url": "",
+    "photos": [],
+    "photoReference": "https://nashural.ru/dostoprimechatelnosti-urala/bashkortostan/beloretskij-plyazh-i-skala-krutoj-kamen-marshrut-v-mobilnom-prilozhenii-kuda/",
+    "directionsUrl": "https://yandex.ru/maps/?rtext=~53.972094,58.401472&rtt=auto"
+  },
+  {
     "id": "director-houses",
     "canonicalId": "director-houses",
     "kind": "heritage",
@@ -1554,6 +1620,7 @@
     "zoom": 15,
     "url": "",
     "photos": [],
+    "photoReference": "https://metallurg-cinema.ru/pages/history",
     "directionsUrl": "https://yandex.ru/maps/?rtext=~53.968176,58.4090368&rtt=auto"
   },
   {
@@ -1570,6 +1637,7 @@
     "zoom": 15,
     "url": "",
     "photos": [],
+    "photoReference": "https://blog.belorcbs.ru/pamyatniki-i-pamyatnye-mesta/u-istoka-pamyatnika-2/",
     "directionsUrl": "https://yandex.ru/maps/?rtext=~53.961672,58.40704&rtt=auto"
   },
   {
@@ -1671,6 +1739,7 @@
     "zoom": 15,
     "url": "",
     "photos": [],
+    "photoReference": "https://www.bashinform.ru/news/culture/2022-10-07/dvorets-kultury-metallurgov-v-beloretske-obrel-zonu-ohrany-2979628",
     "directionsUrl": "https://yandex.ru/maps/?rtext=~53.9668276,58.3978209&rtt=auto"
   },
   {

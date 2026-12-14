@@ -117,7 +117,15 @@ export class RegionController{
  }
  // Route names belong to the clicked feature; keep the former bottom strip empty.
  refreshLegend(){const legend=this.host.$('.legend');if(legend){legend.hidden=true;legend.replaceChildren();}}
- applySeason(){const m=this.host.map;if(!m?.getLayer('snow'))return;m.setPaintProperty('snow','background-color',this.season==='summer'?'#d3d8bd':'#edf2ec');if(m.getLayer('region-surfaces'))m.setPaintProperty('region-surfaces','fill-opacity',this.season==='summer'?.72:.48);this.landscape.scene?.setSeason(this.season);}
+ applySeason(){
+  const h=this.host,m=h.map;
+  h.$('.season-control select').value=this.season;
+  for(const button of h.shadowRoot.querySelectorAll('[data-pond-season]'))button.setAttribute('aria-pressed',String(button.dataset.pondSeason===this.season));
+  if(!m?.getLayer('snow'))return;
+  m.setPaintProperty('snow','background-color',this.season==='summer'?'#d3d8bd':'#edf2ec');
+  if(m.getLayer('region-surfaces'))m.setPaintProperty('region-surfaces','fill-opacity',this.season==='summer'?.72:.48);
+  this.landscape.scene?.setSeason(this.season);
+ }
  setupSearch(){
   const panel=document.createElement('section');panel.className='place-search';panel.hidden=true;
   const input=document.createElement('input');input.type='search';input.placeholder='Название места';input.setAttribute('aria-label','Поиск по названию');
@@ -195,6 +203,14 @@ export class RegionController{
   if(!p)return;this.gallery.mount(card,p);
   if(p.address)h.text(card,p.address,'place-address');
   if(p.description)h.text(card,p.description,p.historical?'historical-note':'place-description');
+  if(p.model==='pond-bathing'){
+   const seasons=document.createElement('div');seasons.className='pond-seasons';seasons.setAttribute('role','group');seasons.setAttribute('aria-label','Сезон у пруда');
+   for(const [id,label] of [['winter','Зима'],['summer','Лето']]){
+    const button=this.button(label,label,()=>{this.season=id;this.applySeason();});
+    button.dataset.pondSeason=id;button.setAttribute('aria-pressed',String(id===this.season));seasons.append(button);
+   }
+   card.append(seasons);
+  }
   if(p.address){
    const directions=document.createElement('a');
    directions.className='place-directions';

@@ -163,6 +163,7 @@ function mountYandex(catalog,config,scope){
       if(locDesc)h+='<p class="vb-t1__card-desc">'+locDesc+'</p>';
       h+='<div class="vb-t1__actions">';
       if(data.url)h+='<a class="vb-t1__about-link" href="'+data.url+'">О месте →</a>';
+      if(data.photoReference)h+='<a class="vb-t1__about-link" href="'+data.photoReference+'" target="_blank" rel="noopener noreferrer">Фото места ↗</a>';
       h+=wayButtons(data);
       h+='</div>';
       var stamps=getLocStamps(data.id);

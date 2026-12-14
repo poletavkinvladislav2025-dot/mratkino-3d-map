@@ -1,5 +1,16 @@
 [
   {
+    "id": "beloretsk-pond-bathing",
+    "name": "Место купания у бани № 1",
+    "kind": "natural",
+    "coordinates": [58.401472, 53.972094],
+    "coordinateStatus": "owner-coordinate",
+    "description": "Место у плотины Белорецкого пруда рядом с баней № 1. Летом здесь купаются, зимой устраивают прорубь. Сезонная сцена на карте иллюстративная.",
+    "sourceUrl": "https://www.openstreetmap.org/way/28169089",
+    "photoReference": "https://nashural.ru/dostoprimechatelnosti-urala/bashkortostan/beloretskij-plyazh-i-skala-krutoj-kamen-marshrut-v-mobilnom-prilozhenii-kuda/",
+    "model": "pond-bathing"
+  },
+  {
     "id": "director-houses",
     "name": "Директорские дома",
     "coordinates": [
@@ -272,7 +283,8 @@
     ],
     "description": "Монумент металлургам на въезде со стороны Уфы. Моделью для скульптора послужил сталевар БМК Анатолий Машевский.",
     "sourceUrl": "https://blog.belorcbs.ru/wp-content/uploads/2024/10/kzd-2025-beloreck.pdf",
-    "model": "steelworker"
+    "model": "steelworker",
+    "inscription": "Белорецк"
   },
   {
     "id": "metallurgists-palace",

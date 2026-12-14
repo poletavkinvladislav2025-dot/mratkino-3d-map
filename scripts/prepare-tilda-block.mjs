@@ -15,6 +15,7 @@ const catalog=PLACES.map(p=>({id:legacyId(p),canonicalId:p.id,kind:p.kind,...(p.
 for(const entry of catalog){
  const place=byId.get(entry.canonicalId);
  if(place.address)entry.address=place.address;
+ if(place.photoReference)entry.photoReference=place.photoReference;
  if(resortBounds[entry.id])entry.bounds=resortBounds[entry.id];
  entry.directionsUrl=placeDirectionsUrl(place.coordinates);
 }

@@ -172,3 +172,40 @@ test('a short 3D viewport fits all of Abzakovo and then the whole selected trail
  await expect(app).toHaveAttribute('data-route','abzakovo/trail/1');
  await expect.poll(()=>abzakovoFits(app,'1'),{timeout:20000}).toBe(true);
 });
+
+test('the shared ordinary catalogue opens the new Beloretsk and Atysh cards',async({page})=>{
+ await page.goto('/integration/entry-controls.html?placeId=beloretsk-district-administration');
+ const block=page.locator('.vb-map-complete'),card=block.locator('#vbT1PanelBody');
+ await expect(card.getByRole('heading',{name:'Администрация Белорецкого района'})).toBeVisible();
+ await expect(card.getByText('Белорецк, улица Ленина, 71')).toBeVisible();
+ await expect(card.getByRole('link',{name:'Как добраться'})).toHaveAttribute('href',/53\.973982,58\.413445/);
+ for(const [id,name] of [
+  ['beloretsk-uroki','Скала Уроки'],['medvezhya-cave','Медвежья пещера'],['beloretsk-pond-bathing','Место купания у бани № 1'],
+  ['tverdyshev-monument','Памятник Ивану Твёрдышеву'],['steelworker-monument','Памятник сталевару']
+ ]){
+  await block.evaluate((el,id)=>el.shadowRoot.VisitBeloretskYandex.openPlace(id),id);
+  await expect(card.getByRole('heading',{name})).toBeVisible();
+  if(id==='beloretsk-pond-bathing')await expect(card.getByRole('link',{name:'Фото места ↗'})).toHaveAttribute('href',/^https:\/\/nashural\.ru\//);
+ }
+});
+
+test('the 3D bathing spot switches ice and swimmers and the steelworker shows the city sign',async({page})=>{
+ await page.goto('/?place=beloretsk-pond-bathing&effects=0');
+ const app=page.locator('mratkino-map');
+ await expect(app).toHaveAttribute('data-landmark-beloretsk-pond-bathing','ready',{timeout:60000});
+ const model=()=>app.evaluate(el=>{
+  const m=el.region.landscape.scene.landmarks.get('beloretsk-pond-bathing').model;
+  return {winter:m.winter.visible,summer:m.summer.visible};
+ });
+ const seasons=app.getByRole('group',{name:'Сезон у пруда'});
+ await expect.poll(model).toEqual({winter:true,summer:false});
+ await app.getByRole('button',{name:'Оживить карту',exact:true}).click();
+ await seasons.getByRole('button',{name:'Лето'}).click();
+ await expect.poll(model).toEqual({winter:false,summer:true});
+ await expect.poll(()=>app.evaluate(el=>el.region.landscape.scene.landmarks.get('beloretsk-pond-bathing').model.elapsed)).toBeGreaterThan(0);
+ await seasons.getByRole('button',{name:'Зима'}).click();
+ await expect.poll(model).toEqual({winter:true,summer:false});
+ await app.evaluate(el=>el.region.choose('steelworker-monument',false));
+ await expect(app).toHaveAttribute('data-landmark-steelworker-monument','ready',{timeout:60000});
+ await expect.poll(()=>app.evaluate(el=>!!el.region.landscape.scene.landmarks.get('steelworker-monument').model.group.getObjectByName('Белорецк'))).toBe(true);
+});
