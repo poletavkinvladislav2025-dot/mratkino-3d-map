@@ -7,6 +7,7 @@ import { SUMMIT, EXPECTED, boundsFor, coordinates, slopeCamera, createStyle, EMP
 
 import {LINE_LOD} from './landscape/config.js';
 import {configureCameraControl,cameraLayoutKey} from './map-interaction.js';
+import {mapFrameDuration} from './map-visible-area.js';
 import {RegionController} from './region/controller.js';
 import {createRegionalStyle} from './region/style.js';
 import {classification,pisteId,catalog} from './region/piste-catalog.js';
@@ -125,7 +126,7 @@ class MratkinoMap extends HTMLElement {
    map.on('render',()=>{if(this.getAttribute('data-map-state')!=='ready')this.finishLoading();const key=cameraLayoutKey(map);if(this.labelCameraKey!==key){this.labelCameraKey=key;this.layoutLabels();this.region?.layoutLabels();}});
    map.on('click','lift-line',e=>{const f=this.data.lifts.features.find(f=>f.properties.id===e.features?.[0]?.properties?.id);if(f)this.selectLift(f);});
    for(const layer of ['trail-line','trail-area','trail-area-edge']){
-    map.on('click',layer,e=>{const f=this.findTrail(e.features?.[0]?.properties?.id);if(f)this.selectTrail(f,false);});
+    map.on('click',layer,e=>{const f=this.findTrail(e.features?.[0]?.properties?.id);if(f&&f.properties.id!==this.selected)this.selectTrail(f,!!this.region);});
     map.on('mouseenter',layer,e=>{map.getCanvas().style.cursor='pointer';this.highlight(e.features?.[0]?.properties?.id);});
     map.on('mouseleave',layer,()=>{map.getCanvas().style.cursor='';this.highlight();});
    }
@@ -168,8 +169,9 @@ class MratkinoMap extends HTMLElement {
   this.text(card,p.slope==='north'?'Спуск на северном склоне Мраткино.':'Спуск на южном склоне Мраткино.');
   if(p.name==='С1'){this.text(card,'Закрыта · не обслуживается','trail-closure');this.text(card,'Участок зарастает елями.');}
   if(this.region)appendRouteSiteLink(card,sitePage({id:'mratkino'}),'О курорте на Visit Beloretsk');
-  const button=document.createElement('button');button.type='button';button.className='show-trail';button.textContent='Показать трассу';button.addEventListener('click',()=>this.flyToFeatures(this.data.trails.features.filter(x=>x.properties.name===p.name),this.cameras[p.slope]?.bearing||0));card.append(button);
-  this.highlight();if(this.region)this.region.selectFeature('mratkino',pisteId('mratkino',p),meta);else this.openPanel(true);if(fly)this.flyToFeatures([f],this.cameras[p.slope]?.bearing||0);
+  const fit=()=>this.flyToBounds(boundsFor(this.data.trails.features.filter(x=>x.geometry.type==='LineString'&&x.properties.name===p.name)),this.cameras[p.slope]?.bearing||0,this.region?42:62,true,16.5);
+  const button=document.createElement('button');button.type='button';button.className='show-trail';button.textContent='Показать трассу';button.addEventListener('click',fit);card.append(button);
+  this.highlight();if(this.region)this.region.selectFeature('mratkino',pisteId('mratkino',p),meta);else this.openPanel(true);if(fly)fit();
  }
  highlight(hovered){
   if(!this.map?.getLayer('trail-line'))return;const id=hovered||(this.findTrail(this.selected)?this.selected:null),name=this.findTrail(id)?.properties.name;
@@ -254,21 +256,20 @@ class MratkinoMap extends HTMLElement {
   const preset=view==='overview'?{bounds:boundsFor(this.data.trails.features),bearing:this.cameras.south?.bearing||0,pitch:54}:this.cameras[view];
   if(preset)this.flyToBounds(preset.bounds,preset.bearing,preset.pitch,animate);
  }
- flyToFeatures(features,bearing){const bounds=boundsFor(features);if(bounds)this.flyToBounds(bounds,bearing,62,true);}
+ flyToFeatures(features,bearing){const bounds=boundsFor(features);if(bounds)this.flyToBounds(bounds,bearing,this.region?42:62,true,this.region?16.5:15.5);}
  flyToBounds(bounds,bearing,pitch,animate,maxZoom=15.5){
   const map=this.map;if(!map||!bounds)return;
-  const mobile=matchMedia('(max-width:760px)').matches;
-  const base=mobile?{top:80,bottom:60,left:35,right:50}:{top:95,bottom:90,left:75,right:85},card=this.region?.cameraPadding()||{},padding=Object.fromEntries(Object.entries(base).map(([key,value])=>[key,Math.max(value,card[key]||0)]));
+  const padding=this.region?.framingPadding()??(matchMedia('(max-width:760px)').matches?{top:80,bottom:60,left:35,right:50}:{top:95,bottom:90,left:75,right:85});
   const camera=map.cameraForBounds(bounds,{bearing,padding,absolutePadding:true,maxZoom});if(!camera)return;
   const targetPitch=this.mode2D?0:pitch;
-  map.stop();map.easeTo({...camera,pitch:targetPitch,bearing,duration:animate?this.duration():0,essential:false});
+  map.stop();map.easeTo({...camera,pitch:targetPitch,bearing,duration:animate?(this.region?mapFrameDuration():this.duration()):0,essential:false});
  }
  addMarkers(){
   this.labelCameraKey=null;
   this.markers.forEach(({marker})=>marker.remove());this.markers=[];
   for(const f of this.data.trails.features){
    if(!/^[ЮС][1-5]$/.test(f.properties.name)||f.geometry.type!=='LineString')continue;
-   const element=document.createElement('button');element.type='button';element.className='route-label';element.textContent=f.properties.name==='С1'?'С1 · закрыта':f.properties.name;if(f.properties.name==='С1'){element.classList.add('closed-trail');element.title='Закрыта · не обслуживается';}element.setAttribute('aria-label','Трасса '+f.properties.name);element.setAttribute('aria-pressed','false');element.addEventListener('click',e=>{e.stopPropagation();this.selectTrail(f);});
+   const element=document.createElement('button');element.type='button';element.className='route-label';element.textContent=f.properties.name==='С1'?'С1 · закрыта':f.properties.name;if(f.properties.name==='С1'){element.classList.add('closed-trail');element.title='Закрыта · не обслуживается';}element.setAttribute('aria-label','Трасса '+f.properties.name);element.setAttribute('aria-pressed','false');element.addEventListener('click',e=>{e.stopPropagation();this.selectTrail(f,!!this.region);});
    const points=coordinates(f.geometry);const marker=new this.ml.Marker({element,anchor:'center',occludedOpacity:0.25}).setLngLat(points[Math.floor(points.length/2)]).addTo(this.map);this.markers.push({marker,element,id:f.properties.id});
   }
   const element=document.createElement('span');element.className='summit-label';element.textContent='▲ Мраткино · OSM 795,1 м';const marker=new this.ml.Marker({element,anchor:'bottom',offset:[0,-8]}).setLngLat(SUMMIT).addTo(this.map);this.markers.push({marker,element,id:'summit'});

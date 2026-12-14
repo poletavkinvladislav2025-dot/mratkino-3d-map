@@ -1,4 +1,4 @@
-import {DIRECTION_ROUTES,directionRoute,directionPlace,directionFeatures,directionPadding,routeStatus} from './directions.js';
+import {DIRECTION_ROUTES,directionRoute,directionPlace,directionFeatures,routeStatus} from './directions.js';
 import {byId} from './presets.js';
 import {appendRouteSiteLink,routeSitePage} from './site-pages.js';
 const EMPTY={type:'FeatureCollection',features:[]};
@@ -12,15 +12,14 @@ export class DirectionsController{
   if(!r.filters.hiking)r.setFilters({hiking:true});if(this.scoped)this.scope=route.placeId;
   if(!meta.silent&&!meta.history){const u=new URL(location.href);u.searchParams.set('routeId',id);u.searchParams.set('placeId',route.placeId);for(const k of ['route','place','lat','lng','z','pitch','bearing'])u.searchParams.delete(k);history.pushState(null,'',u);}
   r.selectFeature(route.mapPlaceId,id,meta);this.render();this.drawPoints(route);h.setAttribute('data-direction-state',route.buildStatus);
-  if(meta.focus)this.fit(route,false);this.bind();
+  if(meta.focus)this.fit(route,meta.animate!==false);this.bind();
   try{await this.ensure();}catch(e){if(token===this.token){h.setAttribute('data-direction-state','error');r.dataError(e,'Линия временно не загрузилась. Показаны известные точки маршрута.');}return true;}
   if(token!==this.token)return true;this.sync();return true;
  }
  get scoped(){return this.region.embedded&&!!(directionRoute(this.region.initial.route)||this.region.initial.explicitPlace&&directionPlace(this.region.initial.place));}
  fit(route=directionRoute(this.region.routeId),animate=true){
-  if(!route?.bounds)return;const h=this.host,m=h.map,rect=h.$('.map-wrap'),s=h.$('.sidebar');m.stop();m.resize();m.setPadding({top:0,bottom:0,left:0,right:0});h.mode2D=false;
-  const padding=directionPadding(rect.clientWidth,rect.clientHeight,this.region.cardOpen&&!this.region.localDockActive()?s.offsetWidth:0,this.region.cardOpen&&!this.region.localDockActive()?s.offsetHeight:0);
-  m.fitBounds(route.bounds,{padding,maxZoom:route.hasGeometry?15:13.5,pitch:45,bearing:-25,duration:animate?h.duration():0,retainPadding:true});this.region.cameraButton();this.finishTerrainFit(route);
+  if(!route?.bounds)return;const h=this.host,m=h.map;m.stop();m.resize();h.mode2D=false;
+  h.flyToBounds(route.bounds,-25,42,animate,route.hasGeometry?16.5:13.5);this.region.cameraButton();this.finishTerrainFit(route);
  }
  finishTerrainFit(route){
   this.cancelTerrainFit?.();this.host.setAttribute('data-route-fit','pending');const m=this.host.map,token=this.token;let stopped=false;
@@ -28,7 +27,7 @@ export class DirectionsController{
   const manual=e=>{if(e.originalEvent){cleanup();this.host.setAttribute('data-route-fit','cancelled');}};
   const idle=()=>{if(stopped)return;if(token!==this.token){cleanup();return;}if(m.getSource('dem')&&!m.isSourceLoaded('dem')||route.hasGeometry&&!this.data)return;cleanup();requestAnimationFrame(()=>{
    if(token!==this.token||m.isMoving()||this.host.abort.aborted)return;
-   const rect=this.host.$('.map-wrap'),sidebar=this.host.$('.sidebar'),p=directionPadding(rect.clientWidth,rect.clientHeight,this.region.cardOpen&&!this.region.localDockActive()?sidebar.offsetWidth:0,this.region.cardOpen&&!this.region.localDockActive()?sidebar.offsetHeight:0),screen=[];
+   const rect=m.getContainer(),p=this.region.framingPadding(),screen=[];
    const add=c=>{const q=m.project(c.slice(0,2));if(Number.isFinite(q.x)&&Number.isFinite(q.y))screen.push([q.x,q.y]);};
    for(const f of this.data?.features||[])if(f.properties.routeId===route.id)for(const c of f.geometry.coordinates)add(c);
    for(const q of route.points)add(q.coordinates);

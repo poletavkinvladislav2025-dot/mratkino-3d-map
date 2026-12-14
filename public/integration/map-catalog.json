@@ -423,6 +423,12 @@
         "alt": "Мраткино — фото 1"
       }
     ],
+    "bounds": [
+      58.4301277,
+      53.9937241,
+      58.4502022,
+      54.0105237
+    ],
     "directionsUrl": "https://yandex.ru/maps/?rtext=~54.000315,58.441455&rtt=auto"
   },
   {
@@ -523,6 +529,12 @@
     "zoom": 13,
     "url": "https://visitbeloretsk.ru/abzakovo",
     "photos": [],
+    "bounds": [
+      58.6042605,
+      53.7882945,
+      58.6264776,
+      53.813465
+    ],
     "directionsUrl": "https://yandex.ru/maps/?rtext=~53.7959094,58.622413&rtt=auto"
   },
   {

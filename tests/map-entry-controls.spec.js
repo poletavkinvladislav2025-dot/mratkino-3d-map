@@ -2,6 +2,17 @@ import {readFileSync} from 'node:fs';
 import {test,expect} from '@playwright/test';
 
 const dem=readFileSync('public/live/dem/14/10853/5262.png');
+const catalog=JSON.parse(readFileSync('public/integration/map-catalog.json'));
+
+const abzakovoFits=(app,number=null)=>app.evaluate((el,number)=>{
+ const data=el.region?.ski?.data;if(!data||el.map.isMoving())return false;
+ const features=number?data.trails.features.filter(f=>f.properties.number===number):[...data.trails.features,...data.lifts.features];
+ const {width,height}=el.map.getContainer().getBoundingClientRect(),padding=el.region.framingPadding();
+ return features.length>0&&features.every(({geometry})=>geometry.coordinates.every(coordinate=>{
+  const p=el.map.project(coordinate);
+  return p.x>padding.left-12&&p.x<width-padding.right+12&&p.y>padding.top-12&&p.y<height-padding.bottom+12;
+ }));
+},number);
 
 test.beforeEach(async({page})=>{
  await page.emulateMedia({reducedMotion:'reduce'});
@@ -20,6 +31,9 @@ test.beforeEach(async({page})=>{
 
 test('ordinary resort controls are available from the main map and from the resort page',async({page})=>{
  for(const [width,entry] of [[1365,''],[390,'?scoped=mratkino']]){
+  let skiGeometryRequested=false;
+  const recordRequest=request=>{if(request.url().endsWith('/live/trails.geojson'))skiGeometryRequested=true;};
+  page.on('request',recordRequest);
   await page.setViewportSize({width,height:900});
   await page.goto('/integration/entry-controls.html'+entry);
   const block=page.locator('.vb-map-complete');
@@ -35,6 +49,8 @@ test('ordinary resort controls are available from the main map and from the reso
   if(width<=960){await expect(card).toHaveClass(/--visible/);await block.locator('#vbT1McardToggle').click();}
   await expect(card.locator('[data-route-id^="mratkino/trail/north-"]')).toHaveCount(3);
   await expect(card.locator('[data-route-id^="mratkino/trail/south-"]')).toHaveCount(0);
+  await expect.poll(()=>skiGeometryRequested).toBe(true);
+  page.off('request',recordRequest);
   await card.locator('[data-route-id="mratkino/trail/north-2"]').click();
   await expect(block.locator('.vb-route-detail')).toContainText('С2');
   await slopes.getByRole('button',{name:'Южный склон'}).click();
@@ -77,16 +93,18 @@ test('3D switches slopes and walking routes without a place-specific entry URL',
  await app.locator('[data-local-choice="yalangas-a2"]').click();
  await expect(app).toHaveAttribute('data-route','yalangas-a2');
  await choose('Абзаково');
+ await expect.poll(()=>abzakovoFits(app),{timeout:20000}).toBe(true);
  await app.locator('[data-local-choice="abzakovo/trail/1"]').click();
  await expect(app).toHaveAttribute('data-route','abzakovo/trail/1');
 });
 
 test('both maps load the satellite again after a provider failure',async({page})=>{
- let denied=true;
+ let denied=true,tilesUnavailable=false,failedTiles=0;
  await page.route('**/integration/imagery.json',r=>r.fulfill({json:{schemaVersion:1,provider:'maptiler',enabled:true,publicKey:'LOCAL_TEST_ONLY'}}));
  await page.route('https://api.maptiler.com/**',r=>{
   if(denied)return r.fulfill({status:403});
   if(r.request().url().includes('tiles.json'))return r.fulfill({json:{tilejson:'3.0.0',tiles:['https://api.maptiler.com/local/{z}/{x}/{y}.png'],maxzoom:18}});
+  if(tilesUnavailable){failedTiles++;return r.fulfill({status:503});}
   return r.fulfill({contentType:'image/png',body:dem});
  });
  await page.goto('/integration/entry-controls.html');
@@ -103,4 +121,54 @@ test('both maps load the satellite again after a provider failure',async({page})
  const app=page.frameLocator('iframe').locator('mratkino-map');
  await expect(app).toHaveAttribute('data-imagery-status','ready',{timeout:60000});
  await expect(app).toHaveAttribute('data-basemap','satellite');
+ tilesUnavailable=true;
+ await app.evaluate(el=>el.map.jumpTo({center:[57.68,54.13],zoom:14}));
+ await expect.poll(()=>failedTiles).toBeGreaterThanOrEqual(3);
+ await expect(app).toHaveAttribute('data-basemap','scheme',{timeout:12000});
+ await expect(block.locator('#vb-map-link-note')).toContainText('Снимки не загрузились');
+});
+
+test('ordinary resort framing, catalogue retry and a ski permalink work on mobile',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ let unavailable=true,failed=0;
+ await page.route('**/integration/route-catalog.json',r=>{
+  if(unavailable){failed++;return r.fulfill({status:503});}
+  return r.continue();
+ });
+ await page.goto('/integration/entry-controls.html');
+ const block=page.locator('.vb-map-complete'),search=block.getByRole('combobox',{name:'Найти место или маршрут'});
+ const adapter=(el,method)=>el.shadowRoot.VisitBeloretskYandex?.[method]();
+ await expect.poll(async()=>!!(await block.evaluate(adapter,'getState'))).toBe(true);
+ await expect.poll(()=>failed).toBeGreaterThan(0);
+ const retry=block.getByRole('button',{name:'Повторить загрузку маршрутов'});
+ await expect(retry).toBeVisible();
+ await search.fill('Абзаково');
+ await block.getByRole('listbox').getByRole('option').filter({hasText:'ГЛЦ Абзаково'}).click();
+ const [west,south,east,north]=catalog.find(p=>p.id==='abzakovo').bounds;
+ await expect.poll(async()=>{
+  const {bounds:[[s,w],[n,e]]}=await block.evaluate(adapter,'getCamera');
+  return s<=south&&w<=west&&n>=north&&e>=east;
+ }).toBe(true);
+ unavailable=false;
+ await retry.click();
+ await expect(retry).toBeHidden();
+ const mobile=block.locator('#vbT1Mcard');
+ const toggle=block.locator('#vbT1McardToggle');
+ await expect(mobile).toHaveClass(/--visible/);await toggle.click();
+ await mobile.locator('[data-route-id="abzakovo/trail/1"]').click();
+ await expect.poll(()=>new URL(page.url()).searchParams.get('routeId')).toBe('abzakovo/trail/1');
+ await page.reload();
+ await expect.poll(async()=>(await block.evaluate(adapter,'getState'))?.routeId,{timeout:30000}).toBe('abzakovo/trail/1');
+ await expect(block.locator('.vb-route-detail')).toContainText('Трасса №1');
+});
+
+test('a short 3D viewport fits all of Abzakovo and then the whole selected trail',async({page})=>{
+ await page.setViewportSize({width:390,height:700});
+ await page.goto('/?place=abzakovo&effects=0');
+ const app=page.locator('mratkino-map');
+ await expect(app).toHaveAttribute('data-abzakovo-state','ready',{timeout:60000});
+ await expect.poll(()=>abzakovoFits(app),{timeout:20000}).toBe(true);
+ await app.locator('[data-local-choice="abzakovo/trail/1"]').click();
+ await expect(app).toHaveAttribute('data-route','abzakovo/trail/1');
+ await expect.poll(()=>abzakovoFits(app,'1'),{timeout:20000}).toBe(true);
 });

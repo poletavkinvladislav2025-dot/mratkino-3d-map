@@ -56,6 +56,6 @@ export class LongDistanceController{
  fit(id){
   const route=routes.find(r=>r.id===id);if(!route||!this.host.map?.getLayer(trailLayerId(route)))return;
   this.visible[id]=true;if(!this.region.filters.hiking)this.region.setFilters({hiking:true});this.sync();this.region.showCard(false);this.region.layerPanel.hidden=true;this.region.layerButton.setAttribute('aria-expanded','false');
-  this.host.mode2D=true;this.host.map.stop();this.host.map.fitBounds(route.bounds,{padding:matchMedia('(max-width:760px)').matches?{top:70,right:42,bottom:75,left:42}:85,maxZoom:12,pitch:0,bearing:0,duration:this.host.duration()});this.host.map.getCanvas().focus({preventScroll:true});
+  this.host.mode2D=true;this.host.flyToBounds(route.bounds,0,0,true,12);this.host.map.getCanvas().focus({preventScroll:true});
  }
 }

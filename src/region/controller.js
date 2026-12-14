@@ -27,7 +27,7 @@ import {landmarkById} from '../landscape/landmark-plan.js';
 import {BuzhdController} from './buzhd-controller.js';
 import {placeMarkerSvg} from '../place-marker-icons.js';
 import {KrakaController} from './kraka.js';
-import {visibleMapArea} from '../map-visible-area.js';
+import {mapFrameDuration,mapFramePadding,visibleMapArea} from '../map-visible-area.js';
 import {isNeighbor,sitePage} from './site-pages.js';
 // Overview label order: landmarks first, then the main ski centres. Lower ranks show on approach.
 const LABEL_PRIORITY={narrowGauge2:3,waterTower:3,malinovaya:3,mratkino:2,abzakovo:2,bannoye:2};
@@ -101,13 +101,18 @@ export class RegionController{
  }
  cameraButton(){const m=this.host.map,top=m?m.getPitch()<5:this.host.mode2D,b=this.host.$('[data-action=mode]');this.host.mode2D=top;b.textContent=top?'Наклонный вид':'Вид сверху';b.title=b.textContent;b.setAttribute('aria-label',b.textContent);b.setAttribute('aria-pressed',String(top));}
  cameraPadding(){const h=this.host,s=h.$('.sidebar');if(this.localDockActive())return {top:0,right:0,bottom:0,left:0};if(directionRoute(this.routeId)){const rect=h.$('.map-wrap');return directionPadding(rect.clientWidth,rect.clientHeight,this.cardOpen?s.offsetWidth:0,this.cardOpen?s.offsetHeight:0);}const rect=h.map?.getContainer().getBoundingClientRect()||h.$('.map-wrap').getBoundingClientRect();return visibleMapArea(rect,this.cardOpen&&!s.hidden?s.getBoundingClientRect():null,matchMedia('(max-width:760px)').matches?'bottom':'right').padding;}
+ framingPadding(){
+  const h=this.host,sidebar=h.$('.sidebar'),rect=h.map.getContainer().getBoundingClientRect();
+  const card=this.cardOpen&&!sidebar.hidden&&!this.localDockActive()?sidebar.getBoundingClientRect():null;
+  return mapFramePadding(rect,card,matchMedia('(max-width:760px)').matches?'bottom':'right');
+ }
  resizeLayout(force=false,initial=false){
   const h=this.host,map=h.map,wrap=h.$('.map-wrap'),nav=h.$('.region-navigation');if(!map||!wrap||!nav)return;
   h.$('.shell').style.setProperty('--vb-toolbar-height',(nav.offsetHeight+(this.basemapRow?.offsetHeight||0)+(this.slopeViews?.offsetHeight||0)+(this.localChoices?.offsetHeight||0))+'px');if(!this.bootstrapped)return;
   const size=[wrap.clientWidth,wrap.clientHeight],same=this.layoutSize?.every((n,i)=>n===size[i]);this.layoutSize=size;
   if(initial){this.resizePending=false;return;}if(same&&!force)return;
   if(map.isMoving()){this.resizePending=true;return;}
-  const padding=this.cameraPadding(),current=map.getPadding();if(Object.keys(padding).some(k=>Math.abs(current[k]-padding[k])>.5))map.setPadding(padding);
+  const padding=this.routeId||['mratkino','abzakovo'].includes(this.id)?this.framingPadding():this.cameraPadding(),current=map.getPadding();if(Object.keys(padding).some(k=>Math.abs(current[k]-padding[k])>.5))map.setPadding(padding);
   this.layoutLabels();
  }
  // Route names belong to the clicked feature; keep the former bottom strip empty.
@@ -148,8 +153,8 @@ export class RegionController{
   return result;}
  async bootstrap(){
   this.setupImagery();
-  const h=this.host;await this.choose(this.id,false,{silent:true,initial:true});
-  if(this.initial.route)await this.openRoute(this.initial.route,{silent:true,focus:!this.initial.camera&&this.initial.autoFit!==false});
+  const h=this.host;await this.choose(this.id,false,{silent:true,initial:true,navigate:!this.initial.route&&!this.initial.camera});
+  if(this.initial.route)await this.openRoute(this.initial.route,{silent:true,animate:false,focus:!this.initial.camera&&this.initial.autoFit!==false});
   this.cardOpen=this.initial.card!==false&&this.id!=='all'&&(this.id!=='buzhd'||this.localPlace==='buzhd');this.renderCard();
   if(this.initial.camera)h.map.jumpTo(this.initial.camera);
   if(this.legendBound!==h.map){this.legendBound=h.map;h.map.on('data',()=>{if(!this.statusTimer)this.statusTimer=setTimeout(()=>{this.statusTimer=null;this.updateLoadStatus();},180);});h.map.on('idle',()=>this.updateLoadStatus());h.map.on('idle',()=>this.refreshLegend());h.map.on('moveend',()=>{this.cameraButton();if(this.resizePending){this.resizePending=false;this.resizeLayout(true);}});}this.applySeason();this.sync();this.bootstrapped=true;this.resizeLayout(false,true);this.bridge.tryReady();
@@ -161,10 +166,11 @@ export class RegionController{
   id=byId(id)?.id||id;this.buzhd.popup?.remove();if(id!=='rodeo')this.rodeoBagFocus=false;
   if(byId(id)?.kind==='stamp-point'&&(!this.filters.stamps||this.filters.passport&&!byId(id).sellsPassport))this.setFilters({view:'stamps'},meta);else if(byId(id)&&byId(id).kind!=='stamp-point'&&!this.filters.interesting)this.setFilters({view:'places'},meta);
   if(id!=='all'&&!byId(id))throw Error('UNKNOWN_PLACE');
-  ++this.directions.token;this.directions.clearPoints();const h=this.host;if(id==='mratkino'&&this.id!==id)this.slopeView='south';this.id=id;this.routeId=null;this.importActive=false;h.selected=null;h.setAttribute('data-place',id);h.removeAttribute('data-route');h.$('.place-select').value=id;this.cardOpen=id!=='all'&&(meta.initial?this.initial.card!==false:true);this.renderPlace();this.renderCard();
+  const change=++this.directions.token,resort=['mratkino','abzakovo'].includes(id);this.directions.clearPoints();const h=this.host;if(id==='mratkino')this.slopeView='overview';this.id=id;this.routeId=null;this.importActive=false;h.selected=null;h.setAttribute('data-place',id);h.removeAttribute('data-route');h.$('.place-select').value=id;this.cardOpen=id!=='all'&&(meta.initial?this.initial.card!==false:true);this.renderPlace();this.renderCard();
   if(!h.map?.getLayer('snow'))return;
   h.highlight();if(this.ski.data){this.ski.selectedIds([]);this.ski.card?.replaceChildren();}this.hiking.selected=null;this.hiking.card.replaceChildren();
-  if(meta.navigate!==false){h.map.stop();if(id==='all')this.overview(animate);else{const p=this.preset();h.mode2D=p.pitch<10;h.map.easeTo({center:p.center,zoom:p.zoom,pitch:p.pitch,bearing:p.bearing,padding:this.cameraPadding(),duration:animate?h.duration():0});this.cameraButton();}}
+  const navigate=()=>{h.map.stop();if(id==='all')this.overview(animate);else{const p=this.preset();h.mode2D=p.pitch<10;h.map.easeTo({center:p.center,zoom:p.zoom,pitch:p.pitch,bearing:p.bearing,padding:this.cameraPadding(),duration:animate?mapFrameDuration():0});this.cameraButton();}};
+  if(!resort&&meta.navigate!==false)navigate();
   if(!meta.silent)this.bridge.event('placeSelected',{placeId:id});
   if(id==='malinovaya'&&meta.navigate!==false){h.mode2D=false;h.flyToBounds(boundsFor(ROCK_SURFACES.features),35,62,animate,16.5);this.cameraButton();}
   if(['malinovaya-2','malinovaya-3'].includes(id)&&meta.navigate!==false){const plan=landmarkById(id);h.mode2D=false;h.flyToBounds(boundsFor(plan.features.filter(f=>f.properties.kind==='cliff')),35,62,animate,16.8);this.cameraButton();}
@@ -173,7 +179,11 @@ export class RegionController{
   if(id==='buzhd'){this.buzhd.visible=true;this.buzhd.sync();if(meta.navigate!==false)this.buzhd.fit(animate);}
   this.bridge.updateURL();
   try{if(id==='mratkino')await this.ensureResort();else if(id==='abzakovo')await this.ski.ensure();else if(hikingArea(id))await this.hiking.enter(id);else if(byId(id)?.geometryUrl)await this.catalog.ensure(id);}catch(e){this.dataError(e,'Данные места временно недоступны.');}
-  if(id==='mratkino'&&this.id===id&&!this.routeId&&meta.navigate!==false)this.fitResortView(this.slopeView,animate);
+  if(resort&&change===this.directions.token&&!this.routeId&&meta.navigate!==false){
+   if(id==='mratkino'&&h.resortLoaded)this.fitResortView(this.slopeView,animate);
+   else if(id==='abzakovo'&&this.ski.data)this.ski.fit([...this.ski.data.trails.features,...this.ski.data.lifts.features],animate);
+   else navigate();
+  }
   this.sync();
  }
  overview(animate=true){if(this.directions.scoped&&directionRoute(this.routeId)){this.directions.fit(directionRoute(this.routeId),animate);return;}const h=this.host;if(!h.map)return;this.showCard(false);this.longDistance.popup?.remove();const p=presetFor('all'),camera=h.map.cameraForBounds(p.bounds,{padding:45,bearing:p.bearing});h.map.stop();h.map.easeTo({...camera,pitch:p.pitch,bearing:p.bearing,duration:animate?h.duration():0});}
@@ -249,13 +259,13 @@ export class RegionController{
   if(id.startsWith('long-distance/')){this.longDistance.open(id.split('/')[1],meta);return;}
   const lift=/^(mratkino|abzakovo)\/lift\/(way\/\d+)$/.exec(id);if(lift){if(lift[1]==='mratkino'){await this.ensureResort();const f=this.host.data.lifts.features.find(f=>f.properties.id===lift[2]);if(!f)throw Error('UNKNOWN_ROUTE');this.host.selectLift(f,!!meta.focus,meta);}else{await this.ski.ensure();const f=this.ski.data.lifts.features.find(f=>f.properties.id===lift[2]);if(!f)throw Error('UNKNOWN_ROUTE');this.ski.selectLift(f,meta);}return;}
   if(id.startsWith('abzakovo/trail/')){const n=id.split('/')[2];await this.ski.ensure();if(!this.ski.selectTrail(n,meta))throw Error('UNKNOWN_ROUTE');return;}
-  if(id.startsWith('mratkino/trail/')){await this.ensureResort();const slug=id.split('/')[2],m=/^(south|north)-([1-4])$/.exec(slug),name=m?(m[1]==='south'?'Ю':'С')+m[2]:null;const f=this.host.data.trails.features.find(f=>f.geometry.type==='LineString'&&f.properties.name===name);if(!f)throw Error('UNKNOWN_ROUTE');this.host.selectTrail(f,false,meta);if(meta.focus)this.host.flyToFeatures([f],this.host.cameras[f.properties.slope]?.bearing||0);return;}
+  if(id.startsWith('mratkino/trail/')){await this.ensureResort();const slug=id.split('/')[2],m=/^(south|north)-([1-4])$/.exec(slug),name=m?(m[1]==='south'?'Ю':'С')+m[2]:null;const f=this.host.data.trails.features.find(f=>f.geometry.type==='LineString'&&f.properties.name===name);if(!f)throw Error('UNKNOWN_ROUTE');this.host.selectTrail(f,!!meta.focus,meta);return;}
   if(this.catalog.isRoute(id)){await this.catalog.openRoute(id,meta);return;}
   if(!await this.hiking.open(id,meta))throw Error('UNKNOWN_ROUTE');
  }
  setupResortControls(){
   const h=this.host;
-  this.slopeView='south';
+  this.slopeView='overview';
   const row=document.createElement('div');
   row.className='mratkino-slope-views';
   const views=document.createElement('div');
@@ -371,11 +381,10 @@ export class RegionController{
    this.localChoicesData=data;
    row.replaceChildren();
    const choices=[];
-   const overview=()=>this.choose(id,false).then(()=>{
+   const overview=()=>this.choose(id,true).then(()=>{
     if(this.id!==id)return;
-    if(!railway&&data){
-     const features=id==='abzakovo'?data.trails.features:data.features;
-     h.flyToBounds(boundsFor(features),0,42,true,14);
+    if(!railway&&data&&id!=='abzakovo'){
+     h.flyToBounds(boundsFor(data.features),0,42,true,16.5);
     }
     this.showCard(true);
    });
@@ -423,13 +432,13 @@ export class RegionController{
   const h=this.host;
   if(!h.resortLoaded)return;
   const trails=h.data.trails.features;
-  const bounds=boundsFor(view==='overview'?trails:trails.filter(trail=>trail.properties.slope===view));
+  const bounds=boundsFor(view==='overview'?[...trails,...h.data.lifts.features]:trails.filter(trail=>trail.properties.slope===view));
   const bearing=h.cameras[view==='overview'?'south':view]?.bearing??0;
   h.map.stop();
   h.map.resize();
   h.map.setPadding({top:0,right:0,bottom:0,left:0});
   h.mode2D=false;
-  h.flyToBounds(bounds,bearing,42,animate,14.7);
+  h.flyToBounds(bounds,bearing,42,animate,16.5);
  }
  updateSlopeViews(){
   if(!this.slopeViews)return;

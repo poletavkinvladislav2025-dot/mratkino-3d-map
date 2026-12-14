@@ -64,9 +64,9 @@ export class SkiAreaController{
  button(title,handler){const b=document.createElement('button');b.type='button';b.className='show-trail';b.textContent=title;b.addEventListener('click',handler);this.card.append(b);}
  sourceLinks(features){for(const f of features){const a=document.createElement('a');a.href=f.properties.sourceUrl;a.target='_blank';a.rel='noopener noreferrer';a.textContent=f.properties.id+' ↗';this.card.append(a);}}
  volume(){const h=this.host;h.mode2D=false;const b=h.$('[data-action=mode]');b.textContent='Вид сверху';b.title='Вид сверху';b.setAttribute('aria-pressed','false');b.setAttribute('aria-label','Вид сверху');}
- fit(features,animate=true){const bounds=boundsFor(features);if(!bounds)return;this.volume();this.host.flyToBounds(bounds,-70,57,animate,16.5);}
+ fit(features,animate=true){const bounds=boundsFor(features);if(!bounds)return;this.volume();this.host.flyToBounds(bounds,-70,42,animate,16.5);}
  inspect(f,zoom){this.volume();const coords=f.geometry.coordinates;this.host.map.easeTo({center:coords[Math.floor(coords.length/2)],zoom,pitch:58,bearing:-70,duration:this.host.duration()});}
- bindMap(){const map=this.host.map;if(this.boundMap===map)return;this.boundMap=map;map.on('click','abzakovo-trail-line',e=>{const f=this.data?.trails.features.find(f=>f.properties.id===e.features?.[0]?.properties.id);if(f)this.selectTrail(f.properties.number);});map.on('click','abzakovo-lift-line',e=>{const f=this.data?.lifts.features.find(f=>f.properties.id===e.features?.[0]?.properties.id);if(f)this.selectLift(f);});}
+ bindMap(){const map=this.host.map;if(this.boundMap===map)return;this.boundMap=map;map.on('click','abzakovo-trail-line',e=>{const f=this.data?.trails.features.find(f=>f.properties.id===e.features?.[0]?.properties.id);if(f)this.selectTrail(f.properties.number,{focus:true});});map.on('click','abzakovo-lift-line',e=>{const f=this.data?.lifts.features.find(f=>f.properties.id===e.features?.[0]?.properties.id);if(f)this.selectLift(f,{focus:true});});}
  addLabels(){
   const h=this.host;this.markers.forEach(m=>m.marker.remove());this.markers=[];
   const trails=this.data.manifest.trailNumbers.map(n=>this.data.trails.features.filter(f=>f.properties.number===n).sort((a,b)=>b.properties.mappedLengthM-a.properties.mappedLengthM)[0]);

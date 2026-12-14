@@ -76,7 +76,7 @@ export class IntegrationBridge{
  async execute(c){
   const r=this.region,h=this.host;clearTimeout(this.cameraTimer);this.cameraTimer=null;this.suppressCamera=true;
   try{
-   if(c.command==='openPlace')await r.choose(c.payload.placeId,false,{silent:true});
+   if(c.command==='openPlace')await r.choose(c.payload.placeId,true,{silent:true});
    if(c.command==='setBasemap')await r.setBasemap(c.payload.basemap);
    if(c.command==='setFilters')r.setFilters(c.payload,{silent:true});
    if(c.command==='focusView')await r.focusView(c.payload.view,{silent:true});

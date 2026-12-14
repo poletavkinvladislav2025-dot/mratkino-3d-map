@@ -3,6 +3,12 @@ function mountYandex(catalog,config,scope){
 
   // Cards and photos use the shared catalog generated from the 3D registry.
   scope.vbPlaces=catalog;
+  let catalogRequest;
+  scope.vbLoadRouteCatalog=()=>catalogRequest??=fetch(new URL('route-catalog.json',config.integrationBase))
+    .then(response=>{if(!response.ok)throw Error('Route catalog unavailable');return response.json();})
+    .then(data=>data.routes)
+    .catch(error=>{catalogRequest=null;throw error;});
+  scope.vbRetryRouteLayers=()=>vbRoutes?.refresh();
 
   var locations=catalog.filter(function(p){return p.kind!=='stamp-point';});
   var stampPoints=catalog.filter(function(p){return p.kind==='stamp-point';});
@@ -39,6 +45,7 @@ function mountYandex(catalog,config,scope){
   function boundedBackground(operation){return new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('YANDEX_BACKGROUND_TIMEOUT')),15000);Promise.resolve(operation).then(value=>{clearTimeout(timer);resolve(value);},error=>{clearTimeout(timer);reject(error);});});}
   async function retryBackground(){
     if(retrying)return;retrying=true;retryButton.disabled=refreshButton.disabled=true;recoveryText.textContent='Повторяем загрузку карты…';
+    scope.dispatchEvent(new Event('vb-retry-routes'));
     try{if(!map){await initMap();}else{
       const center=map.getCenter(),zoom=map.getZoom(),type=map.getType();backgroundWatch?.dispose();backgroundWatch=null;
       // Replace only the basemap. Existing route geometry, points, cards and selection stay in the same Map.
@@ -198,13 +205,13 @@ function mountYandex(catalog,config,scope){
   function resortTrails(routes){
     return routes.filter(r=>r.placeId==='mratkino'&&r.category==='ski'&&(!resortSlope||resortSlope==='overview'||r.id.startsWith('mratkino/trail/'+resortSlope+'-')));
   }
-  function fitOrdinaryResort(padding){
+  function resortFrame(place){
+    if(!['mratkino','abzakovo'].includes(place.canonicalId)||!place.bounds)return null;
+    const [west,south,east,north]=place.bounds;
+    if(place.canonicalId!=='mratkino'||!resortSlope||resortSlope==='overview')return [[west,south],[east,north]];
     const trails=resortTrails(scope.vbRouteCatalog||[]).filter(r=>r.bounds);
-    if(!trails.length)return false;
-    const bounds=trails.reduce((b,r)=>[[Math.min(b[0][0],r.bounds[0][1]),Math.min(b[0][1],r.bounds[0][0])],[Math.max(b[1][0],r.bounds[1][1]),Math.max(b[1][1],r.bounds[1][0])]],[[90,180],[-90,-180]]);
-    const {top,right,bottom,left}=padding;
-    map.setBounds(bounds,{maxZoom:17,zoomMargin:[top+24,right+24,bottom+24,left+24],duration:300});
-    return true;
+    if(!trails.length)return [[west,south],[east,north]];
+    return trails.reduce((b,r)=>[[Math.min(b[0][0],r.bounds[0][0]),Math.min(b[0][1],r.bounds[0][1])],[Math.max(b[1][0],r.bounds[1][0]),Math.max(b[1][1],r.bounds[1][1])]],[[180,90],[-180,-90]]);
   }
   function renderPlaceRoutes(container,data){
     var previous=container.querySelector('.vb-place-routes');if(previous)previous.remove();
@@ -266,8 +273,9 @@ function mountYandex(catalog,config,scope){
       var m=markers[selectedIdx],mapRect=mapContainer.getBoundingClientRect();
       var desktop=mapContainer.ownerDocument.documentElement.clientWidth>960;
       var card=desktop?panel:mcard,open=desktop?panel.classList.contains('vb-t1__panel--open'):mcard.classList.contains('vb-t1__mcard--visible');
-      var box=open?card.getBoundingClientRect():null,target=visibleMapArea(mapRect,box,desktop?'right':'bottom'),zoom=map.getZoom();
-      if(m.data.canonicalId==='mratkino'&&resortSlope&&fitOrdinaryResort(target.padding))return;
+      var box=open?card.getBoundingClientRect():null,dock=desktop?'right':'bottom',target=visibleMapArea(mapRect,box,dock),zoom=map.getZoom();
+      const bounds=resortFrame(m.data);
+      if(bounds){fitOrdinaryBounds(map,bounds,mapFramePadding(mapRect,box,dock),16.5);return;}
       var point=typeof map.pointToScreen==='function'?map.pointToScreen(m.data.coords):null;
       if(point&&Math.abs(point[0]-target.x)<1&&Math.abs(point[1]-target.y)<1)return;
       if(typeof map.focusPoint==='function'){map.focusPoint(m.data.coords,[target.x,target.y],zoom,{duration:400});return;}
@@ -475,7 +483,9 @@ function mountYandex(catalog,config,scope){
   function navToLoc(lid){
     switchTab('places',false,false);
     var loc=findLoc(lid);if(!loc)return;
-    if(loc.bounds){var b=loc.bounds;map.setBounds([[b[1],b[0]],[b[3],b[2]]],{checkZoomRange:true,zoomMargin:innerWidth<=640?[35,30,180,30]:[40,350,40,40],duration:400});}else map.setCenter(loc.coords,loc.zoom||15,{duration:400});
+    if(!resortFrame(loc)){
+      if(loc.bounds){var b=loc.bounds;map.setBounds([[b[1],b[0]],[b[3],b[2]]],{checkZoomRange:true,zoomMargin:innerWidth<=640?[35,30,180,30]:[40,350,40,40],duration:400});}else map.setCenter(loc.coords,loc.zoom||15,{duration:400});
+    }
     for(var i=0;i<markers.length;i++){if(markers[i].type==='location'&&markers[i].dataId===lid){selectMarkerByIndex(i);return;}}
   }
 
@@ -505,7 +515,7 @@ function mountYandex(catalog,config,scope){
 
     for(var i=0;i<markers.length;i++){(function(j){markers[j].placemark.events.add('click',function(){selectMarkerByIndex(j);});})(i);}
 
-    vbRoutes=createYandexRoutes(ymaps,map,config,function(id){window.VisitBeloretskYandex.openRoute(id).catch(function(){window.dispatchEvent(new CustomEvent('vb-yandex-routes-error'));});},function(){window.dispatchEvent(new CustomEvent('vb-yandex-routes-error'));});
+    vbRoutes=createYandexRoutes(ymaps,map,config,function(id){window.VisitBeloretskYandex.openRoute(id).catch(function(){window.dispatchEvent(new CustomEvent('vb-yandex-routes-error'));});},function(){window.dispatchEvent(new CustomEvent('vb-yandex-routes-error'));},scope.vbLoadRouteCatalog);
     if(window.location.hash==='#map-stamps'){switchTab('stamps',true,true);}
     else{map.setBounds([[53.75,58.25],[54.07,58.72]],{checkZoomRange:true,zoomMargin:45});}
 

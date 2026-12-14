@@ -64,7 +64,7 @@ export class HikingController{
  }
  bindMap(){const map=this.host.map;if(this.boundMap===map)return;this.boundMap=map;map.on('click','hiking-route-line',e=>{const id=e.features?.[0]?.properties.canonicalId;if(id)this.open(id);});}
  volume(){const h=this.host;h.mode2D=false;const b=h.$('[data-action=mode]');b.textContent='Вид сверху';b.title='Вид сверху';b.setAttribute('aria-pressed','false');b.setAttribute('aria-label','Вид сверху');}
- fit(route,animate){const h=this.host,bounds=boundsFor([route]);if(!bounds)return;this.volume();h.map.stop();const camera=h.map.cameraForBounds(bounds,{padding:60,maxZoom:14,bearing:-25});h.map.easeTo({...camera,pitch:48,duration:animate?h.duration():0});}
+ fit(route,animate){const h=this.host,bounds=boundsFor([route]);if(!bounds)return;this.volume();h.flyToBounds(bounds,-25,42,animate,16.5);}
  focus(center){this.volume();this.host.map.easeTo({center,zoom:15.8,pitch:58,bearing:-25,duration:this.host.duration()});}
  clearStops(clearSource=true){this.markers.forEach(m=>m.remove());this.markers=[];if(clearSource)this.host.map?.getSource('hiking-stops')?.setData(EMPTY);}
  clear(){this.drawInputs=null;this.clearStops();this.host.map?.getSource('hiking-routes')?.setData(EMPTY);}
