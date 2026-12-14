@@ -12,7 +12,8 @@
       {
         "url": "integration/photos/beloretsk-pond-winter.jpg",
         "alt": "Прорубь у плотины Белорецкого пруда зимой",
-        "credit": "Фото из архива Visit Beloretsk"
+        "credit": "Фото из архива Visit Beloretsk",
+        "focusY": 72
       }
     ],
     "model": "pond-bathing"

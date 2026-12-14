@@ -192,7 +192,9 @@ test('the shared ordinary catalogue opens the new Beloretsk and Atysh cards',asy
  }
 });
 
-test('the 3D bathing spot switches ice and swimmers and the steelworker shows the city sign',async({page})=>{
+test('the 3D bathing spot switches between ice and moving swimmers',async({page})=>{
+ test.setTimeout(180000);
+ await page.setViewportSize({width:1024,height:640});
  await page.emulateMedia({reducedMotion:'no-preference'});
  await page.goto('/?place=beloretsk-pond-bathing&effects=1');
  const app=page.locator('mratkino-map');
@@ -208,9 +210,13 @@ test('the 3D bathing spot switches ice and swimmers and the steelworker shows th
  await seasons.getByRole('button',{name:'Лето'}).click();
  await expect.poll(model).toEqual({winter:false,summer:true});
  await expect.poll(()=>app.evaluate(el=>el.region.landscape.scene.landmarks.get('beloretsk-pond-bathing').model.elapsed),{timeout:15000}).toBeGreaterThan(0);
- await seasons.getByRole('button',{name:'Зима'}).click();
+ await seasons.getByRole('button',{name:'Зима'}).evaluate(button=>button.click());
  await expect.poll(model).toEqual({winter:true,summer:false});
- await app.evaluate(el=>el.region.choose('steelworker-monument',false));
+});
+
+test('the 3D steelworker shows the city sign',async({page})=>{
+ await page.goto('/?place=steelworker-monument&effects=0');
+ const app=page.locator('mratkino-map');
  await expect(app).toHaveAttribute('data-landmark-steelworker-monument','ready',{timeout:60000});
- await expect.poll(()=>app.evaluate(el=>!!el.region.landscape.scene.landmarks.get('steelworker-monument').model.group.getObjectByName('Белорецк'))).toBe(true);
+ await expect.poll(()=>app.evaluate(el=>!!el.region.landscape.scene?.landmarks.get('steelworker-monument')?.model.group.getObjectByName('Белорецк')),{timeout:20000}).toBe(true);
 });

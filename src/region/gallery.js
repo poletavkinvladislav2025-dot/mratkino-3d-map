@@ -15,7 +15,7 @@ export class PlaceGallery{
  update(){
   const photo=this.photos[this.index];if(!photo){this.figure.hidden=true;return;}
   const token=this.token=(this.token||0)+1;this.figure.hidden=true;this.image.onload=()=>{if(token!==this.token)return;if(this.image.naturalWidth<=2||this.image.naturalHeight<=2){this.reject(photo);return;}this.figure.hidden=false;};this.image.onerror=()=>{if(token===this.token)this.reject(photo);};
-  this.image.alt=photo.alt||this.name;this.image.src=this.host.url(photo.url);this.counter.textContent=`${this.index+1} / ${this.photos.length}`;this.nav.hidden=this.photos.length<2;this.caption.textContent=photo.credit||photo.author||'';
+  this.image.alt=photo.alt||this.name;this.image.style.objectPosition=Number.isFinite(photo.focusY)?`center ${photo.focusY}%`:'';this.image.src=this.host.url(photo.url);this.counter.textContent=`${this.index+1} / ${this.photos.length}`;this.nav.hidden=this.photos.length<2;this.caption.textContent=photo.credit||photo.author||'';
  }
  reject(photo){this.photos=this.photos.filter(p=>p!==photo);this.index=Math.min(this.index,Math.max(0,this.photos.length-1));this.update();}
  large(){
