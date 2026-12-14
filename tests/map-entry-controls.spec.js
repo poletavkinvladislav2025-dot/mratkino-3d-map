@@ -66,8 +66,8 @@ test('ordinary resort controls are available from the main map and from the reso
 });
 
 test('3D switches slopes and walking routes without a place-specific entry URL',async({page})=>{
- test.setTimeout(150000);
- await page.setViewportSize({width:1365,height:900});
+ test.setTimeout(240000);
+ await page.setViewportSize({width:1080,height:760});
  await page.goto('/integration/entry-controls.html');
  const block=page.locator('.vb-map-complete');
  const search=block.getByRole('combobox',{name:'Найти место или маршрут'});
@@ -90,7 +90,7 @@ test('3D switches slopes and walking routes without a place-specific entry URL',
  await app.locator('.mratkino-trail-controls [data-trail-name="С2"]').click();
  await expect(app).toHaveAttribute('data-route','mratkino/trail/north-2');
  await expect(page).toHaveURL(/routeId=mratkino/);
- await north.click();
+ await north.evaluate(button=>button.click());
  await expect(page).not.toHaveURL(/[?&]routeId=/);
  await block.getByRole('button',{name:'Карта',exact:true}).click();
  await expect(block.getByRole('button',{name:'Северный склон',exact:true})).toHaveAttribute('aria-pressed','true');

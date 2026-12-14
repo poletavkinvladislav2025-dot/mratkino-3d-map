@@ -29,7 +29,16 @@ function createYandexRoutes(ymaps,map,config,onSelect,onError,loadCatalog){
  function fit(route=resolve(selected)){
   if(!route?.bounds)return;
   const element=map.container.getElement(),card=element.closest('.vb-t1__map')?.querySelector('.vb-route-detail:not([hidden])');
-  const padding=mapFramePadding(element.getBoundingClientRect(),card?.getBoundingClientRect(),innerWidth<=640?'bottom':'right');
+  const mobile=innerWidth<=640;
+  const padding=mapFramePadding(element.getBoundingClientRect(),card?.getBoundingClientRect(),mobile?'bottom':'right');
+  if(mobile&&route.points?.length){
+   const captions=[...element.querySelectorAll('.vb-osm-caption')];
+   // Mobile point labels are centered below the marker.
+   const side=Math.max(padding.left,...captions.map(label=>Math.ceil(label.offsetWidth/2)+6));
+   const bottom=Math.max(padding.left,...captions.map(label=>label.offsetHeight+15));
+   padding.bottom+=bottom-padding.left;
+   padding.left=padding.right=side;
+  }
   return fitOrdinaryBounds(map,route.bounds,padding,route.hasGeometry===false?13.5:16.5);
  }
  map.events.add('boundschange',schedule);schedule();
