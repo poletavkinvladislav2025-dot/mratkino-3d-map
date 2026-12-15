@@ -1,8 +1,8 @@
 {
-  "previewRef": "8ca8cfc08f2a09ec0c05fbf79768684095fe0848",
+  "previewRef": "5b1cbf27dbdf2f9ded6820565254d66fec09808a",
   "publicPath": "/mratkino-3d-map/preview/unified/",
   "workflow": "unified.yml",
-  "change": "Preserve Mratkino slopes across map modes, clear stale route links, and improve route framing on mobile and in 3D.",
-  "validated": "Production build, 98 unit checks, catalogue validation, and focused browser checks with local tile fixtures.",
+  "change": "Publish the audited visitor cards, updated counts, related places and navigation to recorded hiking starts.",
+  "validated": "Production build, 98 unit checks and two focused browser checks with local tile fixtures.",
   "reason": "Update the continuing Unified map and its existing Tilda integration."
 }
