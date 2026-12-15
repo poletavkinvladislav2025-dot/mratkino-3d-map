@@ -90,7 +90,13 @@ function mountYandex(catalog,config,scope){
       h+='<button class="vb-t1__gallery-btn" data-dir="1" aria-label="Вперёд"><svg class="vb-t1__gallery-icon" viewBox="0 0 14 14" fill="none"><path d="M5 1l6 6-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
       h+='</div>';
     }
-    return h+'</div>';
+    h+='</div>';
+    if(photos.some(photo=>photo.caption)){
+      const caption=document.createElement('p');
+      caption.className='vb-t1__gallery-caption';caption.textContent=photos[0].caption||'';caption.hidden=!caption.textContent;
+      h+=caption.outerHTML;
+    }
+    return h;
   }
 
   function changePhoto(dir){
@@ -103,6 +109,8 @@ function mountYandex(catalog,config,scope){
     var img=c.querySelector('.vb-t1__gallery-img'),cnt=c.querySelector('.vb-t1__gallery-count');
     if(img){img.src=photoUrl(photos[currentImageIdx]);img.alt=photos[currentImageIdx].alt||markers[selectedIdx].data.name||'';img.style.objectPosition=photoPosition(photos[currentImageIdx]);}
     if(cnt)cnt.textContent=(currentImageIdx+1)+' / '+photos.length;
+    const caption=c.querySelector('.vb-t1__gallery-caption');
+    if(caption){caption.textContent=photos[currentImageIdx].caption||'';caption.hidden=!caption.textContent;}
   }
 
   /* ═══ Stamps ═══ */

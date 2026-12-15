@@ -564,6 +564,12 @@
       "description": "Отдельная точка наследия Белорецкой узкоколейки в Белорецке.",
       "photos": [
         {
+          "url": "integration/photos/tirlyan-narrow-gauge-train.jpg",
+          "alt": "Поезд Белорецкой узкоколейки в скальной выемке у Тирлянского",
+          "caption": "Поезд Белорецкой узкоколейки в скальной выемке у Тирлянского",
+          "credit": "Фото предоставлено Visit Beloretsk"
+        },
+        {
           "url": "https://static.tildacdn.com/tild3332-3536-4132-b736-313835326436/_____1.png",
           "alt": "Наследие Белорецкой узкоколейки — фото 1",
           "sourceUrl": "https://visitbeloretsk.ru/map"

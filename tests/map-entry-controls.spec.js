@@ -235,6 +235,24 @@ test('audited cards link to related places and direct hikers to the recorded sta
  await expect(app.getByRole('link',{name:'До старта',exact:true})).toHaveAttribute('href',/54\.560988,58\.825775.*rtt=pd/,{timeout:60000});
 });
 
+test('the archive train photo is first and captioned in both maps',async({page})=>{
+ const caption='Поезд Белорецкой узкоколейки в скальной выемке у Тирлянского';
+ await page.goto('/integration/entry-controls.html?placeId=narrowGauge2');
+ const card=page.locator('.vb-map-complete').locator('#vbT1PanelBody');
+ const photo=card.getByRole('img',{name:caption,exact:true});
+ await expect.poll(()=>photo.evaluate(img=>img.naturalWidth)).toBe(462);
+ await expect(card.getByText(caption,{exact:true})).toBeVisible();
+ await card.getByRole('button',{name:'Вперёд'}).click();
+ await expect(card.getByText(caption,{exact:true})).toBeHidden();
+ await card.getByRole('button',{name:'Назад'}).click();
+ await expect(card.getByText(caption,{exact:true})).toBeVisible();
+ await page.goto('/?place=narrowGauge2&effects=0');
+ const app=page.locator('mratkino-map');
+ const nativePhoto=app.getByRole('img',{name:caption,exact:true});
+ await expect.poll(()=>nativePhoto.evaluate(img=>img.naturalWidth),{timeout:60000}).toBe(462);
+ await expect(app.getByText(caption,{exact:true})).toBeVisible();
+});
+
 test('the 3D bathing spot switches between ice and moving swimmers',async({page})=>{
  test.setTimeout(180000);
  await page.setViewportSize({width:1024,height:640});
