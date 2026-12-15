@@ -134,8 +134,28 @@ function mountYandex(catalog,config,scope){
   /* ═══ Render content ═══ */
   // «Как добраться» opens a route from the visitor's position in Yandex Maps; «Поделиться» gives a link to this exact place.
   function wayButtons(data){
-    return '<a class="vb-t1__way-link" href="'+data.directionsUrl+'" target="_blank" rel="noopener noreferrer">Как добраться '+routeSvg+'</a>'
+    return (data.directionsUrl?'<a class="vb-t1__way-link" href="'+data.directionsUrl+'" target="_blank" rel="noopener noreferrer">Как добраться '+routeSvg+'</a>':'')
       +'<button type="button" class="vb-t1__share-btn" data-share-id="'+(data.canonicalId||data.id)+'" data-share-name="'+String(data.name).replace(/"/g,'&quot;')+'">Поделиться</button>';
+  }
+  function visitDetails(data){
+    return Object.entries(data.details||{}).map(([label,value])=>{
+      const line=document.createElement('p');line.className='vb-t1__card-desc';line.textContent=label+': '+value;return line.outerHTML;
+    }).join('');
+  }
+  function visitActions(data){
+    const actions=[...(data.actions||[]),...(data.featuredTrack?[{label:'Открыть трек',routeId:data.featuredTrack}]:[])];
+    return actions.map(action=>{
+      const item=document.createElement(action.url?'a':'button');item.textContent=action.label;
+      if(action.url){item.className='vb-t1__about-link';item.href=action.url;item.target='_blank';item.rel='noopener noreferrer';}
+      else{item.type='button';item.className='vb-t1__share-btn';if(action.placeId)item.dataset.visitPlace=action.placeId;else item.dataset.featuredTrack=action.routeId;}
+      return item.outerHTML;
+    }).join('');
+  }
+  function visitSources(data){
+    if(!data.references?.length)return '';
+    const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Источники';details.append(summary);
+    for(const url of data.references){const link=document.createElement('a'),line=document.createElement('p');link.href=url;link.textContent=new URL(url).hostname+' ↗';link.target='_blank';link.rel='noopener noreferrer';line.append(link);details.append(line);}
+    return details.outerHTML;
   }
   function sharePlace(button){
     var onMap=/(^|\.)visitbeloretsk\.ru$/.test(location.hostname),url=new URL(onMap?'/map':location.pathname,onMap?'https://visitbeloretsk.ru':location.origin);
@@ -164,9 +184,11 @@ function mountYandex(catalog,config,scope){
       h+=addressHtml;
       var locDesc=data.desc||placeDescs[data.id]||'';
       if(locDesc)h+='<p class="vb-t1__card-desc">'+locDesc+'</p>';
+      h+=visitDetails(data);
       h+='<div class="vb-t1__actions">';
-      if(data.url)h+='<a class="vb-t1__about-link" href="'+data.url+'">О месте →</a>';
+      if(data.url&&!data.actions?.some(action=>action.url===data.url))h+='<a class="vb-t1__about-link" href="'+data.url+'">О месте →</a>';
       if(data.photoReference)h+='<a class="vb-t1__about-link" href="'+data.photoReference+'" target="_blank" rel="noopener noreferrer">Фото места ↗</a>';
+      h+=visitActions(data);
       h+=wayButtons(data);
       h+='</div>';
       var stamps=getLocStamps(data.id);
@@ -191,7 +213,8 @@ function mountYandex(catalog,config,scope){
       h+='<h3 class="vb-t1__card-name">'+data.name+'</h3>';
       h+=addressHtml;
       if(data.desc)h+='<p class="vb-t1__card-desc">'+data.desc+'</p>';
-      h+='<div class="vb-t1__actions">'+wayButtons(data)+'</div>';
+      h+=visitDetails(data);
+      h+='<div class="vb-t1__actions">'+visitActions(data)+wayButtons(data)+'</div>';
       if(!sellsP){h+='<div class="vb-t1__passport-info vb-t1__passport-info--muted">'+(data.passportInfo||'Здесь можно бесплатно поставить коллекционный штамп. Паспорта в этой точке не продаются.')+'</div>';}
       else{h+='<div class="vb-t1__passport-info">Здесь можно купить Паспорт туриста и поставить коллекционные штампы</div>';}
       if(data.stamps&&data.stamps.length>0){
@@ -202,7 +225,7 @@ function mountYandex(catalog,config,scope){
         h+='</div>';
       }
     }
-    return h;
+    return h+visitSources(data);
   }
 
   // Both map engines use the shared canonical placeId → route relationship.
@@ -556,6 +579,8 @@ function mountYandex(catalog,config,scope){
   function setupClickHandler(el){
     el.addEventListener('click',function(e){
       var route=e.target.closest('[data-route-id]');if(route){scope.dispatchEvent(new CustomEvent('vb-open-route',{detail:route.dataset.routeId}));return;}
+      var featured=e.target.closest('[data-featured-track]');if(featured){scope.dispatchEvent(new CustomEvent('vb-open-route',{detail:featured.dataset.featuredTrack}));return;}
+      var visit=e.target.closest('[data-visit-place]');if(visit){scope.dispatchEvent(new CustomEvent('vb-open-place',{detail:visit.dataset.visitPlace}));return;}
       var gb=e.target.closest('.vb-t1__gallery-btn');if(gb){changePhoto(parseInt(gb.getAttribute('data-dir'),10));return;}
       var sb=e.target.closest('.vb-t1__stamp-btn');if(sb){navToKiosk(sb.getAttribute('data-kiosk-id'));return;}
       var sh=e.target.closest('.vb-t1__share-btn');if(sh){sharePlace(sh);return;}

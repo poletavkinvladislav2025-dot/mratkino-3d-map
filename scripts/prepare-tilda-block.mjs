@@ -1,8 +1,8 @@
-import {directionPlace,DIRECTION_PLACES,PLACE_ONLY_ROUTES} from '../src/region/directions.js';
+import {directionPlace,defaultDirectionRoute,DIRECTION_PLACES,DIRECTION_ROUTES,PLACE_ONLY_ROUTES} from '../src/region/directions.js';
 /** Reuse the owner's ordinary-map card UI with the SAME data as the existing 3D map. */
 import fs from 'node:fs';
 import {PLACES} from '../src/region/presets.js';
-import {placeDirectionsUrl,placeKind} from '../src/region/card-content.js';
+import {publicPlaceDirections,placeKind} from '../src/region/card-content.js';
 import {sitePage,isNeighbor,kmFromCity} from '../src/region/site-pages.js';
 import {boundsFor} from '../src/map-data.js';
 const resortBounds=Object.fromEntries([['mratkino','live'],['abzakovo','region/abzakovo']].map(([id,path])=>{
@@ -17,12 +17,16 @@ for(const entry of catalog){
  if(place.address)entry.address=place.address;
  if(place.photoReference)entry.photoReference=place.photoReference;
  if(resortBounds[entry.id])entry.bounds=resortBounds[entry.id];
- entry.directionsUrl=placeDirectionsUrl(place.coordinates);
+ entry.directionsUrl=publicPlaceDirections(place);
+ if(place.access||place.visit?.details)entry.details={...(place.access?{'Доступ':place.access}:{}),...place.visit?.details};
+ if(place.references?.length)entry.references=place.references;
+ if(place.visit?.actions)entry.actions=place.visit.actions.map(({placeId,...action})=>placeId?{...action,placeId:legacyId(byId.get(placeId))}:action);
+ const route=defaultDirectionRoute(place.id)||DIRECTION_ROUTES.find(r=>r.mapPlaceId===place.id);
+ if(route?.hasGeometry)entry.featuredTrack=route.id;
 }
 fs.writeFileSync('public/integration/map-catalog.json',JSON.stringify(catalog,null,2)+'\n');
-// Counters shown under the page title: district places, stamp points and walking routes that have a line on the map.
-const routeFile='public/integration/route-catalog.json',walking=fs.existsSync(routeFile)?JSON.parse(fs.readFileSync(routeFile,'utf8')).routes.filter(r=>r.status&&r.hasGeometry).length:0;
-const counts={places:catalog.filter(p=>p.kind!=='stamp-point'&&!p.neighbor).length,points:catalog.filter(p=>p.kind==='stamp-point').length,routes:walking};
+const walking=DIRECTION_ROUTES.filter(r=>r.hasGeometry);
+const counts={places:catalog.filter(p=>p.kind!=='stamp-point').length,neighbors:catalog.filter(p=>p.neighbor).length,points:catalog.filter(p=>p.kind==='stamp-point').length,routes:walking.length,partial:walking.filter(r=>r.buildStatus==='partial').length};
 const markup=fs.readFileSync('src/integration/yandex-template.html','utf8');
 const adapter=fs.readFileSync('docs/snippets/yandex-adapter.js','utf8').replaceAll('window.VisitBeloretskYandex','scope.VisitBeloretskYandex').replaceAll('window.dispatchEvent','scope.dispatchEvent');
 const runtime=fs.readFileSync('src/integration/yandex-runtime.js','utf8').replaceAll('document.getElementById','scope.getElementById').replaceAll('document.querySelector','scope.querySelector').replaceAll("window.dispatchEvent(new Event('vb-yandex-ready'))", "scope.dispatchEvent(new Event('vb-yandex-ready'))").replaceAll('window.VisitBeloretskYandex','scope.VisitBeloretskYandex').replaceAll('window.dispatchEvent','scope.dispatchEvent').replace('/* @YandexAdapter */',adapter);
@@ -60,7 +64,7 @@ mirrorYandexStyles(scope);
 // Catalog is generated from PLACES, including the corrected tower and both Malinovaya IDs.
 config.integrationBase=base.href;
 mountYandex(${JSON.stringify(catalog)},config,scope);
-const loader=document.createElement('script');loader.src=new URL('tilda-map-switch.js?v=20261214-transitions',base).href;for(const key of ['place','route','routeScope','view','autoFit','basemap'])if(config[key])loader.dataset[key]=config[key];loader.dataset.defaultMode=config.defaultMode||'yandex';loader.dataset.counts='${JSON.stringify(counts)}';loader.dataset.mapUrl=new URL('../?v=20261214-transitions',base).href;loader.vbScope=scope;holder.after(loader);
+const loader=document.createElement('script');loader.src=new URL('tilda-map-switch.js?v=20261215-audit',base).href;for(const key of ['place','route','routeScope','view','autoFit','basemap'])if(config[key])loader.dataset[key]=config[key];loader.dataset.defaultMode=config.defaultMode||'yandex';loader.dataset.counts='${JSON.stringify(counts)}';loader.dataset.mapUrl=new URL('../?v=20261215-audit',base).href;loader.vbScope=scope;holder.after(loader);
 })();
 `;
 fs.writeFileSync('public/integration/tilda-map-block.js',output);

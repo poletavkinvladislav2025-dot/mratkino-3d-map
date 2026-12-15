@@ -202,7 +202,7 @@ test('the shared ordinary catalogue opens the new Beloretsk and Atysh cards',asy
  await expect(card.getByText('Белорецк, улица Ленина, 71')).toBeVisible();
  await expect(card.getByRole('link',{name:'Как добраться'})).toHaveAttribute('href',/53\.973982,58\.413445/);
  for(const [id,name] of [
-  ['beloretsk-uroki','Скала Уроки'],['medvezhya-cave','Медвежья пещера'],['beloretsk-pond-bathing','Место купания у бани № 1'],
+  ['beloretsk-uroki','Скала Уроки'],['medvezhya-cave','Медвежья пещера'],['beloretsk-pond-bathing','Берег у бани № 1'],
   ['tverdyshev-monument','Памятник Ивану Твёрдышеву'],['steelworker-monument','Памятник сталевару']
  ]){
   await block.evaluate((el,id)=>el.shadowRoot.VisitBeloretskYandex.openPlace(id),id);
@@ -212,6 +212,27 @@ test('the shared ordinary catalogue opens the new Beloretsk and Atysh cards',asy
    await expect.poll(()=>photo.evaluate(img=>img.naturalWidth)).toBe(960);
   }
  }
+});
+
+test('audited cards link to related places and direct hikers to the recorded start',async({page})=>{
+ await page.goto('/integration/entry-controls.html');
+ const block=page.locator('.vb-map-complete'),card=block.locator('#vbT1PanelBody');
+ await expect(block.locator('.vb-map-stats')).toContainText('72 места');
+ await expect(block.locator('.vb-map-stats')).toContainText('7 неполных');
+ const open=id=>block.evaluate((el,id)=>el.shadowRoot.VisitBeloretskYandex.openPlace(id),id);
+ await open('beloretsk-bath-1');
+ await expect(card.getByRole('link',{name:'О бане',exact:true})).toHaveAttribute('href','https://visitbeloretsk.ru/banya-1');
+ await card.getByRole('button',{name:'Берег у бани',exact:true}).click();
+ await expect(card.getByRole('heading',{name:'Берег у бани № 1'})).toBeVisible();
+ await expect(card.getByRole('link',{name:'Как добраться'})).toHaveCount(0);
+ await open('small-iremel');
+ await card.getByRole('button',{name:'Открыть трек',exact:true}).click();
+ const route=block.locator('.vb-route-detail');
+ await expect(route.getByRole('heading',{name:'Малый Иремель от КПП Тюлюк'})).toBeVisible();
+ await expect(route.getByRole('link',{name:'До старта',exact:true})).toHaveAttribute('href',/54\.560988,58\.825775.*rtt=pd/);
+ await page.goto('/?place=small-iremel&route=small-iremel-tyulyuk&effects=0');
+ const app=page.locator('mratkino-map');
+ await expect(app.getByRole('link',{name:'До старта',exact:true})).toHaveAttribute('href',/54\.560988,58\.825775.*rtt=pd/,{timeout:60000});
 });
 
 test('the 3D bathing spot switches between ice and moving swimmers',async({page})=>{

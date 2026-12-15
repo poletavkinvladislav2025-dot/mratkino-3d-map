@@ -13,14 +13,14 @@ test('all 37 owner source records resolve uniquely without deleting any earlier 
   assert.equal(byId('yandex:'+id),p);assert.equal(presetFor('yandex:'+id).id,p.id);
  }
  for(const file of ['places.json','winter-places.json'])for(const old of JSON.parse(fs.readFileSync('src/region/'+file)))assert.ok(byId(old.id),old.id);
- assert.equal(PLACES.length,79);assert.equal(stampPoints(PLACES).length,6);assert.equal(new Set(PLACES.map(p=>p.id)).size,PLACES.length);
+ assert.equal(PLACES.length,78);assert.equal(byId('cut'),byId('narrowGauge1'));assert.equal(PLACES.some(p=>p.id==='cut'),false);assert.equal(stampPoints(PLACES).length,6);assert.equal(new Set(PLACES.map(p=>p.id)).size,PLACES.length);
  assert.deepEqual(byId('kraka').sourceCoordinates,[58.033943,53.584992]);assert.deepEqual(byId('ethnopark').coordinates,[58.289544,53.945615]);
 });
 test('Malinovaya legacy collision and both railways and factory/whistle remain separate',()=>{
  assert.equal(SOURCE_TO_PLACE.malinovaya,'malinovaya-3');assert.equal(SOURCE_TO_PLACE.malinovaya1,'malinovaya');
  assert.equal(byId('malinovaya').name,'Первая Малиновая');assert.equal(byId('yandex:malinovaya').name,'Третья Малиновая');assert.equal(byId('malinovaya1').id,'malinovaya');
  for(const [a,b] of [['malinovaya','malinovaya-3'],['narrowGauge1','narrowGauge2'],['beloretskFactory','factoryWhistle'],['stampStation','kiosk3']]){assert.notEqual(byId(a),byId(b));assert.notDeepEqual(byId(a).coordinates,byId(b).coordinates);}
- assert.equal(byId('lostSymbol').historical,true);assert.match(byId('factoryWhistle').description,/крыше котельной №1/);
+ assert.equal(byId('lostSymbol').historical,true);assert.match(byId('factoryWhistle').visit.details['Расположение'],/крыше котельной № 1/);
  for(const id of Object.keys(PLACE_ALIASES)){
   assert.equal(readURLState('?place='+encodeURIComponent(id)).place,byId(id).id);
   assert.ok(validateCommand({type:'vb3d.command',version:1,id:'alias',command:'openPlace',payload:{placeId:id}}));

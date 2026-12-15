@@ -9,8 +9,8 @@ export class KrakaController{
   m.addSource('kraka-but',{type:'geojson',data:this.data||EMPTY});
   m.addLayer({id:'kraka-but-halo',type:'line',source:'kraka-but',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#fffdf4','line-width':7}});
   m.addLayer({id:'kraka-but-line',type:'line',source:'kraka-but',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#dc5536','line-width':4,'line-dasharray':[2,1.5]}});
-  for(const [label,name,point] of [['А','Старт',KRAKA_A],['Б','Вершина Краки',KRAKA_B]]){
-   const el=this.region.button(label+' · '+name,label+' · '+name,()=>this.region.choose('bolshoy-kraka'));el.className='kraka-anchor';el.dataset.anchor=label;
+  for(const [label,name,point] of [['А','Старт',KRAKA_A],['Б','Смотровая',KRAKA_B]]){
+   const el=this.region.button(name,name,()=>this.region.choose('bolshoy-kraka'));el.className='kraka-anchor';el.dataset.anchor=label;
    const marker=new h.ml.Marker({element:el,anchor:'bottom',occludedOpacity:.8}).setLngLat(point).addTo(m);this.markers.push({el,marker});
   }
   m.on('click','kraka-but-line',()=>this.region.choose('bolshoy-kraka'));
@@ -31,7 +31,7 @@ export class KrakaController{
   h.mode2D=false;h.map.stop();h.map.easeTo({...camera,pitch:55,duration:animate?h.duration():0});
  }
  card(container){
-  const h=this.host;for(const [name,p] of [['А · Старт',KRAKA_A],['Б · Вершина Краки',KRAKA_B]]){const row=document.createElement('p');row.textContent=`${name}: ${p[1]}, ${p[0]}`;container.append(row);const a=document.createElement('a');a.href='https://yandex.ru/maps/?pt='+p.join(',')+'&z=15';a.target='_blank';a.rel='noopener noreferrer';a.textContent=name+' ↗';container.append(a);}
+  const h=this.host;for(const [name,p] of [['Старт',KRAKA_A],['Смотровая',KRAKA_B]])h.text(container,`${name}: ${p[1]}, ${p[0]}`);
   container.append(this.region.button('Показать А и Б','Показать обе точки',()=>this.fit()));
   const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.checked=this.trackWanted;input.addEventListener('change',()=>this.toggleTrack(input.checked));label.className='kraka-track-toggle';label.append(input,document.createTextNode(' Показать протяжённый трек БЮТ'));container.append(label);this.checkbox=input;
   h.text(container,'Отдельный трек БУТ показан у южной точки хребта.','kraka-track-note');

@@ -664,7 +664,7 @@
       "properties": {
         "sourceId": "narrowGauge1",
         "canonicalId": "narrowGauge1",
-        "name": "Скальная выемка Белорецкой узкоколейки",
+        "name": "Скальная выемка у Тирлянского",
         "recordType": "place",
         "sourceLatitude": "54.221817",
         "sourceLongitude": "58.594842",
@@ -690,7 +690,7 @@
       "properties": {
         "sourceId": "lostSymbol",
         "canonicalId": "lostSymbol",
-        "name": "Белорецк — утраченный символ",
+        "name": "Место деревянного моста через Белорецкий пруд",
         "recordType": "place",
         "sourceLatitude": "53.980521",
         "sourceLongitude": "58.410522",
@@ -846,7 +846,7 @@
       "properties": {
         "sourceId": "kiosk3",
         "canonicalId": "kiosk3",
-        "name": "Центральная площадь",
+        "name": "Киоск на Центральной площади",
         "recordType": "stamp-point",
         "sourceLatitude": "53.967411",
         "sourceLongitude": "58.410272",

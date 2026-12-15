@@ -45,7 +45,7 @@
   select.addEventListener('change',()=>setView(select.value));bar.append(switches,filters,select);host.before(bar);bar.after(note);
   const children=Array.from(host.children).map(el=>({el,inert:el.inert,aria:el.getAttribute('aria-hidden')}));
   const frame=document.createElement('iframe');frame.className='vb-map-unified-frame';frame.title='3D-карта Visit Beloretsk';frame.allow='fullscreen';frame.allowFullscreen=true;frame.hidden=true;host.append(frame);
-  const toSource={malinovaya:'malinovaya1','malinovaya-3':'malinovaya',iremel:'bigIremel','inzerskie-zubchatki':'inzerskieZubchatki','maly-yamantau':'smallYamantau','arvyak-ryaz':'arvyakRyaz','arskiy-kamen':'arskiyKamen','sinie-skaly':'blueSky','kamennaya-rechka':'stoneyRiver'};
+  const toSource={malinovaya:'malinovaya1','malinovaya-3':'malinovaya',iremel:'bigIremel','inzerskie-zubchatki':'inzerskieZubchatki','maly-yamantau':'smallYamantau','arvyak-ryaz':'arvyakRyaz','arskiy-kamen':'arskiyKamen','sinie-skaly':'blueSky','kamennaya-rechka':'stoneyRiver',cut:'narrowGauge1'};
   let mode=config.defaultMode==='3d'?'3d':'yandex',view=location.hash==='#map-stamps'?'stamps':Object.hasOwn(views,config.view)?config.view:'places',selected=config.place&&config.place!=='all'?(toSource[config.place]||config.place):null,selectedRoute=config.route||null,routeList=[],placeList=scope.vbPlaces||[],ready=false,loaded=false,sequence=0,internal=false,slowTimer,pendingFocus=false,layoutPending=false,activation=0;
   if(view!=='places'){selected=null;selectedRoute=null;}
   const adapter=()=>bus.VisitBeloretskYandex?.version===1?bus.VisitBeloretskYandex:null;
@@ -155,7 +155,16 @@
   const plural=(n,a,b,c)=>{const m=n%100,k=n%10;return n+' '+(m>10&&m<20?c:k===1?a:k>1&&k<5?b:c);};
   const intro=scope.querySelector('.vb-t1__intro');let stats=null;
   let counts=null;try{counts=JSON.parse(script?.dataset.counts||'null');}catch{}
-  const drawStats=()=>{if(!intro||intro.style.display!=='block')return;if(!stats){stats=document.createElement('p');stats.className='vb-map-stats';intro.querySelector('h1')?.after(stats);}const places=counts?.places??placeList.filter(p=>p.kind!=='stamp-point'&&!p.neighbor).length,points=counts?.points??placeList.filter(p=>p.kind==='stamp-point').length,routes=counts?.routes??routeList.filter(r=>r.status&&r.hasGeometry).length;stats.textContent=[plural(places,'место','места','мест')+' района',plural(points,'точка','точки','точек')+' со штампами',routes?plural(routes,'пеший маршрут','пеших маршрута','пеших маршрутов')+' с треком':''].filter(Boolean).join(' · ');};
+  const drawStats=()=>{
+   if(!intro||intro.style.display!=='block')return;
+   if(!stats){stats=document.createElement('p');stats.className='vb-map-stats';intro.querySelector('h1')?.after(stats);}
+   const walking=routeList.filter(r=>r.status&&r.hasGeometry);
+   const places=placeList.filter(p=>p.kind!=='stamp-point').length,neighbors=placeList.filter(p=>p.neighbor).length;
+   const points=placeList.filter(p=>p.kind==='stamp-point').length,routes=counts?.routes??walking.length,partial=counts?.partial??walking.filter(r=>r.buildStatus==='partial').length;
+   const placesLabel=plural(places,'место','места','мест')+(neighbors?' (включая '+plural(neighbors,'соседний курорт и спорткомплекс','соседних курорта и спорткомплекса','соседних курортов и спорткомплексов')+')':'');
+   const routesLabel=routes?plural(routes,'пеший маршрут','пеших маршрута','пеших маршрутов')+' с треком'+(partial?' ('+partial+' неполных)':''):'';
+   stats.textContent=[placesLabel,plural(points,'точка','точки','точек')+' со штампами',routesLabel].filter(Boolean).join(' · ');
+  };
   drawStats();bar.addEventListener('vb-stats',drawStats);
   uiStyle.textContent+=`
 .vb-3d-teaser{position:absolute;z-index:90;top:16px;right:16px;display:flex;flex-direction:column;width:168px;padding:0;border:2px solid #fff;border-radius:14px;overflow:hidden;background:#193c30;color:#fff;box-shadow:0 6px 22px #193c3040;cursor:pointer;font:600 14px/1.2 TildaSans,Arial,sans-serif;text-align:left;transition:transform .18s}
@@ -170,7 +179,7 @@
   if(!document.getElementById('vb-header-nav-fix')){const fix=document.createElement('style');fix.id='vb-header-nav-fix';fix.textContent='@media(max-width:1100px){.vb-header__nav{pointer-events:none}}@media(min-width:961px) and (max-width:1100px){.vb-header__menu{pointer-events:auto}}';document.head.append(fix);}
   let resultIndex=-1;
   function closeSearch(){nearby=null;results.hidden=true;searchInput.setAttribute('aria-expanded','false');searchInput.removeAttribute('aria-activedescendant');resultIndex=-1;}
-  function choosePlace(id,remember=true){if(!['mratkino','abzakovo'].includes(id)&&isScoped&&config.route){const r=selectedRouteMeta();if(r){chooseRoute(r.id,remember);return;}}selected=id;if(remember)clearRoute();else selectedRoute=null;pendingFocus=false;closeSearch();searchInput.value='';loadRoutes();draw();if(mode==='3d'){if(ready&&!layoutPending)apply3D();}else applyYandex(false);}
+  function choosePlace(id,remember=true,related=false){if(!related&&!['mratkino','abzakovo'].includes(id)&&isScoped&&config.route){const r=selectedRouteMeta();if(r){chooseRoute(r.id,remember);return;}}selected=id;if(remember)clearRoute();else selectedRoute=null;pendingFocus=false;closeSearch();searchInput.value='';loadRoutes();draw();if(mode==='3d'){if(ready&&!layoutPending)apply3D();}else applyYandex(false);}
   function searchDraw(){
    if(results.hidden)return;results.replaceChildren();resultIndex=-1;searchInput.removeAttribute('aria-activedescendant');
    if(nearby&&!searchInput.value.trim()){const head=document.createElement('p');head.className='vb-near-head';head.textContent='Ближайшие к вам';results.append(head);for(const [i,item] of nearby.entries()){const row=button('',()=>choosePlace(item.id));row.setAttribute('role','option');row.setAttribute('aria-selected','false');row.id='vb-result-'+i;row.tabIndex=-1;const title=document.createElement('strong'),detail=document.createElement('small');title.textContent=item.name;detail.textContent=item.detail;row.append(title,detail);results.append(row);}return;}
@@ -246,6 +255,12 @@
    close.className='vb-route-close';close.setAttribute('aria-label','Закрыть маршрут');routeCard.replaceChildren(title,close);routeCard.scrollTop=0;
    const displayDistance=current.displayDistanceM??current.distanceM,displayLabel=current.displayDistanceLabel??current.distanceLabel;
    if(displayDistance){const length=document.createElement('p');length.className='vb-route-distance';length.textContent=(displayLabel?displayLabel+': ':'')+'≈ '+(displayDistance/1000).toLocaleString('ru-RU',{maximumFractionDigits:1})+' км';routeCard.append(length);}
+   for(const text of [current.startName&&'Старт: '+current.startName,place?.details?.['Доступ']]){
+    if(text){const row=document.createElement('p');row.textContent=text;routeCard.append(row);}
+   }
+   if(current.startUrl){
+    const start=document.createElement('a');start.className='vb-route-site-link';start.href=current.startUrl;start.textContent='До старта';start.target='_blank';start.rel='noopener noreferrer';routeCard.append(start);
+   }
    if(current.siteUrl){
     const site=document.createElement('a');site.className='vb-route-site-link';site.href=current.siteUrl;
     site.textContent=current.category==='hiking'?'О маршруте на Visit Beloretsk':'О курорте на Visit Beloretsk';
@@ -273,6 +288,12 @@
   }
   function chooseRoute(id,remember=true){selectedRoute=routeList.some(r=>r.id===id||r.aliases?.includes(id))?id:null;if(remember)rememberRoute(selectedRoute);view='places';selected=placeList.find(p=>p.canonicalId===(selectedRouteMeta()?.mapPlaceId||selectedRouteMeta()?.placeId))?.id||null;pendingFocus=false;closeSearch();searchInput.value='';draw();if(mode==='3d'){if(ready&&!layoutPending)apply3D();}else applyYandex(false);}
   bus.addEventListener('vb-open-route',e=>chooseRoute(e.detail));
+  bus.addEventListener('vb-open-place',e=>{
+   const place=placeList.find(p=>p.id===e.detail);if(!place)return;
+   if(place.kind==='stamp-point'){if(view==='places'||view==='passport'&&!place.sellsPassports)view='stamps';}
+   else view='places';
+   choosePlace(place.id,true,true);
+  });
   let routeRequest;
   async function loadRoutes(retry=false){
    if(routeRequest||bar.dataset.routeCatalog==='ready'&&retry!==true)return;

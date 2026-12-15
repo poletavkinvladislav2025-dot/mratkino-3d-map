@@ -57,6 +57,10 @@ export class DirectionsController{
   if(selected){
    const card=document.createElement('div');card.className='direction-card';card.setAttribute('aria-live','polite');h.cardTitle(card,selected.days===2?'Пеший маршрут · 2 дня':'Пеший маршрут',selected.title);
    if(selected.displayDistanceM)h.text(card,`${selected.displayDistanceLabel}: ≈ ${(selected.displayDistanceM/1000).toLocaleString('ru-RU',{maximumFractionDigits:1})} км.`,'direction-distance');
+   if(selected.startName)h.text(card,`Старт: ${selected.startName}`,'direction-start');
+   const access=byId(selected.mapPlaceId)?.visit?.details?.['Доступ'];
+   if(access)h.text(card,access,'access-note');
+   appendRouteSiteLink(card,selected.startUrl,'До старта');
    appendRouteSiteLink(card,routeSitePage(selected,byId(selected.mapPlaceId)),'О маршруте на Visit Beloretsk');
    if(selected.bounds){const fit=r.button('Весь маршрут','Показать весь маршрут',()=>this.fit(selected));fit.className='direction-fit';card.append(fit);}
    if(routeStatus(selected))h.text(card,routeStatus(selected)+'. '+selected.statusReason,'warning');

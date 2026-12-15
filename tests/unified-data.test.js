@@ -35,11 +35,16 @@ test('ordinary catalog is built from the same coordinates, descriptions, photos 
  for(const entry of catalog){
   const place=byId(entry.canonicalId);
   assert.equal(entry.address,place.address,place.id);
+  if(!entry.directionsUrl)continue;
   const url=new URL(entry.directionsUrl);
   assert.equal(url.origin,'https://yandex.ru');
   assert.equal(url.searchParams.get('rtext'),`~${place.coordinates[1]},${place.coordinates[0]}`);
  }
  assert.equal(catalog.find(p=>p.id==='malinovaya').canonicalId,'malinovaya-3');assert.equal(catalog.find(p=>p.id==='malinovaya1').canonicalId,'malinovaya');
+ for(const id of ['yamantau','medvezhya-cave','factoryWhistle','beloretskFactory','small-iremel','beloretsk-pond-bathing']){
+  assert.equal(catalog.find(p=>p.canonicalId===id).directionsUrl,'',id);
+ }
+ assert.match(catalog.find(p=>p.canonicalId==='beloretsk-bath-1').directionsUrl,/rtt=auto/);
 });
 
 test('route destination pages and track provenance are published independently',()=>{
@@ -48,6 +53,13 @@ test('route destination pages and track provenance are published independently',
  for(const route of routes){
   const place=byId(route.mapPlaceId||route.placeId);
   assert.equal(route.siteUrl||'',routeSitePage(route,place),route.id);
+  if(route.routeId&&route.hasGeometry){
+   const start=route.points.find(point=>['start','start-finish'].includes(point.role));
+   const url=new URL(route.startUrl);
+   assert.equal(route.startName,start.name);
+   assert.equal(url.searchParams.get('rtext'),`~${start.coordinates[1]},${start.coordinates[0]}`);
+   assert.equal(url.searchParams.get('rtt'),'pd');
+  }
  }
  for(const [id,path] of [['vishnevaya-lomovka','/vishnevaya'],['small-iremel-tyulyuk','/small-iremel'],['sinyak-nikolaevka','/sinyak']]){
   const route=routes.find(item=>item.id===id);

@@ -4,7 +4,7 @@ import {DIRECTION_ROUTES,directionRoute,directionPlace,defaultDirectionRoute,dir
 import {CatalogLifeController} from './catalog-life.js';
 import {ROCK_SURFACES} from '../landscape/malinovaya-rock-plan.js';
 import {rodeoMask,rodeoFrame} from '../landscape/rodeo-plan.js';
-import {placeDirectionsUrl,placeKind} from './card-content.js';
+import {publicPlaceDirections,placeKind} from './card-content.js';
 import {PLACES,CITY,presetFor,byId,distanceKm} from './presets.js';
 import {EMPTY,boundsFor} from '../map-data.js';
 import {resortFacilities} from './style.js';
@@ -203,6 +203,7 @@ export class RegionController{
   if(!p)return;this.gallery.mount(card,p);
   if(p.address)h.text(card,p.address,'place-address');
   if(p.description)h.text(card,p.description,p.historical?'historical-note':'place-description');
+  for(const [label,value] of Object.entries({...(p.access?{'Доступ':p.access}:{}),...p.visit?.details}))h.text(card,`${label}: ${value}`,'access-note');
   if(p.model==='pond-bathing'){
    const seasons=document.createElement('div');seasons.className='pond-seasons';seasons.setAttribute('role','group');seasons.setAttribute('aria-label','Сезон у пруда');
    for(const [id,label] of [['winter','Зима'],['summer','Лето']]){
@@ -211,17 +212,23 @@ export class RegionController{
    }
    card.append(seasons);
   }
-  if(p.address){
+  const directionsUrl=publicPlaceDirections(p);
+  if(directionsUrl){
    const directions=document.createElement('a');
    directions.className='place-directions';
-   directions.href=placeDirectionsUrl(p.coordinates);
+   directions.href=directionsUrl;
    directions.target='_blank';
    directions.rel='noopener noreferrer';
    directions.textContent='Как добраться';
    card.append(directions);
   }
   if(p.photoReference&&p.photoReference!==p.sourceUrl){const photo=document.createElement('a');photo.href=p.photoReference;photo.target='_blank';photo.rel='noopener noreferrer';photo.textContent='Фото объекта ↗';card.append(photo);}
-  if(p.access)h.text(card,p.access,'access-note');
+  for(const action of p.visit?.actions||[]){
+   if(action.placeId){card.append(this.button(action.label,action.label,()=>this.choose(action.placeId)));continue;}
+   const link=document.createElement('a');link.textContent=action.label;link.href=action.url;link.target='_blank';link.rel='noopener noreferrer';card.append(link);
+  }
+  const walk=defaultDirectionRoute(p.id)||DIRECTION_ROUTES.find(route=>route.mapPlaceId===p.id);
+  if(walk?.hasGeometry)card.append(this.button('Открыть трек','Открыть трек',()=>this.directions.open(walk.id,{focus:true})));
   if(p.elevation)h.text(card,`Высота: ${p.elevation.toLocaleString('ru-RU')} м.`);
   const ownPage=sitePage(p),page=ownPage||p.sourceUrl;
   if(page&&!page.includes('openstreetmap.org')){const a=document.createElement('a');a.href=page;a.target='_blank';a.rel='noopener noreferrer';a.textContent=ownPage?'О месте на Visit Beloretsk':p.railwayIcon||['buzhd','narrowGauge1'].includes(p.id)?'История дороги →':'О месте ↗';card.append(a);}
@@ -233,6 +240,7 @@ export class RegionController{
   if(p.id==='bolshoy-kraka')this.kraka.card(card);
   if(p.id==='kraka')card.append(this.button('Точки А и Б Большого Крака','Показать старт и видовую точку',()=>this.choose('bolshoy-kraka')));
   const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Координаты и источник';details.append(summary);h.text(details,`${p.coordinates[1]}, ${p.coordinates[0]}`,'place-coordinates');if(p.elevation)h.text(details,'Высота по данным OpenStreetMap.');if(p.sourceUrl){const a=document.createElement('a');a.href=p.sourceUrl;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Источник ↗';details.append(a);}
+  for(const href of p.references||[]){if(href===p.sourceUrl)continue;const a=document.createElement('a');a.href=href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=new URL(href).hostname+' ↗';details.append(a);}
   if(['malinovaya-2','malinovaya-3'].includes(p.id))h.text(details,'Контуры скал — OpenStreetMap; высота и отдельные каменные блоки показаны условно.');card.append(details);
  }
 
