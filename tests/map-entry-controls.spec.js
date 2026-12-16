@@ -43,19 +43,25 @@ test('ordinary resort controls are available from the main map and from the reso
    await block.getByRole('option').filter({hasText:'Мраткино'}).first().click();
   }
   const slopes=block.getByRole('group',{name:'Склоны Мраткино'});
+  const pistes=block.getByRole('group',{name:'Трассы Мраткино'});
   await slopes.getByRole('button',{name:'Северный склон'}).click();
   await expect(slopes.getByRole('button',{name:'Северный склон'})).toHaveAttribute('aria-pressed','true');
-  const card=block.locator(width>960?'#vbT1Panel':'#vbT1Mcard');
-  if(width<=960){await expect(card).toHaveClass(/--visible/);await block.locator('#vbT1McardToggle').click();}
-  await expect(card.locator('[data-route-id^="mratkino/trail/north-"]')).toHaveCount(3);
-  await expect(card.locator('[data-route-id^="mratkino/trail/south-"]')).toHaveCount(0);
+  await expect(pistes.getByRole('button')).toHaveCount(7);
+  await expect(pistes.getByRole('button',{name:'Трасса С1, закрыта'})).toHaveAttribute('data-closed','');
   await expect.poll(()=>skiGeometryRequested).toBe(true);
   page.off('request',recordRequest);
-  await card.locator('[data-route-id="mratkino/trail/north-2"]').click();
+  await pistes.getByRole('button',{name:'Трасса С2',exact:true}).click();
   await expect(block.locator('.vb-route-detail')).toContainText('С2');
+  await expect(pistes.getByRole('button',{name:'Трасса С2',exact:true})).toHaveAttribute('aria-pressed','true');
+  if(width<=960){
+   const details=block.locator('.vb-route-detail-toggle');
+   await expect(details).toHaveAttribute('aria-expanded','false');
+   await details.click();
+   await expect(details).toHaveAttribute('aria-expanded','true');
+  }
   await slopes.getByRole('button',{name:'Южный склон'}).click();
-  await expect(card.locator('[data-route-id^="mratkino/trail/south-"]')).toHaveCount(4);
-  await expect(card.locator('[data-route-id^="mratkino/trail/north-"]')).toHaveCount(0);
+  await expect(block.locator('.vb-route-detail')).toBeHidden();
+  await expect(pistes.getByRole('button')).toHaveCount(7);
   if(entry){
    await block.getByRole('button',{name:'3D-карта',exact:true}).click();
    const app=page.frameLocator('iframe').locator('mratkino-map');
@@ -94,7 +100,7 @@ test('3D switches slopes and walking routes without a place-specific entry URL',
  await expect(page).not.toHaveURL(/[?&]routeId=/);
  await block.getByRole('button',{name:'Карта',exact:true}).click();
  await expect(block.getByRole('button',{name:'Северный склон',exact:true})).toHaveAttribute('aria-pressed','true');
- await expect(block.locator('#vbT1PanelBody [data-route-id^="mratkino/trail/north-"]')).toHaveCount(3);
+ await expect(block.getByRole('group',{name:'Трассы Мраткино'}).getByRole('button')).toHaveCount(7);
  await block.getByRole('button',{name:'3D-карта',exact:true}).click();
  await expect(north).toHaveAttribute('aria-pressed','true');
  await choose('Ялангас');
@@ -174,14 +180,32 @@ test('ordinary resort framing, catalogue retry and a ski permalink work on mobil
  unavailable=false;
  await retry.click();
  await expect(retry).toBeHidden();
- const mobile=block.locator('#vbT1Mcard');
- const toggle=block.locator('#vbT1McardToggle');
- await expect(mobile).toHaveClass(/--visible/);await toggle.click();
- await mobile.locator('[data-route-id="abzakovo/trail/1"]').click();
+ await block.getByRole('group',{name:'Трассы курорта'}).getByRole('button',{name:'№1',exact:true}).click();
  await expect.poll(()=>new URL(page.url()).searchParams.get('routeId')).toBe('abzakovo/trail/1');
  await page.reload();
  await expect.poll(async()=>(await block.evaluate(adapter,'getState'))?.routeId,{timeout:30000}).toBe('abzakovo/trail/1');
  await expect(block.locator('.vb-route-detail')).toContainText('Трасса №1');
+});
+
+test('ordinary Malinovaya keeps the 3D route choices above the map while changing routes',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.goto('/integration/entry-controls.html?placeId=malinovaya');
+ const block=page.locator('.vb-map-complete'),choices=block.getByRole('group',{name:'Варианты маршрута',exact:true});
+ await expect(choices.getByRole('button')).toHaveText(['Первая из Белорецка','Третья из Отнурка','Три вершины насквозь','Три вершины с возвратом']);
+ await choices.getByRole('button',{name:'Три вершины насквозь',exact:true}).click();
+ await expect(page).toHaveURL(/routeId=malinovaya-three-through/);
+ await choices.getByRole('button',{name:'Три вершины с возвратом',exact:true}).click();
+ await expect(page).toHaveURL(/routeId=malinovaya-three-return/);
+ const details=block.locator('.vb-route-detail-toggle');
+ await expect(details).toContainText('Три вершины с возвратом');
+ await details.click();
+ await expect(block.getByRole('button',{name:'Весь маршрут',exact:true})).toBeVisible();
+ const layout=await block.evaluate(el=>{
+  const rect=selector=>el.shadowRoot.querySelector(selector).getBoundingClientRect();
+  return {controlsEnd:rect('.vb-location-controls').bottom,mapTop:rect('.vb-t1__map-container').top,mapEnd:rect('.vb-t1__map-container').bottom,cardTop:rect('.vb-route-detail').top};
+ });
+ expect(layout.controlsEnd).toBeLessThanOrEqual(layout.mapTop+1);
+ expect(layout.mapEnd).toBeLessThanOrEqual(layout.cardTop+1);
 });
 
 test('a short 3D viewport fits all of Abzakovo and then the whole selected trail',async({page})=>{

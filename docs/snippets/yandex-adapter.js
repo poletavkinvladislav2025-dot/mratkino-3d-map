@@ -27,6 +27,7 @@ function vbFitView(view){
 }
 window.VisitBeloretskYandex={
   version:1,
+  fitRoute:function(){return typeof vbRoutes!=='undefined'&&vbRoutes?.fit();},
   getRoutes:function(){return typeof vbRoutes!=='undefined'&&vbRoutes?vbRoutes.getRoutes():Promise.resolve([]);},
   openRoute:async function(id,options){if(typeof vbRoutes==='undefined'||!vbRoutes)return false;vbYandexMuted++;try{deselectMarker();panel.classList.remove('vb-t1__panel--open');mcard.classList.remove('vb-t1__mcard--visible');currentTab='places';vbPassportOnly=false;const ok=await vbRoutes.select(id,options?.focus!==false);return ok;}finally{vbYandexMuted--;vbYandexNotify();}},
   getBasemap:function(){return map?.imagery?.mode||'scheme';},

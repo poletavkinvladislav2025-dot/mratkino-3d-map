@@ -29,6 +29,7 @@ import {placeMarkerSvg} from '../place-marker-icons.js';
 import {KrakaController} from './kraka.js';
 import {mapFrameDuration,mapFramePadding,visibleMapArea} from '../map-visible-area.js';
 import {isNeighbor,sitePage} from './site-pages.js';
+import {directionChoiceLabel,resortSlopes} from './route-controls.js';
 // Overview label order: landmarks first, then the main ski centres. Lower ranks show on approach.
 const LABEL_PRIORITY={narrowGauge2:3,waterTower:3,malinovaya:3,mratkino:2,abzakovo:2,bannoye:2};
 
@@ -296,7 +297,7 @@ export class RegionController{
   views.className='views';
   views.setAttribute('role','group');
   views.setAttribute('aria-label','Положение камеры');
-  for(const [view,label] of [['south','Южный склон'],['north','Северный склон'],['overview','Весь курорт']]){
+  for(const [view,label] of resortSlopes){
    const button=this.button(label,label,()=>{
     this.slopeView=view;
     h.selected=null;
@@ -390,7 +391,7 @@ export class RegionController{
   const row=this.localChoices;
   if(!row)return;
   const h=this.host,current=this.id;
-  const id=this.localPlace==='buzhd'&&['narrowGauge1','arsha','gr231'].includes(current)?'buzhd':current;
+  const id=this.localPlace==='buzhd'&&['narrowGauge1','arsha','narrowGauge2'].includes(current)?'buzhd':current;
   const railway=id==='buzhd';
   const hiking=directionPlace(id);
   const data=id==='abzakovo'?this.ski.data:['bannoye','kushtau'].includes(id)?this.catalog.datasets[id]:null;
@@ -415,13 +416,11 @@ export class RegionController{
    });
    if(hiking){
     for(const route of variants){
-     const names={'malinovaya-first':'Первая из Белорецка','malinovaya-third':'Третья из Отнурка','malinovaya-three-through':'Три вершины насквозь','malinovaya-three-return':'Три вершины с возвратом'};
-     const label=names[route.id]||route.title;
-     choices.push([route.id,route.hasGeometry?label:label+' · только точки',()=>this.directions.open(route.id,{focus:true})]);
+     choices.push([route.id,directionChoiceLabel(route),()=>this.directions.open(route.id,{focus:true})]);
     }
    }else if(railway){
     choices.push(['','Вся линия',overview]);
-    for(const [id,label] of [['narrowGauge1','Скальная выемка'],['arsha','Бывший мост'],['gr231','Паровоз ГР-231']]){
+    for(const [id,label] of [['narrowGauge1','Скальная выемка'],['arsha','Бывший мост'],['narrowGauge2','Паровоз ГР-231']]){
      choices.push([id,label,()=>this.choose(id)]);
     }
    }else{

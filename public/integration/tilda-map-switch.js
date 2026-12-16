@@ -70,25 +70,60 @@
   const recoveryText=document.createElement('span');recoveryText.setAttribute('role','status');recoveryText.textContent='Маршруты временно недоступны.';
   const retryRoutes=button('Повторить загрузку маршрутов',()=>loadRoutes(true));
   routeRecovery.append(recoveryText,retryRoutes);note.after(routeRecovery);
-  let resortSlope=null,resortPlace=null;
+  let resortSlope=null,localKey='',railwayContext=config.place==='buzhd';
+  const placeControls=document.createElement('div');placeControls.className='vb-location-controls';placeControls.hidden=true;
   const resortSlopes=document.createElement('div');resortSlopes.className='vb-resort-slopes';resortSlopes.hidden=true;resortSlopes.setAttribute('role','group');resortSlopes.setAttribute('aria-label','Склоны Мраткино');
-  for(const [id,label] of [['south','Южный склон'],['north','Северный склон'],['overview','Весь курорт']]){
+  const routeChoices=document.createElement('div');routeChoices.className='vb-location-choices';routeChoices.setAttribute('role','group');
+  for(const [id,label] of scope.vbResortSlopes||[['south','Южный склон'],['north','Северный склон'],['overview','Весь курорт']]){
    const choice=button(label,()=>{
-    if(resortPlace==='abzakovo'){choosePlace(resortPlace);return;}
-    resortSlope=id;scope.vbSetResortSlope?.(id);if(selectedRoute)choosePlace('mratkino');else drawResortSlopes(resortPlace);
+    resortSlope=id;scope.vbSetResortSlope?.(id);
+    if(selectedRoute)choosePlace('mratkino');else draw();
    });
    choice.dataset.slope=id;resortSlopes.append(choice);
   }
-  toolbar.append(resortSlopes);
-  function drawResortSlopes(place){
-   resortPlace=['mratkino','abzakovo'].includes(place)?place:null;
-   if(resortPlace!=='mratkino'&&resortSlope){resortSlope=null;scope.vbSetResortSlope?.(null);}
-   resortSlopes.hidden=!resortPlace||mode!=='yandex';
-   resortSlopes.setAttribute('aria-label',resortPlace==='abzakovo'?'Обзор Абзаково':'Склоны Мраткино');
-   for(const choice of resortSlopes.children){
-    choice.hidden=resortPlace==='abzakovo'&&choice.dataset.slope!=='overview';
-    choice.setAttribute('aria-pressed',String(!selectedRoute&&choice.dataset.slope===(resortSlope||'overview')));
+  placeControls.append(resortSlopes,routeChoices);host.prepend(placeControls);
+  function drawLocationControls(place,current){
+   const id=place?.canonicalId,ski=place?.kind==='resort';
+   if(id!=='mratkino'&&resortSlope){resortSlope=null;scope.vbSetResortSlope?.(null);}
+   const candidates=routeList.filter(route=>(route.mapPlaceId||route.placeId)===id);
+   const variants=candidates.filter(route=>route.routeId&&route.hasGeometry);
+   const pistes=candidates.filter(route=>route.category==='ski');
+   railwayContext=id==='buzhd'||railwayContext&&['narrowGauge1','narrowGauge2','arsha'].includes(id);
+   const active=mode==='yandex'&&view==='places'&&(id==='mratkino'||ski&&pistes.length>0||variants.length>1||railwayContext);
+   placeControls.hidden=!active;host.classList.toggle('vb-map-local',active);
+   if(!active)return;
+   resortSlopes.hidden=id!=='mratkino';
+   for(const choice of resortSlopes.children)choice.setAttribute('aria-pressed',String(choice.dataset.slope===(resortSlope||'overview')));
+   routeChoices.classList.toggle('vb-mratkino-pistes',id==='mratkino');
+   routeChoices.setAttribute('aria-label',id==='mratkino'?'Трассы Мраткино':ski?'Трассы курорта':railwayContext?'Объекты узкоколейки':'Варианты маршрута');
+   let choices=[];
+   if(id==='mratkino'){
+    choices=pistes.slice().sort((a,b)=>a.id.includes('/south-')===b.id.includes('/south-')?a.id.localeCompare(b.id):a.id.includes('/south-')?-1:1)
+     .map(route=>({route,label:route.title.replace(/^Трасса /,'')}));
+   }else if(ski){
+    pistes.sort((a,b)=>a.title.localeCompare(b.title,'ru',{numeric:true}));
+    choices=[{place:id,label:'Весь курорт'},...pistes.map(route=>({route,label:route.title.replace(/^Трасса (?=№)/,'')}))];
+   }else if(railwayContext){
+    choices=[['buzhd','Вся линия'],['narrowGauge1','Скальная выемка'],['arsha','Бывший мост'],['narrowGauge2','Паровоз ГР-231']].map(([place,label])=>({place,label}));
+   }else{
+    choices=variants.map(route=>({route,label:route.choiceLabel||route.title}));
    }
+   const key=choices.map(choice=>choice.route?.id||choice.place).join('|');
+   if(localKey!==key){
+    localKey=key;routeChoices.replaceChildren();
+    for(const {route,place,label} of choices){
+     const choice=button(label,()=>route?chooseRoute(route.id):choosePlace(place,true,true));
+     if(route){
+      choice.dataset.localRoute=route.id;
+      if(id==='mratkino')choice.setAttribute('aria-label',route.title+(route.closed?', закрыта':''));
+      if(route.closed)choice.dataset.closed='';
+     }else choice.dataset.localPlace=place;
+     routeChoices.append(choice);
+    }
+   }
+   routeChoices.hidden=!choices.length;
+   for(const choice of routeChoices.children)choice.setAttribute('aria-pressed',String(current?choice.dataset.localRoute===current.id:choice.dataset.localPlace===id));
+   scope.vbLocalRouteIds=new Set(choices.flatMap(choice=>choice.route?[choice.route.id]:[]));
   }
   if(scope.vbImagery){scope.vbImagery.readConfig(new URL('imagery.json',script.src)).then(c=>{if(!c){basemap='scheme';updateBasemap();rememberBasemap();if(mode!=='3d'||ready)applyBasemap();return;}basemapControl=scope.vbImagery.switch(document,selectBasemap);labeledSwitch('Подложка',basemapControl.element);updateBasemap();if(mode!=='3d'||ready)applyBasemap();});}
   const uiStyle=document.createElement('style');uiStyle.textContent=`
@@ -99,10 +134,36 @@
 .vb-map-switches{flex-wrap:wrap}
 .vb-switch-field{display:flex;flex-direction:column;gap:4px}
 .vb-switch-label{padding-inline:4px;color:#456456;font-size:12px;font-weight:600;line-height:1.3}
-.vb-resort-slopes{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.vb-resort-slopes[hidden]{display:none}
-.vb-resort-slopes button{min-height:44px;padding:6px 10px;border:1px solid #cbded2;border-radius:8px;background:#f2f8f4;color:#174c39;font:600 13px/1.2 Arial,sans-serif;cursor:pointer}
-.vb-resort-slopes button[aria-pressed=true]{background:#244b3c;color:#fff}
+.vb-location-controls{grid-area:1/1/2/-1;min-width:0;background:#fff;border-bottom:1px solid #dce8df;padding:6px 10px;display:grid;gap:4px}
+.vb-location-controls[hidden],.vb-location-controls [hidden]{display:none}
+.vb-resort-slopes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,440px);gap:4px}
+.vb-location-choices{display:flex;gap:5px;min-width:0;overflow:auto;scrollbar-width:thin}
+.vb-mratkino-pistes{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));width:min(100%,440px)}
+.vb-location-controls button{flex:none;min-height:40px;padding:4px 10px;border:1px solid #cbded2;border-radius:8px;background:#f2f8f4;color:#174c39;font:650 13px/1.15 Arial,sans-serif;cursor:pointer}
+.vb-mratkino-pistes button,.vb-resort-slopes button{min-width:0;padding-inline:2px}
+.vb-resort-slopes button[aria-pressed=true]{background:#14634d;color:#fff}
+.vb-location-choices button[aria-pressed=true]{background:#ffc76c;border-color:#a65a18;color:#452707}
+.vb-location-choices button[data-closed]{border-style:dashed}
+.vb-map-local{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr)}
+.vb-map-local>.vb-t1__map-container{grid-area:2/1}
+.vb-map-local>.vb-t1__tools{grid-area:2/1}
+.vb-map-local>.vb-t1__panel:not(.vb-t1__panel--open),.vb-map-local>.vb-t1__mcard:not(.vb-t1__mcard--visible){display:none}
+.vb-map-local :is(.vb-t1__panel--open,.vb-t1__mcard--visible,.vb-route-detail:not([hidden])){position:relative;inset:auto;transform:none;width:auto;height:auto;min-width:0;min-height:0;max-height:none;border:0;border-radius:0;box-shadow:none;background:#fff}
+.vb-map-local :is(.vb-t1__panel-head,.vb-t1__mcard-arrow,.vb-t1__mcard-counter){display:none}
+.vb-route-detail-toggle{display:none}
+@media(min-width:961px){
+ .vb-map-local:has(>.vb-t1__panel--open,>.vb-route-detail:not([hidden])){grid-template-columns:minmax(0,1fr) clamp(230px,28%,310px)}
+ .vb-map-local :is(.vb-t1__panel--open,.vb-route-detail:not([hidden])){grid-area:2/2;border-left:1px solid #dce8df}
+}
+@media(max-width:960px){
+ .vb-map-local:has(>.vb-t1__mcard--visible,>.vb-route-detail:not([hidden])){grid-template-rows:auto minmax(0,1fr) auto}
+ .vb-map-local :is(.vb-t1__mcard--visible,.vb-route-detail:not([hidden])){grid-area:3/1;max-height:145px;border-top:1px solid #dce8df}
+ .vb-map-local .vb-t1__mcard:not(.vb-t1__mcard--expanded) .vb-t1__mcard-body{display:none}
+ .vb-map-local .vb-route-detail:has(.vb-route-detail-toggle){padding:0}
+ .vb-map-local .vb-route-detail-toggle{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin:0;text-align:left}
+ .vb-map-local .vb-route-detail:has(.vb-route-detail-toggle[aria-expanded=false]) .vb-route-content{display:none}
+ .vb-map-local .vb-route-content{padding:10px 12px}
+}
 .vb-route-recovery{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:6px 0;font:13px/1.5 Arial,sans-serif;color:#3d604b}
 .vb-route-recovery[hidden]{display:none}
 .vb-route-recovery button{min-height:44px;padding:6px 12px;border:1px solid #cbded2;border-radius:8px;background:#f2f8f4;color:#174c39;cursor:pointer}
@@ -242,7 +303,8 @@
    const current=selectedRouteMeta(),place=current?placeList.find(p=>p.canonicalId===(current.mapPlaceId||current.placeId)):placeList.find(p=>p.id===selected);
    const trailSlope=/^mratkino\/trail\/(north|south)-/.exec(selectedRoute)?.[1];
    if(trailSlope&&trailSlope!==resortSlope){resortSlope=trailSlope;scope.vbSetResortSlope?.(resortSlope);}
-   drawResortSlopes(view==='places'?place?.canonicalId:null);
+   scope.vbLocalRouteIds=null;
+   drawLocationControls(place,current);
    overview.textContent=current||place?'× '+(place?.name||'')+(current?(place?' · ':'')+current.title:''):(view==='places'?'Все места':'Все точки');overview.title='Вернуться к общему виду';
    if(scopedPlace()){overview.textContent='Весь маршрут';overview.setAttribute('aria-label','Показать весь маршрут');filters.style.display='none';select.style.display='none';trails.hidden=true;}
    scope.vbRouteCatalog=routeList;scope.vbRefreshPlaceRoutes?.();searchDraw();
@@ -251,26 +313,42 @@
    if(routeCard.hidden||renderedRoute===current.id)return;
    renderedRoute=current.id;
    const title=document.createElement('h3');title.textContent=current.title;
-   const close=button('×',()=>{if(isScoped){routeCard.hidden=true;return;}clearRoute();adapter()?.setFilter(view);draw();});
-   close.className='vb-route-close';close.setAttribute('aria-label','Закрыть маршрут');routeCard.replaceChildren(title,close);routeCard.scrollTop=0;
+   const close=button('×',()=>{
+    if(place&&!placeControls.hidden){choosePlace(place.id,true,true);return;}
+    if(isScoped){routeCard.hidden=true;return;}
+    clearRoute();adapter()?.setFilter(view);draw();
+   });
+   close.className='vb-route-close';close.setAttribute('aria-label','Закрыть маршрут');
+   const content=document.createElement('div');content.className='vb-route-content';content.id='vb-route-content';
+   content.append(title,close);routeCard.replaceChildren(content);routeCard.scrollTop=0;
+   if(!placeControls.hidden){
+    const action=document.createElement('span');action.textContent='Подробнее';
+    const toggle=button('',()=>{
+     const expanded=toggle.getAttribute('aria-expanded')==='false';
+     toggle.setAttribute('aria-expanded',String(expanded));action.textContent=expanded?'Свернуть':'Подробнее';
+     adapter()?.fitRoute?.();
+    });
+    const name=document.createElement('strong');name.textContent=current.choiceLabel||current.title;
+    toggle.className='vb-route-detail-toggle';toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-controls',content.id);toggle.append(name,action);routeCard.prepend(toggle);
+   }
    const displayDistance=current.displayDistanceM??current.distanceM,displayLabel=current.displayDistanceLabel??current.distanceLabel;
-   if(displayDistance){const length=document.createElement('p');length.className='vb-route-distance';length.textContent=(displayLabel?displayLabel+': ':'')+'≈ '+(displayDistance/1000).toLocaleString('ru-RU',{maximumFractionDigits:1})+' км';routeCard.append(length);}
+   if(displayDistance){const length=document.createElement('p');length.className='vb-route-distance';length.textContent=(displayLabel?displayLabel+': ':'')+'≈ '+(displayDistance/1000).toLocaleString('ru-RU',{maximumFractionDigits:1})+' км';content.append(length);}
    for(const text of [current.startName&&'Старт: '+current.startName,place?.details?.['Доступ']]){
-    if(text){const row=document.createElement('p');row.textContent=text;routeCard.append(row);}
+    if(text){const row=document.createElement('p');row.textContent=text;content.append(row);}
    }
    if(current.startUrl){
-    const start=document.createElement('a');start.className='vb-route-site-link';start.href=current.startUrl;start.textContent='До старта';start.target='_blank';start.rel='noopener noreferrer';routeCard.append(start);
+    const start=document.createElement('a');start.className='vb-route-site-link';start.href=current.startUrl;start.textContent='До старта';start.target='_blank';start.rel='noopener noreferrer';content.append(start);
    }
    if(current.siteUrl){
     const site=document.createElement('a');site.className='vb-route-site-link';site.href=current.siteUrl;
     site.textContent=current.category==='hiking'?'О маршруте на Visit Beloretsk':'О курорте на Visit Beloretsk';
-    site.target='_blank';site.rel='noopener noreferrer';routeCard.append(site);
+    site.target='_blank';site.rel='noopener noreferrer';content.append(site);
    }
    const actions=document.createElement('div');actions.className='vb-route-actions';
-   if(current.bounds)actions.append(button('Весь маршрут',()=>adapter()?.openRoute?.(current.id,{focus:true})));
-   if(place&&current.placeId!=='all'&&!(isScoped&&config.route))actions.append(button('← К месту',()=>choosePlace(place.id)));
-   if(actions.childElementCount)routeCard.append(actions);
-   if(current.buildStatus&&current.buildStatus!=='ready'){const status=document.createElement('p');status.className='vb-route-status';status.textContent=(current.hasGeometry?'Маршрут неполный. ':'Линия пока не подтверждена. ')+(current.statusReason||'');routeCard.append(status);}
+   if(current.bounds)actions.append(button('Весь маршрут',()=>adapter()?.fitRoute?adapter().fitRoute():adapter()?.openRoute?.(current.id,{focus:true})));
+   if(place&&current.placeId!=='all'&&(!(isScoped&&config.route)||!placeControls.hidden))actions.append(button('← К месту',()=>choosePlace(place.id,true,true)));
+   if(actions.childElementCount)content.append(actions);
+   if(current.buildStatus&&current.buildStatus!=='ready'){const status=document.createElement('p');status.className='vb-route-status';status.textContent=(current.hasGeometry?'Маршрут неполный. ':'Линия пока не подтверждена. ')+(current.statusReason||'');content.append(status);}
    const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Описание и источники';details.append(summary);
    for(const text of [current.description,current.returnLabel,current.days&&'Продолжительность: '+current.days+' дня',current.geometrySource&&(current.geometrySourceLabel||(current.geometrySource==='source_gpx'?'Линия из опубликованного GPX':'Расчёт по пешеходной сети OpenStreetMap'))]){
     if(!text)continue;const p=document.createElement('p');p.textContent=text;details.append(p);
@@ -278,12 +356,12 @@
    for(const [href,label] of [[current.sourceUrl,'Описание и источник ↗'],[current.downloadUrl,current.downloadLabel],[current.sourcePage,'Сайт тропы ↗']]){
     if(!href||!label)continue;const link=document.createElement('a'),p=document.createElement('p');link.href=href;link.textContent=label;link.target='_blank';link.rel='noopener noreferrer';p.append(link);details.append(p);
    }
-   if(details.childElementCount>1)routeCard.append(details);
+   if(details.childElementCount>1)content.append(details);
    const alternatives=current.routeId?routeList.filter(r=>r.placeId===current.placeId):[];
-   if(alternatives.length>1){
+   if(alternatives.length>1&&placeControls.hidden){
     const variants=document.createElement('details'),label=document.createElement('summary');variants.className='vb-route-variants';label.textContent='Варианты маршрута';variants.append(label);
     for(const r of alternatives){const b=button(r.title+(r.buildStatus&&r.buildStatus!=='ready'?' · '+(r.hasGeometry?'неполный':'только точки'):''),()=>{chooseRoute(r.id);const heading=routeCard.querySelector('.vb-route-variants summary');if(heading){heading.parentElement.open=true;heading.focus();}});b.dataset.routeId=r.id;b.setAttribute('aria-pressed',String(r.id===current.id));variants.append(b);}
-    routeCard.append(variants);
+    content.append(variants);
    }
   }
   function chooseRoute(id,remember=true){selectedRoute=routeList.some(r=>r.id===id||r.aliases?.includes(id))?id:null;if(remember)rememberRoute(selectedRoute);view='places';selected=placeList.find(p=>p.canonicalId===(selectedRouteMeta()?.mapPlaceId||selectedRouteMeta()?.placeId))?.id||null;pendingFocus=false;closeSearch();searchInput.value='';draw();if(mode==='3d'){if(ready&&!layoutPending)apply3D();}else applyYandex(false);}

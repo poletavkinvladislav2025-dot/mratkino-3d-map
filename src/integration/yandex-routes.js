@@ -1,4 +1,5 @@
 function fitOrdinaryBounds(map,bounds,padding,maxZoom){
+ map.container.fitToViewport?.();
  const {top,right,bottom,left}=padding;
  return map.setBounds(bounds.map(([lng,lat])=>[lat,lng]),{maxZoom,zoomMargin:[top,right,bottom,left],duration:mapFrameDuration()});
 }
@@ -28,9 +29,10 @@ function createYandexRoutes(ymaps,map,config,onSelect,onError,loadCatalog){
  }
  function fit(route=resolve(selected)){
   if(!route?.bounds)return;
-  const element=map.container.getElement(),card=element.closest('.vb-t1__map')?.querySelector('.vb-route-detail:not([hidden])');
+  const element=map.container.getElement(),host=element.closest('.vb-t1__map'),card=host?.querySelector('.vb-route-detail:not([hidden])');
   const mobile=innerWidth<=640;
-  const padding=mapFramePadding(element.getBoundingClientRect(),card?.getBoundingClientRect(),mobile?'bottom':'right');
+  const bottomDock=mobile||innerWidth<=960&&host?.classList.contains('vb-map-local');
+  const padding=mapFramePadding(element.getBoundingClientRect(),card?.getBoundingClientRect(),bottomDock?'bottom':'right');
   if(mobile&&route.points?.length){
    const captions=[...element.querySelectorAll('.vb-osm-caption')];
    // Mobile point labels are centered below the marker.

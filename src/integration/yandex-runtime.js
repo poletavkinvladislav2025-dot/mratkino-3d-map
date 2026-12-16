@@ -250,7 +250,7 @@ function mountYandex(catalog,config,scope){
   }
   function renderPlaceRoutes(container,data){
     var previous=container.querySelector('.vb-place-routes');if(previous)previous.remove();
-    var routes=(scope.vbRouteCatalog||[]).filter(function(r){return (r.mapPlaceId||r.placeId)===data.canonicalId;});
+    var routes=(scope.vbRouteCatalog||[]).filter(r=>(r.mapPlaceId||r.placeId)===data.canonicalId&&!scope.vbLocalRouteIds?.has(r.id));
     if(!routes.length)return;
     var section=document.createElement('section');section.className='vb-place-routes';section.setAttribute('aria-label','Маршруты этого места');
     if(data.canonicalId==='mratkino'){
