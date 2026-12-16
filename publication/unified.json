@@ -1,8 +1,8 @@
 {
-  "previewRef": "6833e736cdf738e733697cae5a0ae1f23bc1a673",
+  "previewRef": "47bb565193ed3024f195b4868c042a0f39750f5f",
   "publicPath": "/mratkino-3d-map/preview/unified/",
   "workflow": "unified.yml",
-  "change": "Show the supplied archive photo of the Tirlyan narrow-gauge train first on the GR-231 card in both maps.",
-  "validated": "Production build, 98 unit checks and a browser check of the photo and caption in both map modes.",
+  "change": "Match the ordinary map to 3D for slope and route choices, selected route details and mobile cards.",
+  "validated": "Production build, 98 unit checks and focused desktop and mobile browser checks with local tile fixtures.",
   "reason": "Update the continuing Unified map and its existing Tilda integration."
 }
