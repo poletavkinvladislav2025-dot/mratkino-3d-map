@@ -45,7 +45,16 @@ export class RegionController{
  get sceneVisible(){return !this.parentSuspended&&!document.hidden&&this.viewportVisible;}
  get effectsAllowed(){return !this.cameraMoving&&!this.host.map?.isMoving()&&this.effectsWanted&&(!matchMedia('(prefers-reduced-motion: reduce)').matches||this.motionExplicit)&&!this.parentSuspended&&!document.hidden&&this.viewportVisible;}
  setup(){
-  const h=this.host;h.$('.map').setAttribute('aria-label','Интерактивная карта Visit Beloretsk');h.$('.shell').classList.add('explorer');this.embedded=new URLSearchParams(location.search).get('embed')==='1';h.$('.shell').classList.toggle('embedded',this.embedded);h.$('.shell').classList.toggle('external-search',this.embedded&&new URLSearchParams(location.search).get('externalSearch')==='1');this.gallery=new PlaceGallery(this);
+  const h=this.host,params=new URLSearchParams(location.search);
+  this.embedded=params.get('embed')==='1';
+  this.externalControls=this.embedded&&params.get('externalControls')==='1';
+  h.$('.map').setAttribute('aria-label','Интерактивная карта Visit Beloretsk');
+  h.$('.shell').classList.add('explorer');
+  h.$('.shell').classList.toggle('embedded',this.embedded);
+  h.$('.shell').classList.toggle('external-search',this.embedded&&params.get('externalSearch')==='1');
+  h.$('.shell').classList.toggle('external-controls',this.externalControls);
+  if(this.externalControls)h.$('[data-layer=lifts]').checked=false;
+  this.gallery=new PlaceGallery(this);
   const nav=document.createElement('nav');nav.className='region-navigation';nav.setAttribute('aria-label','Управление картой');
   const brand=document.createElement('span');brand.className='explorer-brand';brand.textContent='visitbeloretsk';nav.append(brand);
   const label=document.createElement('label'),title=document.createElement('span');title.className='sr-only';title.textContent='Место на карте';label.append(title);
@@ -269,6 +278,7 @@ export class RegionController{
   }
   this.ski.panel.hidden=this.importActive||this.id!=='abzakovo';this.hiking.section.hidden=true;this.routesPanel.hidden=!this.importActive;this.catalog.renderCard();this.directions.render();
   if(this.localChoices&&!this.localChoices.hidden)this.resortDetailTitle.textContent=this.localChoices.querySelector('[aria-pressed=true]')?.textContent||byId(this.id)?.name||'Подробнее';
+  else if(this.externalControls&&!compactResort)this.resortDetailTitle.textContent=h.$('.directions-panel .direction-card h3')?.textContent||byId(this.id)?.name||'Подробнее';
  }
  showCard(open){this.cardOpen=open;this.renderCard();if(!open)this.host.map?.setPadding({top:0,bottom:0,left:0,right:0});this.bridge.updateURL();}
  selectFeature(place,routeId,meta={}){
@@ -279,7 +289,7 @@ export class RegionController{
   if(!meta.silent){if(placeChanged)this.bridge.event('placeSelected',{placeId:place,routeId});if(routeId)this.bridge.event('routeSelected',{placeId:place,routeId});}
  }
  async openRoute(id,meta={}){
-  if(Object.hasOwn(PLACE_ONLY_ROUTES,id)){await this.choose(PLACE_ONLY_ROUTES[id],meta.focus!==false,meta);return;}
+  if(Object.hasOwn(PLACE_ONLY_ROUTES,id)){await this.choose(PLACE_ONLY_ROUTES[id],meta.focus!==false,{...meta,navigate:meta.focus!==false});return;}
   if(directionRoute(id)){await this.directions.open(id,meta);return;}
   if(id.startsWith('long-distance/')){this.longDistance.open(id.split('/')[1],meta);return;}
   const lift=/^(mratkino|abzakovo)\/lift\/(way\/\d+)$/.exec(id);if(lift){if(lift[1]==='mratkino'){await this.ensureResort();const f=this.host.data.lifts.features.find(f=>f.properties.id===lift[2]);if(!f)throw Error('UNKNOWN_ROUTE');this.host.selectLift(f,!!meta.focus,meta);}else{await this.ski.ensure();const f=this.ski.data.lifts.features.find(f=>f.properties.id===lift[2]);if(!f)throw Error('UNKNOWN_ROUTE');this.ski.selectLift(f,meta);}return;}
@@ -338,8 +348,8 @@ export class RegionController{
   summary.setAttribute('aria-controls',body.id);
   summary.addEventListener('click',()=>{
    const open=summary.getAttribute('aria-expanded')==='false';
-   summary.setAttribute('aria-expanded',String(open));
-   this.resortDetailAction.textContent=open?'Свернуть':'Подробнее';
+   this.setCardExpanded(open);
+   if(this.externalControls)this.bridge.event('cardExpandedChanged',{expanded:open});
   });
   this.resortDetailTitle=document.createElement('strong');
   this.resortDetailAction=document.createElement('span');
@@ -383,7 +393,12 @@ export class RegionController{
    .explorer.mratkino-local-controls .route-label[aria-pressed=true]{background:#ffc76c;color:#452707}
   `;
  }
+ setCardExpanded(expanded){
+  this.host.$('.mratkino-detail-toggle').setAttribute('aria-expanded',String(expanded));
+  this.resortDetailAction.textContent=expanded?'Свернуть':'Подробнее';
+ }
  localDockActive(){
+  if(this.externalControls)return true;
   return this.compactPlace==='mratkino'&&this.slopeViews?.hidden===false
    ||this.localChoices?.hidden===false&&this.localPlace===this.compactPlace;
  }

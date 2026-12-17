@@ -16,12 +16,15 @@ export function cameraPayload(p){
 export function validateCommand(d){
  if(!record(d)||d.type!=='vb3d.command'||d.version!==1||typeof d.id!=='string'||!/^[A-Za-z0-9_.:-]{1,80}$/.test(d.id)||Object.keys(d).some(k=>!['type','version','id','command','payload'].includes(k)))return null;
  const p=d.payload??{};if(!record(p))return null;
- if(d.command==='openPlace'&&Object.keys(p).every(k=>['placeId','slope'].includes(k))&&places.has(p.placeId)
+ if(d.command==='openPlace'&&Object.keys(p).every(k=>['placeId','slope','autoFit'].includes(k))&&places.has(p.placeId)&&(p.autoFit===undefined||typeof p.autoFit==='boolean')
   &&(p.slope===undefined||canonicalPlaceId(p.placeId)==='mratkino'&&['north','south','overview'].includes(p.slope)))return {...d,payload:p};
  if(d.command==='openRoute'&&Object.keys(p).every(k=>['routeId','autoFit'].includes(k))&&knownRoute(p.routeId)&&(p.autoFit===undefined||typeof p.autoFit==='boolean'))return {...d,payload:p};
  if(d.command==='setBasemap'&&Object.keys(p).length===1&&validBasemap(p.basemap))return {...d,payload:p};
  if(d.command==='setCamera'&&cameraPayload(p))return {...d,payload:p};
  if(d.command==='setFilters'&&validateFilters(p))return {...d,payload:p};
+ if(d.command==='setCardExpanded'&&Object.keys(p).length===1&&typeof p.expanded==='boolean')return {...d,payload:p};
+ if(d.command==='setLifts'&&Object.keys(p).length===1&&typeof p.visible==='boolean')return {...d,payload:p};
+ if(d.command==='mapAction'&&Object.keys(p).length===1&&['layers','life','sources'].includes(p.action))return {...d,payload:p};
  if(d.command==='focusView'&&Object.keys(p).length===1&&['places','stamps','passport'].includes(p.view))return {...d,payload:p};
  if(['resize','suspend','resume'].includes(d.command)&&Object.keys(p).length===0)return {...d,payload:p};
  return null;
@@ -71,15 +74,18 @@ export class IntegrationBridge{
  }
  tryReady(){
   if(this.ready||!this.region.bootstrapped||this.host.getAttribute('data-map-state')!=='ready')return;
- this.ready=true;this.bindMap();this.lastSnapshot=this.snapshot();this.event('ready',{placeId:this.region.id,routeId:this.region.routeId,camera:this.snapshot(),basemap:this.region.basemap,filters:filterSnapshot(this.region.filters),commands:['openPlace','openRoute','setCamera','setBasemap','setFilters','focusView','resize','suspend','resume']});this.drain();
+ this.ready=true;this.bindMap();this.lastSnapshot=this.snapshot();this.event('ready',{placeId:this.region.id,routeId:this.region.routeId,camera:this.snapshot(),basemap:this.region.basemap,filters:filterSnapshot(this.region.filters),commands:['openPlace','openRoute','setCamera','setBasemap','setFilters','setCardExpanded','setLifts','mapAction','focusView','resize','suspend','resume']});this.drain();
  }
  async drain(){if(!this.ready||this.processing||this.disposed)return;this.processing=true;try{while(this.queue.length&&!this.disposed)await this.execute(this.queue.shift());}finally{this.processing=false;}}
  async execute(c){
   const r=this.region,h=this.host;clearTimeout(this.cameraTimer);this.cameraTimer=null;this.suppressCamera=true;
   try{
-   if(c.command==='openPlace')await r.choose(c.payload.placeId,true,{silent:true,slope:c.payload.slope});
+   if(c.command==='openPlace')await r.choose(c.payload.placeId,true,{silent:true,slope:c.payload.slope,navigate:c.payload.autoFit!==false});
    if(c.command==='setBasemap')await r.setBasemap(c.payload.basemap);
    if(c.command==='setFilters')r.setFilters(c.payload,{silent:true});
+   if(c.command==='setCardExpanded')r.setCardExpanded(c.payload.expanded);
+   if(c.command==='setLifts'){h.$('[data-layer=lifts]').checked=c.payload.visible;h.updateLayers();}
+   if(c.command==='mapAction')h.$(`[data-action=${c.payload.action}]`)?.click();
    if(c.command==='focusView')await r.focusView(c.payload.view,{silent:true});
    if(c.command==='openRoute')await r.openRoute(c.payload.routeId,{silent:true,focus:c.payload.autoFit!==false});
    if(c.command==='setCamera'){h.map.stop();h.map.jumpTo(cameraPayload(c.payload));r.sync();}

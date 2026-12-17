@@ -29,6 +29,7 @@ fs.writeFileSync('public/integration/map-catalog.json',JSON.stringify(catalog,nu
 const walking=DIRECTION_ROUTES.filter(r=>r.hasGeometry);
 const counts={places:catalog.filter(p=>p.kind!=='stamp-point').length,neighbors:catalog.filter(p=>p.neighbor).length,points:catalog.filter(p=>p.kind==='stamp-point').length,routes:walking.length,partial:walking.filter(r=>r.buildStatus==='partial').length};
 const markup=fs.readFileSync('src/integration/yandex-template.html','utf8');
+const dockStyles=fs.readFileSync('src/map-dock.css','utf8');
 const adapter=fs.readFileSync('docs/snippets/yandex-adapter.js','utf8').replaceAll('window.VisitBeloretskYandex','scope.VisitBeloretskYandex').replaceAll('window.dispatchEvent','scope.dispatchEvent');
 const runtime=fs.readFileSync('src/integration/yandex-runtime.js','utf8').replaceAll('document.getElementById','scope.getElementById').replaceAll('document.querySelector','scope.querySelector').replaceAll("window.dispatchEvent(new Event('vb-yandex-ready'))", "scope.dispatchEvent(new Event('vb-yandex-ready'))").replaceAll('window.VisitBeloretskYandex','scope.VisitBeloretskYandex').replaceAll('window.dispatchEvent','scope.dispatchEvent').replace('/* @YandexAdapter */',adapter);
 const routeRuntime=fs.readFileSync('src/integration/yandex-route-lines.js','utf8').replace('export function','function')+'\n'+fs.readFileSync('src/integration/yandex-routes.js','utf8');
@@ -51,7 +52,7 @@ for(const retired of document.querySelectorAll('.vb-t1,#vb-map-modes,.vb-map-uni
 }
 const record=script.closest('.t-rec');if(record)record.style.setProperty('background-color','#faf8f5','important');
 const holder=document.createElement('div');holder.className='vb-map-complete';holder.dataset.vbCurrent='isolated-1';script.before(holder);
-const scope=holder.attachShadow({mode:'open'});scope.innerHTML=${JSON.stringify(markup)};
+const scope=holder.attachShadow({mode:'open'});scope.innerHTML=${JSON.stringify(markup+'<style>'+dockStyles+'</style>')};
 if(showIntro){const intro=scope.querySelector('.vb-t1__intro');intro.style.display='block';for(const tag of ['h1','p']){const old=previousIntro?.querySelector(tag),current=intro.querySelector(tag);if(old&&current)current.textContent=old.textContent;}}
 ${focusRuntime}
 ${imageryRuntime}
@@ -66,7 +67,7 @@ mirrorYandexStyles(scope);
 config.integrationBase=base.href;
 mountYandex(${JSON.stringify(catalog)},config,scope);
 scope.vbResortSlopes=${JSON.stringify(resortSlopes)};
-const loader=document.createElement('script');loader.src=new URL('tilda-map-switch.js?v=place-controls-v2',base).href;for(const key of ['place','route','routeScope','view','autoFit','basemap'])if(config[key])loader.dataset[key]=config[key];loader.dataset.defaultMode=config.defaultMode||'yandex';loader.dataset.counts='${JSON.stringify(counts)}';loader.dataset.mapUrl=new URL('../?v=place-controls-v2',base).href;loader.vbScope=scope;holder.after(loader);
+const loader=document.createElement('script');loader.src=new URL('tilda-map-switch.js?v=unified-dock-v1',base).href;for(const key of ['place','route','routeScope','view','autoFit','basemap'])if(config[key])loader.dataset[key]=config[key];loader.dataset.defaultMode=config.defaultMode||'yandex';loader.dataset.counts='${JSON.stringify(counts)}';loader.dataset.mapUrl=new URL('../?v=unified-dock-v1',base).href;loader.vbScope=scope;holder.after(loader);
 })();
 `;
 fs.writeFileSync('public/integration/tilda-map-block.js',output);

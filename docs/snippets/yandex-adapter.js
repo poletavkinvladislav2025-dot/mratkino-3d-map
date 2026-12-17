@@ -33,6 +33,8 @@ window.VisitBeloretskYandex={
   getBasemap:function(){return map?.imagery?.mode||'scheme';},
   setBasemap:function(mode){return map?.imagery?map.imagery.set(mode):Promise.reject(Error('IMAGERY_NOT_READY'));},
   getCamera:function(){return map?{center:map.getCenter(),zoom:map.getZoom(),bounds:map.getBounds()}:null;},
+  setViewCamera:function(camera){if(!map)return;map.container.fitToViewport?.();map.setCenter([camera.center.lat,camera.center.lng],camera.zoom+1,{duration:0});},
+  setLifts:function(visible){if(scope.vbShowLifts===visible)return;scope.vbShowLifts=visible;vbRoutes?.setLifts(visible);scope.vbRefreshPlaceRoutes?.();},
   getState:function(){return map?vbYandexState():null;},
   canonicalId:function(id){var p=locations.concat(stampPoints).find(function(p){return p.id===id;});return p?.canonicalId;},
   hasPlace:function(id){return locations.some(function(p){return p.id===id;})||stampPoints.some(function(p){return p.id===id;});},
@@ -43,11 +45,11 @@ window.VisitBeloretskYandex={
     finally{vbYandexMuted--;}
     return true;
   },
-  openPlace:function(id){
+  openPlace:function(id,options){
     if(!map||!this.hasPlace(id))return false;
-    if(isTransitioning){vbPendingPlace=id;clearTimeout(vbPlaceTimer);vbPlaceTimer=setTimeout(function(){var next=vbPendingPlace;vbPendingPlace=null;window.VisitBeloretskYandex.openPlace(next);},260);return true;}
+    if(isTransitioning){vbPendingPlace=id;clearTimeout(vbPlaceTimer);vbPlaceTimer=setTimeout(function(){var next=vbPendingPlace;vbPendingPlace=null;window.VisitBeloretskYandex.openPlace(next,options);},260);return true;}
     var preservePassport=vbPassportOnly;vbYandexMuted++;
-    try{if(stampPoints.some(function(p){return p.id===id;}))navToKiosk(id);else navToLoc(id);vbPassportOnly=preservePassport&&id!=='stampStation';vbApplyPassportVisibility();}
+    try{if(stampPoints.some(function(p){return p.id===id;}))navToKiosk(id,options?.focus!==false);else navToLoc(id,options?.focus!==false);if(options?.expanded)setMobileCardExpanded(true);vbPassportOnly=preservePassport&&id!=='stampStation';vbApplyPassportVisibility();}
     finally{vbYandexMuted--;}
     return true;
   }

@@ -3,6 +3,7 @@ import mapCSS from 'maplibre-gl/dist/maplibre-gl.css?inline';
 import componentCSS from './component.css?inline';
 import explorerCSS from './explorer.css?inline';
 import themeCSS from './map-theme.css?inline';
+import dockCSS from './map-dock.css?inline';
 import { SUMMIT, EXPECTED, boundsFor, coordinates, slopeCamera, createStyle, EMPTY } from './map-data.js';
 
 import {LINE_LOD} from './landscape/config.js';
@@ -28,7 +29,7 @@ class MratkinoMap extends HTMLElement {
  connectedCallback(){
   if(this.started)return;this.started=true;this.token=(this.token||0)+1;this.uid=String(++sequence);this.view='south';this.selected=null;this.mode2D=false;this.markers=[];this.lifeScene=null;this.lifeLoading=false;this.resortLoaded=false;this.resortActive=false;this.setAttribute('data-map-state','loading');
   this.controller=new AbortController();this.abort=this.controller.signal;
-  const shadow=this.shadowRoot||this.attachShadow({mode:'open'});shadow.innerHTML=`<style>${mapCSS}\n${componentCSS}\n${explorerCSS}\n${themeCSS}</style>${template}`;
+  const shadow=this.shadowRoot||this.attachShadow({mode:'open'});shadow.innerHTML=`<style>${mapCSS}\n${componentCSS}\n${explorerCSS}\n${themeCSS}\n${dockCSS}</style>${template}`;
   this.$=selector=>shadow.querySelector(selector);this.$$=selector=>[...shadow.querySelectorAll(selector)];
   const pageBase=/^(https?:|file:)/.test(document.baseURI)?document.baseURI:'https://mratkino.invalid/';
   this.assetBase=new URL(this.getAttribute('asset-base')||'./',pageBase);

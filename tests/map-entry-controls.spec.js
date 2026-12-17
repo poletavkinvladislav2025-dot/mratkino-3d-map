@@ -6,7 +6,7 @@ const catalog=JSON.parse(readFileSync('public/integration/map-catalog.json'));
 
 const abzakovoFits=(app,number=null)=>app.evaluate((el,number)=>{
  const data=el.region?.ski?.data;if(!data||el.map.isMoving())return false;
- const features=number?data.trails.features.filter(f=>f.properties.number===number):[...data.trails.features,...data.lifts.features];
+ const features=number?data.trails.features.filter(f=>f.properties.number===number):data.trails.features;
  const {width,height}=el.map.getContainer().getBoundingClientRect(),padding=el.region.framingPadding();
  return features.length>0&&features.every(({geometry})=>geometry.coordinates.every(coordinate=>{
   const p=el.map.project(coordinate);
@@ -65,8 +65,8 @@ test('ordinary resort controls are available from the main map and from the reso
   if(entry){
    await block.getByRole('button',{name:'3D-карта',exact:true}).click();
    const app=page.frameLocator('iframe').locator('mratkino-map');
-   await expect(app.getByRole('button',{name:'Северный склон',exact:true})).toBeEnabled({timeout:60000});
-   await expect(app.getByRole('button',{name:'Южный склон',exact:true})).toHaveAttribute('aria-pressed','true');
+   await expect(app).toHaveAttribute('data-place','mratkino',{timeout:60000});
+   await expect(slopes.getByRole('button',{name:'Южный склон',exact:true})).toHaveAttribute('aria-pressed','true');
   }
  }
 });
@@ -87,13 +87,13 @@ test('3D switches slopes and walking routes without a place-specific entry URL',
  await block.getByRole('button',{name:'3D-карта',exact:true}).click();
  const app=page.frameLocator('iframe').locator('mratkino-map');
  await expect(app).toHaveAttribute('data-place','mratkino',{timeout:60000});
- const north=app.getByRole('button',{name:'Северный склон',exact:true});
+ const north=block.getByRole('button',{name:'Северный склон',exact:true});
  await expect(north).toBeEnabled();
  await app.evaluate(el=>el.map.jumpTo({pitch:0}));
  await north.click();
  await expect(north).toHaveAttribute('aria-pressed','true');
  await expect.poll(()=>app.evaluate(el=>el.map.getPitch())).toBeGreaterThan(30);
- await app.locator('.mratkino-trail-controls [data-trail-name="С2"]').click();
+ await block.getByRole('button',{name:'Трасса С2',exact:true}).click();
  await expect(app).toHaveAttribute('data-route','mratkino/trail/north-2');
  await expect(page).toHaveURL(/routeId=mratkino/);
  await north.evaluate(button=>button.click());
@@ -106,11 +106,11 @@ test('3D switches slopes and walking routes without a place-specific entry URL',
  await choose('Ялангас');
  await expect(app).toHaveAttribute('data-place','yalangas',{timeout:40000});
  await expect(north).toBeHidden();
- await app.locator('[data-local-choice="yalangas-a2"]').click();
+ await block.locator('[data-local-route="yalangas-a2"]').click();
  await expect(app).toHaveAttribute('data-route','yalangas-a2');
  await choose('Абзаково');
  await expect.poll(()=>abzakovoFits(app),{timeout:20000}).toBe(true);
- await app.locator('[data-local-choice="abzakovo/trail/1"]').click();
+ await block.locator('[data-local-route="abzakovo/trail/1"]').click();
  await expect(app).toHaveAttribute('data-route','abzakovo/trail/1');
 });
 
@@ -138,6 +138,10 @@ test('both maps load the satellite again after a provider failure',async({page})
  await page.goto('/integration/entry-controls.html');
  const block=page.locator('.vb-map-complete');
  const satellite=block.getByRole('button',{name:'Спутник',exact:true});
+ const scheme=block.getByRole('button',{name:'Схема',exact:true});
+ await expect(scheme).toHaveCSS('color','rgb(255, 255, 255)');
+ await expect(scheme).toHaveCSS('background-color','rgb(25, 60, 48)');
+ await expect(satellite).toHaveCSS('color','rgb(25, 60, 48)');
  await expect.poll(()=>block.evaluate(el=>!!el.shadowRoot.VisitBeloretskYandex?.getState())).toBe(true);
  await satellite.click();
  await expect(block.locator('#vb-map-link-note')).toContainText('Снимки не загрузились');
@@ -214,7 +218,7 @@ test('a short 3D viewport fits all of Abzakovo and then the whole selected trail
  const app=page.locator('mratkino-map');
  await expect(app).toHaveAttribute('data-abzakovo-state','ready',{timeout:60000});
  await expect.poll(()=>abzakovoFits(app),{timeout:20000}).toBe(true);
- await app.locator('[data-local-choice="abzakovo/trail/1"]').click();
+ await block.locator('[data-local-route="abzakovo/trail/1"]').click();
  await expect(app).toHaveAttribute('data-route','abzakovo/trail/1');
  await expect.poll(()=>abzakovoFits(app,'1'),{timeout:20000}).toBe(true);
 });
@@ -304,4 +308,35 @@ test('the 3D steelworker shows the city sign',async({page})=>{
  const app=page.locator('mratkino-map');
  await expect(app).toHaveAttribute('data-landmark-steelworker-monument','ready',{timeout:60000});
  await expect.poll(()=>app.evaluate(el=>!!el.region.landscape.scene?.landmarks.get('steelworker-monument')?.model.group.getObjectByName('Белорецк')),{timeout:20000}).toBe(true);
+});
+
+test('both map modes keep the layout and camera when switching with route details open',async({page})=>{
+ const app=page.frameLocator('iframe').locator('mratkino-map');
+ const block=page.locator('.vb-map-complete');
+ for(const width of [1240,390]){
+  await page.setViewportSize({width,height:820});
+  await page.goto('/integration/entry-controls.html?routeId=yalangas-a2');
+  const route=block.locator('.vb-route-detail');
+  await expect(route).toBeVisible();
+  const ordinaryMap=block.locator('#vbT1MapContainer');
+  if(width===390)await block.locator('.vb-route-detail-toggle').click();
+  const readCamera=()=>block.evaluate(el=>el.shadowRoot.VisitBeloretskYandex?.getCamera());
+  await expect.poll(async()=>(await readCamera())?.zoom||0).toBeGreaterThan(10);
+  const camera=await readCamera(),before=await ordinaryMap.boundingBox(),oldCard=await route.boundingBox();
+  await block.getByRole('button',{name:'3D-карта',exact:true}).click();
+  await expect(app).toHaveAttribute('data-route','yalangas-a2',{timeout:60000});
+  if(width===390)await expect(app.locator('.mratkino-detail-toggle')).toHaveAttribute('aria-expanded','true');
+  await expect.poll(()=>app.evaluate((el,{lat,lng,zoom})=>{
+   const center=el.map.getCenter();return Math.max(Math.abs(center.lat-lat),Math.abs(center.lng-lng),Math.abs(el.map.getZoom()-zoom));
+  },{lat:camera.center[0],lng:camera.center[1],zoom:camera.zoom-1})).toBeLessThan(0.01);
+  const after=await app.locator('.map-wrap').boundingBox(),card=await app.locator('.sidebar').boundingBox();
+  expect(Math.abs(after.y-before.y)).toBeLessThan(3);
+  expect(Math.abs(after.width-before.width)).toBeLessThan(3);
+  if(width===390){expect(card.y).toBeGreaterThanOrEqual(after.y+after.height-1);expect(Math.abs(after.height-before.height)).toBeLessThan(3);}
+  else{expect(Math.abs(card.width-oldCard.width)).toBeLessThan(3);expect(Math.abs(card.height-after.height)).toBeLessThan(3);}
+  await block.getByRole('button',{name:'Карта',exact:true}).click();
+  await expect(route).toBeVisible();
+  if(width===390)await expect(block.locator('.vb-route-detail-toggle')).toHaveAttribute('aria-expanded','true');
+  await expect.poll(async()=>Math.abs((await readCamera()).zoom-camera.zoom)).toBeLessThan(0.01);
+ }
 });

@@ -105,7 +105,7 @@ function mountYandex(catalog,config,scope){
     currentImageIdx+=dir;
     if(currentImageIdx<0)currentImageIdx=photos.length-1;
     if(currentImageIdx>=photos.length)currentImageIdx=0;
-    var c=document.getElementById('vbT1MapContainer').ownerDocument.documentElement.clientWidth>960?panelBody:mcardBodyInner;
+    var c=desktopCard()?panelBody:mcardBodyInner;
     var img=c.querySelector('.vb-t1__gallery-img'),cnt=c.querySelector('.vb-t1__gallery-count');
     if(img){img.src=photoUrl(photos[currentImageIdx]);img.alt=photos[currentImageIdx].alt||markers[selectedIdx].data.name||'';img.style.objectPosition=photoPosition(photos[currentImageIdx]);}
     if(cnt)cnt.textContent=(currentImageIdx+1)+' / '+photos.length;
@@ -258,13 +258,14 @@ function mountYandex(catalog,config,scope){
       routes=routes.filter(r=>r.category!=='ski'||ski.has(r));
     }
     var groups=[['hiking','Пешие маршруты'],['ski','Горнолыжные трассы'],['lift','Подъёмники'],['nordic','Беговые лыжи'],['tubing','Тюбинг'],['training','Учебные участки']];
-    groups.forEach(function(group){var list=routes.filter(function(r){return r.category===group[0];});if(!list.length)return;var title=document.createElement('h4');title.textContent=group[1];section.append(title);list.forEach(function(r){var b=document.createElement('button');b.type='button';b.textContent=r.title+((r.displayDistanceM??r.distanceM)?' · '+((r.displayDistanceM??r.distanceM)/1000).toLocaleString('ru-RU',{maximumFractionDigits:1})+' км':'')+(r.closed?' · Закрыта':'')+(r.buildStatus&&r.buildStatus!=='ready'?' · '+(r.hasGeometry?'неполный':'только точки'):'');b.dataset.routeId=r.id;b.style.setProperty('--route-color',r.color);section.append(b);});});
+    groups.forEach(function(group){var list=routes.filter(function(r){return r.category===group[0]&&(r.category!=='lift'||scope.vbShowLifts);});if(!list.length)return;var title=document.createElement('h4');title.textContent=group[1];section.append(title);list.forEach(function(r){var b=document.createElement('button');b.type='button';b.textContent=r.title+((r.displayDistanceM??r.distanceM)?' · '+((r.displayDistanceM??r.distanceM)/1000).toLocaleString('ru-RU',{maximumFractionDigits:1})+' км':'')+(r.closed?' · Закрыта':'')+(r.buildStatus&&r.buildStatus!=='ready'?' · '+(r.hasGeometry?'неполный':'только точки'):'');b.dataset.routeId=r.id;b.style.setProperty('--route-color',r.color);section.append(b);});});
     container.append(section);
   }
   scope.vbRefreshPlaceRoutes=function(){if(selectedIdx<0)return;var data=markers[selectedIdx].data;for(var container of [panelBody,mcardBodyInner]){if(container.dataset.placeId===data.id)renderPlaceRoutes(container,data);}};
-  scope.vbSetResortSlope=function(slope){
+  var placeFocus=true;
+  scope.vbSetResortSlope=function(slope,focus=false){
     resortSlope=slope;
-    if(markers[selectedIdx]?.data.canonicalId==='mratkino'){scope.vbRefreshPlaceRoutes();repositionMap();}
+    if(markers[selectedIdx]?.data.canonicalId==='mratkino'){scope.vbRefreshPlaceRoutes();if(focus){placeFocus=true;repositionMap();}}
   };
 
   /* ═══ Navigation ═══ */
@@ -302,11 +303,13 @@ function mountYandex(catalog,config,scope){
   /* ═══ Map reposition ═══ */
   var repositionTimer=null;
 
+  function desktopCard(){return mapContainer.closest('.vb-t1__map').clientWidth>960;}
+
   function repositionMap(){
-    if(!map||selectedIdx<0)return;
+    if(!map||selectedIdx<0||!placeFocus)return;
     try{
       var m=markers[selectedIdx],mapRect=mapContainer.getBoundingClientRect();
-      var desktop=mapContainer.ownerDocument.documentElement.clientWidth>960;
+      var desktop=desktopCard();
       var card=desktop?panel:mcard,open=desktop?panel.classList.contains('vb-t1__panel--open'):mcard.classList.contains('vb-t1__mcard--visible');
       var box=open?card.getBoundingClientRect():null,dock=desktop?'right':'bottom',target=visibleMapArea(mapRect,box,dock),zoom=map.getZoom();
       const bounds=resortFrame(m.data);
@@ -326,13 +329,13 @@ function mountYandex(catalog,config,scope){
   var cardModeTimer;
   function syncCardMode(){
     if(selectedIdx<0||isTransitioning)return;
-    var desk=document.getElementById("vbT1MapContainer").ownerDocument.documentElement.clientWidth>960;
+    var desk=desktopCard();
     var wrong=desk?mcard.classList.contains("vb-t1__mcard--visible"):panel.classList.contains("vb-t1__panel--open");
     if(!wrong)return;
     var idx=selectedIdx;
     panel.classList.remove("vb-t1__panel--open","vb-t1__panel--places");
     mcard.classList.remove("vb-t1__mcard--visible","vb-t1__mcard--expanded");
-    selectedIdx=-1;selectMarkerByIndex(idx);
+    selectedIdx=-1;selectMarkerByIndex(idx,placeFocus);
   }
   function scheduleCardMode(){clearTimeout(cardModeTimer);cardModeTimer=setTimeout(syncCardMode,260);}
   function scheduleReposition(){clearTimeout(repositionTimer);repositionTimer=setTimeout(repositionMap,80);}
@@ -340,8 +343,9 @@ function mountYandex(catalog,config,scope){
   for(const card of [panel,mcard])card.addEventListener('transitionend',function(e){if(e.target===card&&selectedIdx>=0)scheduleReposition();});
 
   /* ═══ Select marker ═══ */
-  function selectMarkerByIndex(idx){
-    if(idx===selectedIdx||isTransitioning)return;
+  function selectMarkerByIndex(idx,focus=true){
+    if(isTransitioning)return;
+    placeFocus=focus;if(idx===selectedIdx)return;
     deselectMarker();
     if(vbRoutes)vbRoutes.clear();
     selectedIdx=idx;
@@ -354,7 +358,7 @@ function mountYandex(catalog,config,scope){
     var vis=getVis();
     for(var i=0;i<vis.length;i++)if(vis[i]===idx){updCounter(i,vis.length);break;}
 
-    var desk=document.getElementById('vbT1MapContainer').ownerDocument.documentElement.clientWidth>960;
+    var desk=desktopCard();
     var tgt=desk?panelBody:mcardBodyInner;
 
     tgt.style.opacity='0';tgt.style.transform='translateY(6px)';
@@ -406,10 +410,17 @@ function mountYandex(catalog,config,scope){
     // Closing a card keeps the visitor's current map position.
   }
 
-  function toggleMcard(){mcard.classList.toggle('vb-t1__mcard--expanded');document.getElementById('vbT1McardToggle').setAttribute('aria-expanded',String(mcard.classList.contains('vb-t1__mcard--expanded')));setTimeout(repositionMap,400);}
+  function setMobileCardExpanded(expanded){
+    mcard.classList.toggle('vb-t1__mcard--expanded',expanded);
+    document.getElementById('vbT1McardToggle').setAttribute('aria-expanded',String(expanded));
+  }
+  function toggleMcard(){
+    const expanded=!mcard.classList.contains('vb-t1__mcard--expanded');
+    setMobileCardExpanded(expanded);window.dispatchEvent(new CustomEvent('vb-card-expanded',{detail:expanded}));scheduleReposition();
+  }
   var swipeStart=null;const grip=mcard.querySelector('.vb-t1__mcard-bar');
   grip.addEventListener('pointerdown',function(e){if(e.pointerType==='touch'&&!e.target.closest('button,a')){swipeStart={y:e.clientY,id:e.pointerId};grip.setPointerCapture(e.pointerId);}});
-  grip.addEventListener('pointerup',function(e){if(!swipeStart||swipeStart.id!==e.pointerId)return;const delta=e.clientY-swipeStart.y;swipeStart=null;if(Math.abs(delta)<30)return;const expanded=delta<0;mcard.classList.toggle('vb-t1__mcard--expanded',expanded);document.getElementById('vbT1McardToggle').setAttribute('aria-expanded',String(expanded));scheduleReposition();});
+  grip.addEventListener('pointerup',function(e){if(!swipeStart||swipeStart.id!==e.pointerId)return;const delta=e.clientY-swipeStart.y;swipeStart=null;if(Math.abs(delta)<30)return;const expanded=delta<0;setMobileCardExpanded(expanded);window.dispatchEvent(new CustomEvent('vb-card-expanded',{detail:expanded}));scheduleReposition();});
   grip.addEventListener('pointercancel',function(){swipeStart=null;});
 
   /* ═══ Контролы карты: изменение масштаба ═══ */
@@ -508,20 +519,20 @@ function mountYandex(catalog,config,scope){
   }
 
   /* ═══ Navigate to specific points ═══ */
-  function navToKiosk(kid){
+  function navToKiosk(kid,focus=true){
     switchTab('stamps',false,false);
     var sp=findSp(kid);if(!sp)return;
-    map.setCenter(sp.coords,sp.zoom||16,{duration:400});
-    for(var i=0;i<markers.length;i++){if(markers[i].type==='kiosk'&&markers[i].dataId===kid){selectMarkerByIndex(i);return;}}
+    if(focus)map.setCenter(sp.coords,sp.zoom||16,{duration:400});
+    for(var i=0;i<markers.length;i++){if(markers[i].type==='kiosk'&&markers[i].dataId===kid){selectMarkerByIndex(i,focus);return;}}
   }
 
-  function navToLoc(lid){
+  function navToLoc(lid,focus=true){
     switchTab('places',false,false);
     var loc=findLoc(lid);if(!loc)return;
-    if(!resortFrame(loc)){
+    if(focus&&!resortFrame(loc)){
       if(loc.bounds){var b=loc.bounds;map.setBounds([[b[1],b[0]],[b[3],b[2]]],{checkZoomRange:true,zoomMargin:innerWidth<=640?[35,30,180,30]:[40,350,40,40],duration:400});}else map.setCenter(loc.coords,loc.zoom||15,{duration:400});
     }
-    for(var i=0;i<markers.length;i++){if(markers[i].type==='location'&&markers[i].dataId===lid){selectMarkerByIndex(i);return;}}
+    for(var i=0;i<markers.length;i++){if(markers[i].type==='location'&&markers[i].dataId===lid){selectMarkerByIndex(i,focus);return;}}
   }
 
   /* ═══ Hash ═══ */

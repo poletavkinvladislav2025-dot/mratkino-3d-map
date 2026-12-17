@@ -6,7 +6,7 @@ function fitOrdinaryBounds(map,bounds,padding,maxZoom){
 
 /* Shared route geometry, rendered by the ordinary map adapter. */
 function createYandexRoutes(ymaps,map,config,onSelect,onError,loadCatalog){
- const base=config.integrationBase||new URL('.',document.currentScript?.src||location.href).href,cache=new Map(),pool=new Map();let routes=[],selected=null,view='places',serial=0,choice=0,timer,pointObjects=[];
+ const base=config.integrationBase||new URL('.',document.currentScript?.src||location.href).href,cache=new Map(),pool=new Map();let routes=[],selected=null,view='places',serial=0,choice=0,timer,pointObjects=[],liftsVisible=false;
  const boundsOf=coords=>coords.reduce((b,p)=>[[Math.min(b[0][0],p[0]),Math.min(b[0][1],p[1])],[Math.max(b[1][0],p[0]),Math.max(b[1][1],p[1])]],[[180,90],[-180,-90]]);
  const intersects=(a,b)=>a[0][0]<=b[1][0]&&a[1][0]>=b[0][0]&&a[0][1]<=b[1][1]&&a[1][1]>=b[0][1];
  function load(asset){if(!cache.has(asset))cache.set(asset,fetch(new URL('../'+asset,base)).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json();}).then(data=>data.features.flatMap((f,index)=>!['LineString','MultiLineString'].includes(f.geometry.type)?[]:(f.geometry.type==='LineString'?[f.geometry.coordinates]:f.geometry.coordinates).map((coords,line)=>({coords,bounds:boundsOf(coords),properties:f.properties,key:index+'/'+line})))).catch(e=>{cache.delete(asset);throw e;}));return cache.get(asset);}
@@ -15,7 +15,7 @@ function createYandexRoutes(ymaps,map,config,onSelect,onError,loadCatalog){
  async function getRoutes(){routes=await loadCatalog();return routes;}
  function schedule(){clearTimeout(timer);timer=setTimeout(()=>refresh().catch(onError),120);}
  async function refresh(){const turn=++serial;await getRoutes();if(turn!==serial)return;const selectedMeta=resolve(selected),entryRoute=config.route||config.routeId,entryPlace=config.place||config.placeId,scopePlace=selectedMeta?.placeId||resolve(entryRoute)?.placeId||entryPlace,isolated=config.routeScope!=='0'&&!!scopePlace&&scopePlace!=='all';const zoom=map.getZoom(),b=map.getBounds(),box=[[b[0][1]-.025,b[0][0]-.025],[b[1][1]+.025,b[1][0]+.025]],wanted=new Set();
-  if(view==='places')await Promise.all(routes.filter(r=>r.hasGeometry!==false&&r.bounds&&(!isolated||r.placeId===scopePlace)&&(r.id===selectedMeta?.id||zoom>=r.minZoom&&intersects(r.bounds,box))).map(async r=>{
+  if(view==='places')await Promise.all(routes.filter(r=>r.hasGeometry!==false&&(r.category!=='lift'||liftsVisible||r.id===selectedMeta?.id)&&r.bounds&&(!isolated||r.placeId===scopePlace)&&(r.id===selectedMeta?.id||zoom>=r.minZoom&&intersects(r.bounds,box))).map(async r=>{
    const asset=r.displayAsset&&(r.placeId!=='all'||zoom>=7)?r.displayAsset:r.asset,data=await load(asset);if(turn!==serial)return;
    for(const f of data){if(r.featureId&&f.properties.id!==r.featureId||r.featureIds&&!r.featureIds.includes(f.properties.id)||!intersects(f.bounds,box))continue;
     const key=r.id+'/'+asset+'/'+f.key;wanted.add(key);let item=pool.get(key);
@@ -45,6 +45,7 @@ function createYandexRoutes(ymaps,map,config,onSelect,onError,loadCatalog){
  }
  map.events.add('boundschange',schedule);schedule();
  return {get selected(){return selected;},getRoutes,fit,
+  setLifts(visible){liftsVisible=visible;schedule();},
   setView(next){choice++;view=next;if(next!=='places')selected=null;drawPoints();return refresh().catch(onError);},
   clear(){choice++;selected=null;drawPoints();schedule();},
   async select(id,focus=true){
