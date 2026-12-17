@@ -1,8 +1,8 @@
 {
-  "previewRef": "f3c2c385acb7f1d19d480a895f2993eb13532c3a",
+  "previewRef": "32e667c4f81a84338a66d4d15fb27e3b22ebb8d2",
   "publicPath": "/mratkino-3d-map/preview/unified/",
   "workflow": "unified.yml",
-  "change": "Move lifts into resort cards, add three mobile card positions, and preserve the selected slope or track in shared links.",
-  "validated": "Production build, 98 unit checks and targeted mobile, desktop, route framing and share-link browser checks with local tile fixtures.",
+  "change": "Add the owner-provided one-way Aygir station GPX as a separate route with its original download and station access notice.",
+  "validated": "Production build, 99 unit checks and targeted browser checks for the GPX route, mobile 3D framing, shared URL selection and satellite recovery with local tile fixtures.",
   "reason": "Update the continuing Unified map and its existing Tilda integration."
 }
