@@ -63,6 +63,7 @@ export class DirectionsController{
    if(selected.displayDistanceM)h.text(card,`${selected.displayDistanceLabel}: ≈ ${(selected.displayDistanceM/1000).toLocaleString('ru-RU',{maximumFractionDigits:1})} км.`,'direction-distance');
    if(selected.startName)h.text(card,`Старт: ${selected.startName}`,'direction-start');
    appendRouteSiteLink(card,selected.startUrl,'До старта');
+   if(selected.visitNotice)h.text(card,selected.visitNotice,'warning');
    if(routeStatus(selected))h.text(card,routeStatus(selected)+'. '+selected.statusReason,'warning');
    const access=byId(selected.mapPlaceId)?.visit?.details?.['Доступ'];
    if(access)h.text(card,access,'access-note');

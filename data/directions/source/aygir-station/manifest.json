@@ -1,0 +1,18 @@
+[
+  {
+    "routeId": "aigir-station-gpx",
+    "file": "Aygir_ot_stantsii.gpx",
+    "sha256": "19c744c46ebf611b4b57d7883ba7efc9d044086bb6a40628fec9ba281427e49b",
+    "vertices": 53,
+    "reverse": false,
+    "clipAtGoal": false,
+    "sourceFile": "Aygir_ot_stantsii.gpx",
+    "sourcePage": null,
+    "checkedAt": "2026-12-17",
+    "sourceLabel": "GPX предоставлен владельцем карты",
+    "startName": "Начало GPX у станции Айгир",
+    "distanceLabel": "В одну сторону",
+    "description": "Трек от станции Айгир до скал Зубы Шурале из файла, предоставленного владельцем карты. Показан путь в одну сторону.",
+    "visitNotice": "Пеший проход у железной дороги не проверен. Пользуйтесь обозначенными переходами и не идите по путям."
+  }
+]

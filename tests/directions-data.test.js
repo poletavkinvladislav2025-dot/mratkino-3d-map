@@ -26,10 +26,10 @@ test('route framing waits for the next idle frame if the camera moves during lay
  assert.equal(listeners.size,0);
 });
 test('every supplied route has one stable ID, explicit completeness and source provenance; old links resolve without duplicate lines',()=>{
- assert.deepEqual(ALL_DIRECTION_ROUTES.map(r=>r.id),source.routes.map(r=>r.id));assert.equal(new Set(ALL_DIRECTION_ROUTES.map(r=>r.id)).size,46);
+ assert.deepEqual(ALL_DIRECTION_ROUTES.map(r=>r.id),source.routes.map(r=>r.id));assert.equal(new Set(ALL_DIRECTION_ROUTES.map(r=>r.id)).size,47);
  // Owner 12.11.2026: Arskiy Kamen and Kamennaya Rechka are reached by road; their old route ids open the place.
  // Owner 13.11.2026: duplicates are not shown, and no route without a line is shown; their ids open the place.
- assert.deepEqual(PLACE_ONLY_ROUTES,{'iremel-tyulyuk-village':'iremel','kamennaya-rechka-otnurok':'kamennaya-rechka','arskiy-kamen-short':'arskiy-kamen','kushay-road':'kushay'});assert.equal(DIRECTION_ROUTES.length,42);assert.ok(DIRECTION_ROUTES.every(r=>r.hasGeometry));assert.ok(!geo.features.some(f=>PLACE_ONLY_ROUTES[f.properties.id]));
+ assert.deepEqual(PLACE_ONLY_ROUTES,{'iremel-tyulyuk-village':'iremel','kamennaya-rechka-otnurok':'kamennaya-rechka','arskiy-kamen-short':'arskiy-kamen','kushay-road':'kushay'});assert.equal(DIRECTION_ROUTES.length,43);assert.ok(DIRECTION_ROUTES.every(r=>r.hasGeometry));assert.ok(!geo.features.some(f=>PLACE_ONLY_ROUTES[f.properties.id]));
  for(const r of DIRECTION_ROUTES){assert.equal(r.publicReady,r.buildStatus==='ready');assert.equal(r.hasGeometry,geo.features.some(f=>f.properties.id===r.id));assert.ok(r.revision);assert.ok(r.checkedAt);assert.equal(r.originalStartPointId,source.routes.find(x=>x.id===r.id).startPointId);if(r.hasGeometry){assert.ok(r.geometrySource);assert.ok(r.distanceM>0);const a=audit.routes.find(a=>a.routeId===r.id);if(r.geometrySource==='calculated_osm_walking'){assert.match(a.provenance.url,/profile=(trekking|hiking-mountain)/);assert.ok(!a.provenance.wayTags.some(t=>/railway=(rail|narrow_gauge|light_rail)/.test(t)));}}else{assert.equal(r.distanceM,null);assert.ok(r.statusReason);}
   for(const p of r.points){assert.notEqual(p.precision,'not_trailhead');const original=source.points.find(x=>x.id===p.id);if(original)assert.deepEqual(p.coordinates,[original.lon,original.lat]);}
  }
@@ -50,4 +50,22 @@ test('Iremel variants differ, Kraka is a short radial route, Kirеl doubles its 
  const kushay=directionRoute('kushay-abzakovo');assert.equal(kushay.geometrySource,'source_gpx');assert.match(kushay.downloadUrl,/suraltrail\.ru/);assert.equal(directionPlace('kushay').defaultRouteId,'kushay-abzakovo');
  assert.equal(directionRoute('kurtashtau-station').geometrySource,'source_gpx');assert.equal(directionRoute('kurtashtau-sok').geometrySource,'source_gpx');assert.equal(directionRoute('arvyak-ryaz-main').publicReady,false);
  const p=directionPadding(390,650,350,290);assert.ok(p.bottom<=650*.48);assert.equal(p.left,44);
+});
+
+test('the owner’s Aygir GPX adds an exact one-way alternative with no return or railway claim',()=>{
+ const route=directionRoute('aigir-station-gpx');
+ const original=fs.readFileSync('data/directions/source/aygir-station/Aygir_ot_stantsii.gpx');
+ const download=fs.readFileSync('public/region/directions/aigir-station-gpx.gpx');
+ const positions=[...original.toString('utf8').matchAll(/<trkpt lat="([^"]+)" lon="([^"]+)">/g)]
+  .map(([,lat,lon])=>[Number(lon),Number(lat)]);
+ assert.equal(positions.length,53);
+ assert.deepEqual(download,original);
+ assert.deepEqual(geo.features.find(f=>f.properties.routeId===route.id).geometry,{type:'LineString',coordinates:positions});
+ assert.deepEqual(route.points.map(p=>[p.role,p.coordinates]),[['start',positions.at(0)],['goal',positions.at(-1)]]);
+ assert.equal(route.displayDistanceM,2775);
+ assert.equal(route.displayDistanceLabel,'В одну сторону');
+ assert.equal(route.returnLabel,null);
+ assert.match(route.visitNotice,/железной дороги не проверен/);
+ assert.equal(directionPlace('aygir').defaultRouteId,'aigir-shurale');
+ assert.equal(directionRoute('aigir-shurale').geometrySource,'calculated_osm_walking');
 });

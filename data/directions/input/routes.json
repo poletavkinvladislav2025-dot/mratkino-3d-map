@@ -771,6 +771,15 @@
       "kind": "destination",
       "source": "OpenStreetMap node 747120927",
       "precision": "source_point"
+    },
+    {
+      "id": "aigir-station-gpx-finish",
+      "name": "Конец GPX у Зубьев Шурале",
+      "lat": 54.134886,
+      "lon": 57.671946,
+      "kind": "destination",
+      "source": "Aygir_ot_stantsii.gpx",
+      "precision": "provided_gpx_endpoint"
     }
   ],
   "places": [
@@ -853,7 +862,8 @@
       "pagePath": null,
       "routeIds": [
         "aigir-shurale",
-        "aigir-ufa"
+        "aigir-ufa",
+        "aigir-station-gpx"
       ],
       "defaultRouteId": "aigir-shurale",
       "stampAvailable": null
@@ -2555,6 +2565,38 @@
       ],
       "publicReady": false,
       "buildAllowed": false
+    },
+    {
+      "id": "aigir-station-gpx",
+      "placeId": "aigir",
+      "name": "Айгир от станции (GPX)",
+      "startPointId": "aigir-station",
+      "goalPointId": "aigir-station-gpx-finish",
+      "viaPointIds": [],
+      "finishPointId": "aigir-station-gpx-finish",
+      "tripType": "point_to_point",
+      "status": "owner_gpx",
+      "geometry": null,
+      "referenceTrackId": null,
+      "notes": "Обратный путь в файле отсутствует.",
+      "sourceUrl": null,
+      "pagePath": null,
+      "isDefaultForPlace": false,
+      "days": null,
+      "orderedControlPoints": [
+        {
+          "pointId": "aigir-station",
+          "lat": 54.125814,
+          "lon": 57.695885
+        },
+        {
+          "pointId": "aigir-station-gpx-finish",
+          "lat": 54.134886,
+          "lon": 57.671946
+        }
+      ],
+      "publicReady": false,
+      "buildAllowed": true
     }
   ],
   "referenceTracksFile": "source-tracks.geojson",

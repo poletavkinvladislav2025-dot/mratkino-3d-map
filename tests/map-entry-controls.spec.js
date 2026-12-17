@@ -419,3 +419,37 @@ test('a long-distance trail keeps its description and whole-trail action in 3D',
  await expect.poll(()=>app.evaluate(el=>el.map.getPitch()),{timeout:20000}).toBe(0);
  await expect(card).toBeVisible();
 });
+
+test('Aygir GPX opens from the place card and keeps the selected track in mobile 3D',async({page})=>{
+ await page.setViewportSize({width:1240,height:840});
+ await page.goto('/integration/entry-controls.html');
+ const block=page.locator('.vb-map-complete');
+ const search=block.getByRole('combobox',{name:'Найти место или маршрут'});
+ await search.fill('Айгир');
+ await block.getByRole('option').filter({hasText:'Айгир'}).first().click();
+ await block.getByRole('group',{name:'Варианты маршрута'}).getByRole('button',{name:'Айгир от станции (GPX)',exact:true}).click();
+ await expect(page).toHaveURL(/routeId=aigir-station-gpx/);
+ const route=block.locator('.vb-route-detail');
+ await expect(route).toContainText('В одну сторону: ≈ 2,8 км');
+ await expect(route).toContainText('Пеший проход у железной дороги не проверен.');
+ await expect(route.getByRole('link',{name:'До старта',exact:true})).toHaveAttribute('href',/54\.125736,57\.695802/);
+ await page.setViewportSize({width:390,height:844});
+ await route.locator('.vb-route-detail-toggle').click();
+ await block.getByRole('button',{name:'3D-карта',exact:true}).click();
+ const app=page.frameLocator('iframe').locator('mratkino-map');
+ await expect(app).toHaveAttribute('data-route','aigir-station-gpx',{timeout:60000});
+ await expect(app.locator('.mratkino-detail-toggle')).toHaveAttribute('aria-expanded','true');
+ const fit=app.getByRole('button',{name:'Показать весь маршрут',exact:true});
+ await fit.click();
+ await expect(app).toHaveAttribute('data-route-fit','ready',{timeout:60000});
+ await expect.poll(()=>app.evaluate(async el=>{
+  const map=el.map,{clientWidth:w,clientHeight:h}=map.getContainer();
+  const data=await map.getSource('direction-routes').getData();
+  const features=data.features.filter(f=>f.properties.routeId==='aigir-station-gpx');
+  return features.length>0&&features.every(f=>f.geometry.coordinates.every(coords=>{
+   const point=map.project(coords);return point.x>0&&point.x<w&&point.y>0&&point.y<h;
+  }));
+ })).toBe(true);
+ await app.locator('.directions-panel .direction-about summary').first().click();
+ await expect(app.getByRole('link',{name:'Исходный GPX ↗',exact:true})).toHaveAttribute('href',/\/region\/directions\/aigir-station-gpx\.gpx$/);
+});

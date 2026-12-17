@@ -413,6 +413,7 @@
     site.textContent=current.category==='hiking'?'О маршруте на Visit Beloretsk':'О курорте на Visit Beloretsk';
     site.target='_blank';site.rel='noopener noreferrer';content.append(site);
    }
+   if(current.visitNotice){const warning=document.createElement('p');warning.className='vb-route-status';warning.textContent=current.visitNotice;content.append(warning);}
    const actions=document.createElement('div');actions.className='vb-route-actions';
    if(current.bounds)actions.append(button('Весь маршрут',()=>adapter()?.fitRoute?.()));
    if(place&&current.placeId!=='all'&&(!(isScoped&&config.route)||hasLocalChoices))actions.append(button('← К месту',()=>choosePlace(place.id,true,true)));
