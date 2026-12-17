@@ -1,3 +1,4 @@
+import {nextDockLevel,updateDockLevel,bindDockSwipe} from '../map-dock.js';
 import {MapImagery,imagerySwitch,IMAGERY_CSS} from '../imagery.js';
 import {DirectionsController} from './directions-controller.js';
 import {DIRECTION_ROUTES,directionRoute,directionPlace,defaultDirectionRoute,directionPadding,PLACE_ONLY_ROUTES} from './directions.js';
@@ -65,6 +66,10 @@ export class RegionController{
   const layerButton=this.button('☷','Слои карты',()=>{this.searchPanel.hidden=true;search.setAttribute('aria-expanded','false');const open=this.layerPanel.hidden;this.layerPanel.hidden=!open;layerButton.setAttribute('aria-expanded',String(open));});layerButton.innerHTML=MAP_ICONS.layers;this.layerButton=layerButton;layerButton.dataset.action='layers';layerButton.setAttribute('aria-expanded','false');nav.append(layerButton);
   nav.append(h.$('[data-action=life]'));
   const about=h.$('.data-button');about.innerHTML=MAP_ICONS.info;about.setAttribute('aria-label','О карте');about.title='О карте';nav.append(about);h.$('.toolbar').before(nav);
+  if(this.externalControls){
+   const tools=document.createElement('div');tools.className='embedded-map-tools';
+   tools.append(h.$('[data-action=life]'),about);h.$('.map-wrap').append(tools);
+  }
   const body=h.$('.panel-body'),local=document.createElement('div');local.className='resort-content';const layers=h.$('.layers');for(const c of [...body.children])if(c!==layers)local.append(c);body.prepend(local);
   const panel=document.createElement('section');panel.className='region-panel';panel.setAttribute('aria-live','polite');body.prepend(panel);
   const close=this.button('×','Закрыть карточку',()=>this.showCard(false));close.className='card-close';h.$('.sidebar').prepend(close);const collapse=this.button('−','Свернуть карточку',()=>{const collapsed=h.$('.sidebar').classList.toggle('collapsed');collapse.textContent=collapsed?'+':'−';collapse.setAttribute('aria-label',collapsed?'Развернуть карточку':'Свернуть карточку');collapse.title=collapse.getAttribute('aria-label');this.resizeLayout(true);});collapse.className='card-collapse';close.after(collapse);
@@ -210,10 +215,8 @@ export class RegionController{
   this.updateSlopeViews();this.updateLocalChoices();const key=this.id+':'+this.routeId;if(this.placeCardKey===key)return;this.placeCardKey=key;
   card.replaceChildren();h.$('h1').textContent=p?.name||'Белорецкий район';h.$('.sidebar').scrollTop=0;h.$('.panel-body').scrollTop=0;
   h.cardTitle(card,placeKind(p?.kind),p?.name||'Ваш маршрут');
-  if(!p)return;this.gallery.mount(card,p);
+  if(!p)return;
   if(p.address)h.text(card,p.address,'place-address');
-  if(p.description)h.text(card,p.description,p.historical?'historical-note':'place-description');
-  for(const [label,value] of Object.entries({...(p.access?{'Доступ':p.access}:{}),...p.visit?.details}))h.text(card,`${label}: ${value}`,'access-note');
   if(p.model==='pond-bathing'){
    const seasons=document.createElement('div');seasons.className='pond-seasons';seasons.setAttribute('role','group');seasons.setAttribute('aria-label','Сезон у пруда');
    for(const [id,label] of [['winter','Зима'],['summer','Лето']]){
@@ -232,6 +235,9 @@ export class RegionController{
    directions.textContent='Как добраться';
    card.append(directions);
   }
+  if(p.description)h.text(card,p.description,p.historical?'historical-note':'place-description');
+  for(const [label,value] of Object.entries({...(p.access?{'Доступ':p.access}:{}),...p.visit?.details}))h.text(card,`${label}: ${value}`,'access-note');
+  this.gallery.mount(card,p);
   if(p.photoReference&&p.photoReference!==p.sourceUrl){const photo=document.createElement('a');photo.href=p.photoReference;photo.target='_blank';photo.rel='noopener noreferrer';photo.textContent='Фото объекта ↗';card.append(photo);}
   for(const action of p.visit?.actions||[]){
    if(action.placeId){card.append(this.button(action.label,action.label,()=>this.choose(action.placeId)));continue;}
@@ -266,7 +272,7 @@ export class RegionController{
   this.updateLocalChoices();
   const compactResort=this.localDockActive()&&!this.slopeViews.hidden;
   const resortDetails=compactResort&&this.routeId?.startsWith('mratkino/');
-  h.$('.region-panel').hidden=this.importActive||!!resortDetails||!!(this.localDockActive()&&!this.localChoices.hidden&&this.routeId);
+  h.$('.region-panel').hidden=this.importActive||!!(this.externalControls&&this.routeId?.startsWith('long-distance/'))||!!resortDetails||!!(this.localDockActive()&&!this.localChoices.hidden&&this.routeId);
   h.$('.resort-content').hidden=this.importActive||this.id!=='mratkino'||!h.resortLoaded||(compactResort&&!resortDetails);
   h.$('.lift-list').hidden=!!compactResort;
   if(compactResort){
@@ -277,7 +283,9 @@ export class RegionController{
     : details?.textContent||'Мраткино';
   }
   this.ski.panel.hidden=this.importActive||this.id!=='abzakovo';this.hiking.section.hidden=true;this.routesPanel.hidden=!this.importActive;this.catalog.renderCard();this.directions.render();
-  if(this.localChoices&&!this.localChoices.hidden)this.resortDetailTitle.textContent=this.localChoices.querySelector('[aria-pressed=true]')?.textContent||byId(this.id)?.name||'Подробнее';
+  this.updateDockActions();
+  if(this.routeId?.startsWith('long-distance/')&&this.externalControls)this.resortDetailTitle.textContent=this.longDistance.selected()?.name||'Маршрут';
+  else if(this.localChoices&&!this.localChoices.hidden)this.resortDetailTitle.textContent=this.localChoices.querySelector('[aria-pressed=true]')?.textContent||byId(this.id)?.name||'Подробнее';
   else if(this.externalControls&&!compactResort)this.resortDetailTitle.textContent=h.$('.directions-panel .direction-card h3')?.textContent||byId(this.id)?.name||'Подробнее';
  }
  showCard(open){this.cardOpen=open;this.renderCard();if(!open)this.host.map?.setPadding({top:0,bottom:0,left:0,right:0});this.bridge.updateURL();}
@@ -346,16 +354,27 @@ export class RegionController{
   const body=h.$('.panel-body');
   body.id='mratkino-details';
   summary.setAttribute('aria-controls',body.id);
-  summary.addEventListener('click',()=>{
-   const open=summary.getAttribute('aria-expanded')==='false';
-   this.setCardExpanded(open);
-   if(this.externalControls)this.bridge.event('cardExpandedChanged',{expanded:open});
-  });
+  this.cardLevel=0;
+  const changeLevel=level=>{
+   this.setCardLevel(level);
+   if(this.externalControls)this.bridge.event('cardExpandedChanged',{expanded:level>0,level});
+  };
+  summary.addEventListener('click',()=>changeLevel(this.externalControls?nextDockLevel(this.cardLevel):Number(!this.cardLevel)));
+  if(this.externalControls)bindDockSwipe(summary,()=>this.cardLevel,changeLevel);
   this.resortDetailTitle=document.createElement('strong');
   this.resortDetailAction=document.createElement('span');
-  this.resortDetailAction.textContent='Подробнее';
+  this.resortDetailAction.textContent='Подробнее';this.resortDetailAction.dataset.dockCaption='';
   summary.append(this.resortDetailTitle,this.resortDetailAction);
   sidebar.prepend(summary);
+  if(this.externalControls){
+   const actions=document.createElement('div');actions.className='map-card-actions';
+   this.cardShare=this.button('Поделиться','Поделиться',()=>this.bridge.event('shareSelected'));
+   this.cardLift=this.button('Показать подъёмники','Показать подъёмники',()=>{
+    const visible=!h.$('[data-layer=lifts]').checked;
+    this.setLifts(visible);this.bridge.event('liftsChanged',{visible});
+   });
+   actions.append(this.cardShare,this.cardLift);body.append(actions);
+  }
   style.textContent+=`
    .mratkino-slope-views{display:grid;flex:none;gap:4px;padding:6px 10px;border-bottom:1px solid #dce8df;background:#fff}
    .mratkino-slope-views[hidden]{display:none}
@@ -393,10 +412,24 @@ export class RegionController{
    .explorer.mratkino-local-controls .route-label[aria-pressed=true]{background:#ffc76c;color:#452707}
   `;
  }
- setCardExpanded(expanded){
-  this.host.$('.mratkino-detail-toggle').setAttribute('aria-expanded',String(expanded));
-  this.resortDetailAction.textContent=expanded?'Свернуть':'Подробнее';
+ setCardLevel(level){
+  this.cardLevel=level;
+  const h=this.host,button=h.$('.mratkino-detail-toggle');
+  updateDockLevel(h.$('.sidebar'),button,level);
+  if(!this.externalControls)this.resortDetailAction.textContent=level?'Свернуть':'Подробнее';
  }
+ setLifts(visible){
+  const h=this.host;h.$('[data-layer=lifts]').checked=visible;h.updateLayers();this.updateDockActions();
+ }
+ updateDockActions(){
+  if(!this.cardLift)return;
+  const visible=this.host.$('[data-layer=lifts]').checked;
+  const text=visible?'Скрыть подъёмники':'Показать подъёмники';
+  this.cardLift.hidden=!['mratkino','abzakovo'].includes(this.id)&&!this.catalog.datasets[this.id]?.features.some(f=>f.properties.category==='lift');
+  this.cardLift.setAttribute('aria-pressed',String(visible));
+  this.cardLift.textContent=text;this.cardLift.setAttribute('aria-label',text);
+ }
+
  localDockActive(){
   if(this.externalControls)return true;
   return this.compactPlace==='mratkino'&&this.slopeViews?.hidden===false
@@ -470,14 +503,15 @@ export class RegionController{
  fitResortView(view,animate){
   const h=this.host;
   if(!h.resortLoaded)return;
-  const trails=h.data.trails.features;
-  const bounds=boundsFor(view==='overview'?[...trails,...h.data.lifts.features]:trails.filter(trail=>trail.properties.slope===view));
+  const trails=h.data.trails.features.filter(({properties:{slope,name}})=>/^[ЮС][1-4]$/.test(name)&&(view==='overview'||slope===view));
+  const bounds=boundsFor(trails);
   const bearing=h.cameras[view==='overview'?'south':view]?.bearing??0;
   h.map.stop();
   h.map.resize();
   h.map.setPadding({top:0,right:0,bottom:0,left:0});
   h.mode2D=false;
   h.flyToBounds(bounds,bearing,42,animate,16.5);
+  if(this.externalControls&&trails.length)this.directions.finishTerrainFit(null,trails);
  }
  updateSlopeViews(){
   if(!this.slopeViews)return;

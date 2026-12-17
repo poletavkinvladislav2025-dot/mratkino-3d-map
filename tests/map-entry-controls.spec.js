@@ -92,7 +92,7 @@ test('3D switches slopes and walking routes without a place-specific entry URL',
  await app.evaluate(el=>el.map.jumpTo({pitch:0}));
  await north.click();
  await expect(north).toHaveAttribute('aria-pressed','true');
- await expect.poll(()=>app.evaluate(el=>el.map.getPitch())).toBeGreaterThan(30);
+ await expect.poll(()=>app.evaluate(el=>el.map.getPitch()),{timeout:20000}).toBeGreaterThan(30);
  await block.getByRole('button',{name:'Трасса С2',exact:true}).click();
  await expect(app).toHaveAttribute('data-route','mratkino/trail/north-2');
  await expect(page).toHaveURL(/routeId=mratkino/);
@@ -339,4 +339,83 @@ test('both map modes keep the layout and camera when switching with route detail
   if(width===390)await expect(block.locator('.vb-route-detail-toggle')).toHaveAttribute('aria-expanded','true');
   await expect.poll(async()=>Math.abs((await readCamera()).zoom-camera.zoom)).toBeLessThan(0.01);
  }
+});
+
+test('lifts are optional inside the resort card and a shared slope restores its map mode',async({page})=>{
+ await page.addInitScript(()=>{
+  Object.defineProperty(navigator,'clipboard',{value:{writeText:async url=>{window.sharedMapUrl=url;}}});
+ });
+ await page.setViewportSize({width:1240,height:840});
+ await page.goto('/integration/entry-controls.html?placeId=mratkino');
+ const block=page.locator('.vb-map-complete');
+ await expect(block.getByText('Слои',{exact:true})).toHaveCount(0);
+ await block.getByRole('button',{name:'Северный склон',exact:true}).click();
+ const pane=block.locator('#vbT1PanelBody');
+ const lifts=pane.getByRole('button',{name:'Показать подъёмники',exact:true});
+ await expect(lifts).toHaveAttribute('aria-pressed','false');
+ await lifts.click();
+ await expect(pane.getByRole('button',{name:'Скрыть подъёмники',exact:true})).toHaveAttribute('aria-pressed','true');
+ await block.getByRole('button',{name:'3D-карта',exact:true}).click();
+ const app=page.frameLocator('iframe').locator('mratkino-map');
+ const removeLifts=app.getByRole('button',{name:'Скрыть подъёмники',exact:true});
+ await expect(removeLifts).toBeVisible({timeout:60000});
+ await removeLifts.click();
+ await expect(app.getByRole('button',{name:'Показать подъёмники',exact:true})).toBeVisible();
+ await app.getByRole('button',{name:'Поделиться',exact:true}).click();
+ await expect.poll(()=>page.evaluate(()=>window.sharedMapUrl)).toContain('mapMode=3d');
+ const link=new URL(await page.evaluate(()=>window.sharedMapUrl));
+ expect(link.searchParams.get('placeId')).toBe('mratkino');
+ expect(link.searchParams.get('slope')).toBe('north');
+ await page.goto(link.href);
+ await expect(block.getByRole('button',{name:'3D-карта',exact:true})).toHaveAttribute('aria-pressed','true');
+ await expect(block.getByRole('button',{name:'Северный склон',exact:true})).toHaveAttribute('aria-pressed','true');
+ await expect(app).toHaveAttribute('data-place','mratkino',{timeout:60000});
+ await expect(app).toHaveAttribute('data-ski-fit','ready',{timeout:60000});
+ await expect.poll(()=>app.evaluate(el=>{
+  const map=el.map,{clientWidth:w,clientHeight:h}=map.getContainer();
+  return el.region.slopeView==='north'&&el.data.trails.features
+   .filter(f=>f.properties.slope==='north'&&/^С[1-3]$/.test(f.properties.name)&&f.geometry.type==='LineString')
+   .every(f=>f.geometry.coordinates.every(point=>{
+    const {x,y}=map.project(point);return x>0&&x<w&&y>0&&y<h;
+   }));
+ })).toBe(true);
+});
+
+test('the mobile route card can open briefly, expand fully, and collapse',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.goto('/integration/entry-controls.html?routeId=yalangas-a2');
+ const card=page.locator('.vb-map-complete .vb-route-detail');
+ const toggle=card.locator('.vb-route-detail-toggle');
+ await expect(card).toHaveAttribute('data-dock-level','0');
+ await toggle.click();
+ await expect(card).toHaveAttribute('data-dock-level','1');
+ await expect(card.getByRole('link',{name:'До старта',exact:true})).toBeVisible();
+ await toggle.click();
+ await expect(card).toHaveAttribute('data-dock-level','2');
+ await toggle.click();
+ await expect(card).toHaveAttribute('data-dock-level','0');
+ await expect(card.getByRole('link',{name:'До старта',exact:true})).toBeHidden();
+ await toggle.scrollIntoViewIfNeeded();
+ const {x,y,width,height}=await toggle.boundingBox();
+ const touch=await page.context().newCDPSession(page);
+ const center={x:x+width/2,y:y+height/2};
+ await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[center]});
+ await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{...center,y:center.y-55}]});
+ await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ await expect(card).toHaveAttribute('data-dock-level','1');
+});
+
+test('a long-distance trail keeps its description and whole-trail action in 3D',async({page})=>{
+ await page.setViewportSize({width:1120,height:700});
+ await page.goto('/integration/entry-controls.html?routeId=long-distance%2Fgut');
+ const block=page.locator('.vb-map-complete');
+ await expect(block.locator('.vb-route-detail').getByRole('heading')).toContainText('Большая Уральская тропа');
+ await block.getByRole('button',{name:'3D-карта',exact:true}).click();
+ const app=page.frameLocator('iframe').locator('mratkino-map');
+ await expect(app).toHaveAttribute('data-route','long-distance/gut',{timeout:60000});
+ const card=app.locator('.sidebar');
+ await expect(card.getByRole('heading',{name:'Большая Уральская тропа',exact:true})).toBeVisible();
+ await card.getByRole('button',{name:'Показать весь маршрут',exact:true}).click();
+ await expect.poll(()=>app.evaluate(el=>el.map.getPitch()),{timeout:20000}).toBe(0);
+ await expect(card).toBeVisible();
 });

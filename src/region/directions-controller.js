@@ -1,4 +1,5 @@
 import {DIRECTION_ROUTES,directionRoute,directionPlace,directionFeatures,routeStatus} from './directions.js';
+import {coordinates} from '../map-data.js';
 import {byId} from './presets.js';
 import {appendRouteSiteLink,routeSitePage} from './site-pages.js';
 const EMPTY={type:'FeatureCollection',features:[]};
@@ -21,24 +22,27 @@ export class DirectionsController{
   if(!route?.bounds)return;const h=this.host,m=h.map;m.stop();m.resize();h.mode2D=false;
   h.flyToBounds(route.bounds,-25,42,animate,route.hasGeometry?16.5:13.5);this.region.cameraButton();this.finishTerrainFit(route);
  }
- finishTerrainFit(route){
-  this.cancelTerrainFit?.();this.host.setAttribute('data-route-fit','pending');const m=this.host.map,token=this.token;let stopped=false;
+ finishTerrainFit(route,features){
+  this.cancelTerrainFit?.();const state=features?'data-ski-fit':'data-route-fit';this.host.setAttribute(state,'pending');const m=this.host.map,token=this.token;let stopped=false;
   const cleanup=()=>{stopped=true;m.off('idle',idle);m.off('movestart',manual);};
-  const manual=e=>{if(e.originalEvent){cleanup();this.host.setAttribute('data-route-fit','cancelled');}};
-  const idle=()=>{if(stopped)return;if(token!==this.token){cleanup();return;}if(m.getSource('dem')&&!m.isSourceLoaded('dem')||route.hasGeometry&&!this.data)return;requestAnimationFrame(()=>{
+  const manual=e=>{if(e.originalEvent){cleanup();this.host.setAttribute(state,'cancelled');}};
+  const idle=()=>{if(stopped)return;if(token!==this.token){cleanup();return;}if(m.getSource('dem')&&!m.isSourceLoaded('dem')||!features&&route?.hasGeometry&&!this.data)return;requestAnimationFrame(()=>{
    if(stopped)return;
    if(token!==this.token||this.host.abort.aborted){cleanup();return;}
    if(m.isMoving())return;
    cleanup();
    const rect=m.getContainer(),p=this.region.framingPadding(),screen=[];
    const add=c=>{const q=m.project(c.slice(0,2));if(Number.isFinite(q.x)&&Number.isFinite(q.y))screen.push([q.x,q.y]);};
-   for(const f of this.data?.features||[])if(f.properties.routeId===route.id)for(const c of f.geometry.coordinates)add(c);
-   for(const q of route.points)add(q.coordinates);
-   const canvas=m.getContainer().getBoundingClientRect();for(const marker of this.markers){const b=marker.getElement().getBoundingClientRect();screen.push([b.left-canvas.left,b.top-canvas.top],[b.right-canvas.left,b.bottom-canvas.top]);}
+   const lines=features||this.data?.features.filter(f=>f.properties.routeId===route.id)||[];
+   for(const f of lines)for(const c of coordinates(f.geometry))add(c);
+   for(const q of route?.points||[])add(q.coordinates);
+   if(!features){
+    const canvas=rect.getBoundingClientRect();for(const marker of this.markers){const b=marker.getElement().getBoundingClientRect();screen.push([b.left-canvas.left,b.top-canvas.top],[b.right-canvas.left,b.bottom-canvas.top]);}
+   }
    if(!screen.length)return;const xs=screen.map(v=>v[0]),ys=screen.map(v=>v[1]),a=[Math.min(...xs),Math.min(...ys)],b=[Math.max(...xs),Math.max(...ys)],right=rect.clientWidth-p.right,bottom=rect.clientHeight-p.bottom;
-   if(a[0]>=p.left&&a[1]>=p.top&&b[0]<=right&&b[1]<=bottom){this.host.setAttribute('data-route-fit','ready');return;}
+   if(a[0]>=p.left&&a[1]>=p.top&&b[0]<=right&&b[1]<=bottom){this.host.setAttribute(state,'ready');return;}
    const scale=Math.max((b[0]-a[0])/Math.max(40,right-p.left),(b[1]-a[1])/Math.max(40,bottom-p.top),1),offset=[(a[0]+b[0]-p.left-right)/2,(a[1]+b[1]-p.top-bottom)/2];
-   m.panBy(offset,{duration:0});if(scale>1)m.setZoom(Math.max(3,m.getZoom()-Math.log2(scale)-.08));this.host.setAttribute('data-route-fit','ready');
+   m.panBy(offset,{duration:0});if(scale>1)m.setZoom(Math.max(3,m.getZoom()-Math.log2(scale)-.08));this.host.setAttribute(state,'ready');
   });};
   this.cancelTerrainFit=cleanup;m.on('idle',idle);m.on('movestart',manual);
  }
@@ -58,12 +62,12 @@ export class DirectionsController{
    const card=document.createElement('div');card.className='direction-card';card.setAttribute('aria-live','polite');h.cardTitle(card,selected.days===2?'Пеший маршрут · 2 дня':'Пеший маршрут',selected.title);
    if(selected.displayDistanceM)h.text(card,`${selected.displayDistanceLabel}: ≈ ${(selected.displayDistanceM/1000).toLocaleString('ru-RU',{maximumFractionDigits:1})} км.`,'direction-distance');
    if(selected.startName)h.text(card,`Старт: ${selected.startName}`,'direction-start');
+   appendRouteSiteLink(card,selected.startUrl,'До старта');
+   if(routeStatus(selected))h.text(card,routeStatus(selected)+'. '+selected.statusReason,'warning');
    const access=byId(selected.mapPlaceId)?.visit?.details?.['Доступ'];
    if(access)h.text(card,access,'access-note');
-   appendRouteSiteLink(card,selected.startUrl,'До старта');
    appendRouteSiteLink(card,routeSitePage(selected,byId(selected.mapPlaceId)),'О маршруте на Visit Beloretsk');
    if(selected.bounds){const fit=r.button('Весь маршрут','Показать весь маршрут',()=>this.fit(selected));fit.className='direction-fit';card.append(fit);}
-   if(routeStatus(selected))h.text(card,routeStatus(selected)+'. '+selected.statusReason,'warning');
    const about=document.createElement('details'),label=document.createElement('summary');about.className='direction-about';about.open=!!aboutOpen;label.textContent='Описание и источники';about.append(label);
    h.text(about,selected.description);
    if(selected.returnLabel)h.text(about,selected.returnLabel);

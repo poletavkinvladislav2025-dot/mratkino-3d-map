@@ -1,6 +1,7 @@
 .vb-map-unified,.explorer.external-controls {
   --vb-dock-width: clamp(240px, 30%, 380px);
   --vb-mobile-dock-height: 220px;
+  --vb-mobile-dock-mid: 142px;
   --vb-dock-summary-height: 52px;
 }
 
@@ -16,6 +17,36 @@
   padding-bottom: 12px;
 }
 
+.explorer.external-controls .embedded-map-tools {
+  position:absolute;
+  z-index:5;
+  bottom:10px;
+  left:95px;
+  display:flex;
+  gap:4px;
+}
+.explorer.external-controls .embedded-map-tools button {
+  min-height:36px;
+  padding:4px 8px;
+  border:1px solid #cbded2;
+  border-radius:8px;
+  background:#fff;
+  color:#193c30;
+  font-size:12px;
+}
+.explorer.external-controls .embedded-map-tools button svg {
+  width:16px;
+  height:16px;
+  vertical-align:middle;
+}
+.explorer.external-controls .map-card-actions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin:12px 16px 0;
+}
+.explorer.external-controls .map-card-actions button[hidden] {display:none}
+
 @media (max-width: 960px) {
   .explorer.external-controls.mratkino-local-controls .workspace:has(>.sidebar:not([hidden])) {
     grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
@@ -26,11 +57,19 @@
     border-left: 0;
     border-top: 1px solid #dce8df;
   }
-  .explorer.external-controls.mratkino-local-controls .sidebar:has(.mratkino-detail-toggle[aria-expanded=true]) {
+  .explorer.external-controls.mratkino-local-controls .sidebar[data-dock-level="2"] {
     height: var(--vb-mobile-dock-height);
     box-sizing: border-box;
   }
+  .explorer.external-controls.mratkino-local-controls .sidebar[data-dock-level="1"] {
+    height: var(--vb-mobile-dock-mid);
+    box-sizing: border-box;
+  }
+  .explorer.external-controls .sidebar[data-dock-level="1"] :is(.place-gallery,.region-panel>h3,.region-panel>.tiny,.direction-card>h3) {
+    display:none;
+  }
   .explorer.external-controls.mratkino-local-controls .mratkino-detail-toggle {
+    touch-action: none;
     position: sticky;
     top: 0;
     z-index: 1;

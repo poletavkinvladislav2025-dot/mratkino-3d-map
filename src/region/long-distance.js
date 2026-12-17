@@ -25,9 +25,24 @@ export class LongDistanceController{
    row.append(label,fit,note);field.append(row);
   }
   parent.append(field);
+  if(this.region.externalControls){
+   this.card=document.createElement('section');this.card.className='direction-card directions-panel';this.card.hidden=true;
+   this.host.$('.region-panel').before(this.card);
+  }
  }
  sync(){
   const map=this.host.map;if(!map)return;this.bind();
+  if(this.card){
+   const route=this.selected();this.card.hidden=!route;
+   if(route&&this.card.dataset.trail!==route.id){
+    this.card.dataset.trail=route.id;this.card.replaceChildren();
+    this.host.cardTitle(this.card,'Большая тропа',route.name);
+    this.host.text(this.card,'≈ '+Math.round(route.distanceKm).toLocaleString('ru-RU')+' км');
+    this.host.text(this.card,route.description);
+    this.card.append(this.region.button('Весь маршрут','Показать весь маршрут',()=>this.fit(route.id)));
+    const link=document.createElement('a');link.textContent='Сайт тропы';link.href=route.sourcePage;link.target='_blank';link.rel='noopener noreferrer';this.card.append(link);
+   }
+  }
   if(this.popup?.isOpen()&&this.popupRoutes.some(id=>!this.region.filters.hiking||!this.visible[id]))this.popup.remove();
   for(const route of routes){const show=this.region.filters.hiking&&this.visible[route.id];this.checkboxes.get(route.id).checked=show;for(const id of [trailLayerId(route),'long-distance-'+route.id+'-casing'])if(map.getLayer(id)&&map.getLayoutProperty(id,'visibility')!==(show?'visible':'none'))map.setLayoutProperty(id,'visibility',show?'visible':'none');}
  }
@@ -45,17 +60,19 @@ export class LongDistanceController{
    this.showPopup(selected,event.lngLat);
   });
  }
+ selected(){return routes.find(route=>this.region.routeId==='long-distance/'+route.id);}
  showPopup(selected,lngLat,meta={}){
+   if(this.card){this.popup?.remove();this.region.selectFeature('all','long-distance/'+selected[0].id,meta);this.sync();return;}
    this.popup?.remove();const content=document.createElement('div');content.className='long-route-popup';
    for(const route of selected){const section=document.createElement('section'),name=document.createElement('h3'),description=document.createElement('p'),link=document.createElement('a');name.textContent=route.name;name.style.borderLeftColor=route.color;description.textContent=route.description;link.href=route.sourcePage;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Сайт тропы ↗';section.append(name,description,link);content.append(section);}
    this.popupRoutes=selected.map(r=>r.id);this.popup=new this.host.ml.Popup({closeButton:true,closeOnClick:true,closeOnMove:!meta.focus,maxWidth:'300px',className:'route-name-popup'}).setLngLat(lngLat).setDOMContent(content).addTo(this.host.map);
   const r=this.region;r.routeId='long-distance/'+selected[0].id;if(!meta.silent)r.bridge.event('routeSelected',{placeId:r.id,routeId:r.routeId});r.bridge.updateURL();
  }
- open(id,meta={}){const route=routes.find(r=>r.id===id);if(!route)throw Error('UNKNOWN_ROUTE');if(meta.focus)this.fit(id);this.showPopup([route],[(route.bounds[0][0]+route.bounds[1][0])/2,(route.bounds[0][1]+route.bounds[1][1])/2],meta);}
+ open(id,meta={}){const route=routes.find(r=>r.id===id);if(!route)throw Error('UNKNOWN_ROUTE');if(meta.focus&&!this.card)this.fit(id);this.showPopup([route],[(route.bounds[0][0]+route.bounds[1][0])/2,(route.bounds[0][1]+route.bounds[1][1])/2],meta);if(meta.focus&&this.card)this.fit(id);}
  reset(){this.popup?.remove();this.popup=null;this.boundMap=null;}
  fit(id){
   const route=routes.find(r=>r.id===id);if(!route||!this.host.map?.getLayer(trailLayerId(route)))return;
-  this.visible[id]=true;if(!this.region.filters.hiking)this.region.setFilters({hiking:true});this.sync();this.region.showCard(false);this.region.layerPanel.hidden=true;this.region.layerButton.setAttribute('aria-expanded','false');
+  this.visible[id]=true;if(!this.region.filters.hiking)this.region.setFilters({hiking:true});this.sync();if(!this.card)this.region.showCard(false);this.region.layerPanel.hidden=true;this.region.layerButton.setAttribute('aria-expanded','false');
   this.host.mode2D=true;this.host.flyToBounds(route.bounds,0,0,true,12);this.host.map.getCanvas().focus({preventScroll:true});
  }
 }

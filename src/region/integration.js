@@ -22,7 +22,7 @@ export function validateCommand(d){
  if(d.command==='setBasemap'&&Object.keys(p).length===1&&validBasemap(p.basemap))return {...d,payload:p};
  if(d.command==='setCamera'&&cameraPayload(p))return {...d,payload:p};
  if(d.command==='setFilters'&&validateFilters(p))return {...d,payload:p};
- if(d.command==='setCardExpanded'&&Object.keys(p).length===1&&typeof p.expanded==='boolean')return {...d,payload:p};
+ if(d.command==='setCardExpanded'&&Object.keys(p).every(k=>['expanded','level'].includes(k))&&typeof p.expanded==='boolean'&&(p.level===undefined||[0,1,2].includes(p.level)&&p.expanded===(p.level>0)))return {...d,payload:p};
  if(d.command==='setLifts'&&Object.keys(p).length===1&&typeof p.visible==='boolean')return {...d,payload:p};
  if(d.command==='mapAction'&&Object.keys(p).length===1&&['layers','life','sources'].includes(p.action))return {...d,payload:p};
  if(d.command==='focusView'&&Object.keys(p).length===1&&['places','stamps','passport'].includes(p.view))return {...d,payload:p};
@@ -83,8 +83,8 @@ export class IntegrationBridge{
    if(c.command==='openPlace')await r.choose(c.payload.placeId,true,{silent:true,slope:c.payload.slope,navigate:c.payload.autoFit!==false});
    if(c.command==='setBasemap')await r.setBasemap(c.payload.basemap);
    if(c.command==='setFilters')r.setFilters(c.payload,{silent:true});
-   if(c.command==='setCardExpanded')r.setCardExpanded(c.payload.expanded);
-   if(c.command==='setLifts'){h.$('[data-layer=lifts]').checked=c.payload.visible;h.updateLayers();}
+   if(c.command==='setCardExpanded')r.setCardLevel(c.payload.level??Number(c.payload.expanded));
+   if(c.command==='setLifts'){r.setLifts(c.payload.visible);}
    if(c.command==='mapAction')h.$(`[data-action=${c.payload.action}]`)?.click();
    if(c.command==='focusView')await r.focusView(c.payload.view,{silent:true});
    if(c.command==='openRoute')await r.openRoute(c.payload.routeId,{silent:true,focus:c.payload.autoFit!==false});

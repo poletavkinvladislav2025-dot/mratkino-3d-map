@@ -166,6 +166,7 @@ function mountYandex(catalog,config,scope){
     return details.outerHTML;
   }
   function sharePlace(button){
+    if(scope.vbShareMap){scope.vbShareMap(button.dataset.shareId);return;}
     var onMap=/(^|\.)visitbeloretsk\.ru$/.test(location.hostname),url=new URL(onMap?'/map':location.pathname,onMap?'https://visitbeloretsk.ru':location.origin);
     url.searchParams.set('placeId',button.getAttribute('data-share-id'));
     var done=function(text){var old=button.textContent;button.textContent=text;setTimeout(function(){button.textContent=old;},1800);};
@@ -182,7 +183,6 @@ function mountYandex(catalog,config,scope){
       addressHtml=address.outerHTML;
     }
     if(type==='location'){
-      h+=renderGallery(data);
       h+='<div class="vb-t1__card-type">'+data.type+(data.neighbor&&data.distanceKm?' · ≈ '+data.distanceKm+' км от Белорецка':'')+'</div>';
       if(data.url){
         h+='<h3 class="vb-t1__card-name"><a href="'+data.url+'">'+data.name+'<svg class="vb-t1__card-name-link-icon" viewBox="0 0 14 14" fill="none"><path d="M4.5 2h7.5v7.5M12 2L5 9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></h3>';
@@ -190,6 +190,7 @@ function mountYandex(catalog,config,scope){
         h+='<h3 class="vb-t1__card-name">'+data.name+'</h3>';
       }
       h+=addressHtml;
+      h+='<div class="vb-t1__way-actions">'+wayButtons(data)+'</div>';
       var locDesc=data.desc||placeDescs[data.id]||'';
       if(locDesc)h+='<p class="vb-t1__card-desc">'+locDesc+'</p>';
       h+=visitDetails(data);
@@ -197,8 +198,8 @@ function mountYandex(catalog,config,scope){
       if(data.url&&!data.actions?.some(action=>action.url===data.url))h+='<a class="vb-t1__about-link" href="'+data.url+'">О месте →</a>';
       if(data.photoReference)h+='<a class="vb-t1__about-link" href="'+data.photoReference+'" target="_blank" rel="noopener noreferrer">Фото места ↗</a>';
       h+=visitActions(data);
-      h+=wayButtons(data);
       h+='</div>';
+      h+=renderGallery(data);
       var stamps=getLocStamps(data.id);
       if(stamps.length>0){
         h+='<div class="vb-t1__stamp-section">';
@@ -243,7 +244,7 @@ function mountYandex(catalog,config,scope){
   function resortFrame(place){
     if(!['mratkino','abzakovo'].includes(place.canonicalId)||!place.bounds)return null;
     const [west,south,east,north]=place.bounds;
-    if(place.canonicalId!=='mratkino'||!resortSlope||resortSlope==='overview')return [[west,south],[east,north]];
+    if(place.canonicalId!=='mratkino')return [[west,south],[east,north]];
     const trails=resortTrails(scope.vbRouteCatalog||[]).filter(r=>r.bounds);
     if(!trails.length)return [[west,south],[east,north]];
     return trails.reduce((b,r)=>[[Math.min(b[0][0],r.bounds[0][0]),Math.min(b[0][1],r.bounds[0][1])],[Math.max(b[1][0],r.bounds[1][0]),Math.max(b[1][1],r.bounds[1][1])]],[[180,90],[-180,-90]]);
@@ -251,6 +252,14 @@ function mountYandex(catalog,config,scope){
   function renderPlaceRoutes(container,data){
     var previous=container.querySelector('.vb-place-routes');if(previous)previous.remove();
     var routes=(scope.vbRouteCatalog||[]).filter(r=>(r.mapPlaceId||r.placeId)===data.canonicalId&&!scope.vbLocalRouteIds?.has(r.id));
+    if(data.kind==='resort'&&(scope.vbRouteCatalog||[]).some(r=>r.placeId===data.canonicalId&&r.category==='lift')){
+      let liftButton=container.querySelector('[data-place-lifts]');
+      if(!liftButton){
+        liftButton=document.createElement('button');liftButton.type='button';liftButton.className='vb-t1__share-btn';liftButton.dataset.placeLifts='';
+        (container.querySelector('.vb-t1__actions')||container).append(liftButton);
+      }
+      liftButton.textContent=scope.vbShowLifts?'Скрыть подъёмники':'Показать подъёмники';liftButton.setAttribute('aria-pressed',String(!!scope.vbShowLifts));
+    }
     if(!routes.length)return;
     var section=document.createElement('section');section.className='vb-place-routes';section.setAttribute('aria-label','Маршруты этого места');
     if(data.canonicalId==='mratkino'){
@@ -263,9 +272,9 @@ function mountYandex(catalog,config,scope){
   }
   scope.vbRefreshPlaceRoutes=function(){if(selectedIdx<0)return;var data=markers[selectedIdx].data;for(var container of [panelBody,mcardBodyInner]){if(container.dataset.placeId===data.id)renderPlaceRoutes(container,data);}};
   var placeFocus=true;
-  scope.vbSetResortSlope=function(slope,focus=false){
+  scope.vbSetResortSlope=function(slope){
     resortSlope=slope;
-    if(markers[selectedIdx]?.data.canonicalId==='mratkino'){scope.vbRefreshPlaceRoutes();if(focus){placeFocus=true;repositionMap();}}
+    if(markers[selectedIdx]?.data.canonicalId==='mratkino')scope.vbRefreshPlaceRoutes();
   };
 
   /* ═══ Navigation ═══ */
@@ -292,10 +301,10 @@ function mountYandex(catalog,config,scope){
       var m=markers[selectedIdx];
       m.placemark.options.set(markerAppearance(m.data));
     }
-    selectedIdx=-1;
+    selectedIdx=-1;pendingCardLevel=0;
     // Clear the mobile sheet even on desktop: it must not return after a resize.
     mcard.classList.remove('vb-t1__mcard--visible','vb-t1__mcard--expanded');
-    document.getElementById('vbT1McardToggle').setAttribute('aria-expanded','false');
+    setMobileCardLevel(0);
     mcardBody.classList.remove('vb-t1__mcard-body--kiosk');
     mcardBodyInner.classList.remove('vb-t1__mcard-body-inner--kiosk');
   }
@@ -395,7 +404,7 @@ function mountYandex(catalog,config,scope){
         repositionMap();
       }else{
         mcard.classList.add('vb-t1__mcard--visible');
-        mcard.classList.remove('vb-t1__mcard--expanded');
+        setMobileCardLevel(pendingCardLevel);
         setTimeout(repositionMap,160);
       }
       isTransitioning=false;
@@ -410,18 +419,19 @@ function mountYandex(catalog,config,scope){
     // Closing a card keeps the visitor's current map position.
   }
 
-  function setMobileCardExpanded(expanded){
-    mcard.classList.toggle('vb-t1__mcard--expanded',expanded);
-    document.getElementById('vbT1McardToggle').setAttribute('aria-expanded',String(expanded));
+  var pendingCardLevel=0;
+  const mobileCardToggle=document.getElementById('vbT1McardToggle');
+  function setMobileCardLevel(level){
+    pendingCardLevel=level;
+    mcard.classList.toggle('vb-t1__mcard--expanded',level>0);
+    updateDockLevel(mcard,mobileCardToggle,level);
   }
-  function toggleMcard(){
-    const expanded=!mcard.classList.contains('vb-t1__mcard--expanded');
-    setMobileCardExpanded(expanded);window.dispatchEvent(new CustomEvent('vb-card-expanded',{detail:expanded}));scheduleReposition();
+  function changeMobileLevel(level){
+    setMobileCardLevel(level);
+    window.dispatchEvent(new CustomEvent('vb-card-expanded',{detail:level}));
   }
-  var swipeStart=null;const grip=mcard.querySelector('.vb-t1__mcard-bar');
-  grip.addEventListener('pointerdown',function(e){if(e.pointerType==='touch'&&!e.target.closest('button,a')){swipeStart={y:e.clientY,id:e.pointerId};grip.setPointerCapture(e.pointerId);}});
-  grip.addEventListener('pointerup',function(e){if(!swipeStart||swipeStart.id!==e.pointerId)return;const delta=e.clientY-swipeStart.y;swipeStart=null;if(Math.abs(delta)<30)return;const expanded=delta<0;setMobileCardExpanded(expanded);window.dispatchEvent(new CustomEvent('vb-card-expanded',{detail:expanded}));scheduleReposition();});
-  grip.addEventListener('pointercancel',function(){swipeStart=null;});
+  function toggleMcard(){changeMobileLevel(nextDockLevel(pendingCardLevel));}
+  bindDockSwipe(mcard.querySelector('.vb-t1__mcard-bar'),()=>pendingCardLevel,changeMobileLevel);
 
   /* ═══ Контролы карты: изменение масштаба ═══ */
   function changeZoom(direction){
@@ -597,6 +607,7 @@ function mountYandex(catalog,config,scope){
 
   function setupClickHandler(el){
     el.addEventListener('click',function(e){
+      if(e.target.closest('[data-place-lifts]')){scope.dispatchEvent(new Event('vb-toggle-lifts'));return;}
       var route=e.target.closest('[data-route-id]');if(route){scope.dispatchEvent(new CustomEvent('vb-open-route',{detail:route.dataset.routeId}));return;}
       var featured=e.target.closest('[data-featured-track]');if(featured){scope.dispatchEvent(new CustomEvent('vb-open-route',{detail:featured.dataset.featuredTrack}));return;}
       var visit=e.target.closest('[data-visit-place]');if(visit){scope.dispatchEvent(new CustomEvent('vb-open-place',{detail:visit.dataset.visitPlace}));return;}

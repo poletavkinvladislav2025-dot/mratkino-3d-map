@@ -170,7 +170,11 @@ class MratkinoMap extends HTMLElement {
   this.text(card,p.slope==='north'?'Спуск на северном склоне Мраткино.':'Спуск на южном склоне Мраткино.');
   if(p.name==='С1'){this.text(card,'Закрыта · не обслуживается','trail-closure');this.text(card,'Участок зарастает елями.');}
   if(this.region)appendRouteSiteLink(card,sitePage({id:'mratkino'}),'О курорте на Visit Beloretsk');
-  const fit=()=>this.flyToBounds(boundsFor(this.data.trails.features.filter(x=>x.geometry.type==='LineString'&&x.properties.name===p.name)),this.cameras[p.slope]?.bearing||0,this.region?42:62,true,16.5);
+  const fit=()=>{
+   const lines=this.data.trails.features.filter(x=>x.geometry.type==='LineString'&&x.properties.name===p.name);
+   this.flyToBounds(boundsFor(lines),this.cameras[p.slope]?.bearing||0,this.region?42:62,true,16.5);
+   if(this.region?.externalControls&&lines.length)this.region.directions.finishTerrainFit(null,lines);
+  };
   const button=document.createElement('button');button.type='button';button.className='show-trail';button.textContent='Показать трассу';button.addEventListener('click',fit);card.append(button);
   this.highlight();if(this.region)this.region.selectFeature('mratkino',pisteId('mratkino',p),meta);else this.openPanel(true);if(fly)fit();
  }
