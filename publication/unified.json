@@ -1,8 +1,8 @@
 {
-  "previewRef": "99e3ccc0d700d4df819370132e4ab28a8ec4c432",
+  "previewRef": "f3c2c385acb7f1d19d480a895f2993eb13532c3a",
   "publicPath": "/mratkino-3d-map/preview/unified/",
   "workflow": "unified.yml",
-  "change": "Share the ordinary map layout, selection and camera across both modes, with wider detail cards and readable basemap buttons.",
-  "validated": "Production build, 98 unit checks and focused desktop and mobile browser checks with local tile fixtures.",
+  "change": "Move lifts into resort cards, add three mobile card positions, and preserve the selected slope or track in shared links.",
+  "validated": "Production build, 98 unit checks and targeted mobile, desktop, route framing and share-link browser checks with local tile fixtures.",
   "reason": "Update the continuing Unified map and its existing Tilda integration."
 }
