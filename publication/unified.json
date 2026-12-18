@@ -1,8 +1,8 @@
 {
-  "previewRef": "b3aaefb0bcffec3a9e4d9752c84fa332c9de6030",
+  "previewRef": "7a98c7d1fe104236ef7e1281cb85138fbbdcd8d8",
   "publicPath": "/mratkino-3d-map/preview/unified/",
   "workflow": "unified.yml",
-  "change": "Add Pink Rocks and Ufa Peak as independent places with stable direct links and their own Visit Beloretsk pages.",
-  "validated": "Production build, 100 unit checks and browser checks for direct links, Tilda place embeds and the existing Ufa Peak trail in mobile 3D.",
+  "change": "Show three nearby places and annotate route choices with available distance and format.",
+  "validated": "Production build, 100 unit checks and targeted browser checks for nearby destinations, route choices and map links.",
   "reason": "Update the continuing Unified map and its existing Tilda integration."
 }
