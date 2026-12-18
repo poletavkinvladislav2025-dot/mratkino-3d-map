@@ -13,7 +13,7 @@ test('all 37 owner source records resolve uniquely without deleting any earlier 
   assert.equal(byId('yandex:'+id),p);assert.equal(presetFor('yandex:'+id).id,p.id);
  }
  for(const file of ['places.json','winter-places.json'])for(const old of JSON.parse(fs.readFileSync('src/region/'+file)))assert.ok(byId(old.id),old.id);
- assert.equal(PLACES.length,78);assert.equal(byId('cut'),byId('narrowGauge1'));assert.equal(PLACES.some(p=>p.id==='cut'),false);assert.equal(stampPoints(PLACES).length,6);assert.equal(new Set(PLACES.map(p=>p.id)).size,PLACES.length);
+ assert.equal(PLACES.length,80);assert.equal(byId('cut'),byId('narrowGauge1'));assert.equal(PLACES.some(p=>p.id==='cut'),false);assert.equal(stampPoints(PLACES).length,6);assert.equal(new Set(PLACES.map(p=>p.id)).size,PLACES.length);
  assert.deepEqual(byId('kraka').sourceCoordinates,[58.033943,53.584992]);assert.deepEqual(byId('ethnopark').coordinates,[58.289544,53.945615]);
 });
 test('Malinovaya legacy collision and both railways and factory/whistle remain separate',()=>{

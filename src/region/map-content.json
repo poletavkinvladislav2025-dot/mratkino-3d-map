@@ -67,6 +67,23 @@
         ]
       }
     },
+    "rozovye-skaly": {
+      "description": "Скалы в долине реки Инзер. Высота вершины по OpenStreetMap — 463 м.",
+      "references": [
+        "https://www.openstreetmap.org/node/8999307467"
+      ]
+    },
+    "pik-ufa": {
+      "description": "Вершина хребта Караташ в окрестностях Айгира. Подход к пику начинается у станции Айгир.",
+      "visit": {
+        "actions": [
+          {
+            "label": "Маршрут от станции Айгир",
+            "routeId": "aigir-ufa"
+          }
+        ]
+      }
+    },
     "aygir": {
       "description": "Скалы хребта Караташ над долиной Инзера. Основной трек ведёт от Айгира к скалам Зубы Шурале.",
       "references": [

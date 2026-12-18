@@ -250,6 +250,11 @@ export class RegionController{
   if(p.photoReference&&p.photoReference!==p.sourceUrl){const photo=document.createElement('a');photo.href=p.photoReference;photo.target='_blank';photo.rel='noopener noreferrer';photo.textContent='Фото объекта ↗';card.append(photo);}
   for(const action of p.visit?.actions||[]){
    if(action.placeId){card.append(this.button(action.label,action.label,()=>this.choose(action.placeId)));continue;}
+   if(action.routeId){
+    card.append(this.button(action.label,action.label,()=>this.openRoute(action.routeId,{focus:true})
+      .catch(error=>this.dataError(error,'Маршрут временно недоступен.'))));
+    continue;
+   }
    const link=document.createElement('a');link.textContent=action.label;link.href=action.url;link.target='_blank';link.rel='noopener noreferrer';card.append(link);
   }
   const walk=defaultDirectionRoute(p.id)||DIRECTION_ROUTES.find(route=>route.mapPlaceId===p.id);

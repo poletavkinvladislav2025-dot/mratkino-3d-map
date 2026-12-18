@@ -49,6 +49,27 @@
     "zoneRadiusKm": 0
   },
   {
+    "id": "rozovye-skaly",
+    "name": "Розовые скалы",
+    "kind": "rocks",
+    "coordinates": [57.5192077, 54.3869215],
+    "coordinateStatus": "osm-reference-matched",
+    "osmId": "node/8999307467",
+    "sourceUrl": "https://www.openstreetmap.org/node/8999307467",
+    "major": false,
+    "zoneRadiusKm": 0
+  },
+  {
+    "id": "pik-ufa",
+    "name": "Пик Уфа",
+    "kind": "peak",
+    "coordinates": [57.665996, 54.105008],
+    "coordinateStatus": "owner-supplied",
+    "coordinateSource": "data/directions/input/routes.json#ufa-top",
+    "major": false,
+    "zoneRadiusKm": 0
+  },
+  {
     "id": "aygir",
     "name": "Айгир",
     "kind": "rocks",

@@ -24,8 +24,9 @@ test.beforeEach(async({page})=>{
  });
  await page.route('https://tiles.mapterhorn.com/**',route=>route.fulfill({contentType:'image/png',body:dem}));
  await page.route('**/integration/entry-controls.html*',route=>{
-  const scoped=new URL(route.request().url()).searchParams.get('scoped')==='mratkino';
-  return route.fulfill({contentType:'text/html; charset=utf-8',body:`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><div class="t-rec"><script defer src="tilda-map-block.js" ${scoped?'data-place="mratkino"':''}></script></div>`});
+  const place=new URL(route.request().url()).searchParams.get('scoped');
+  const scoped=['mratkino','rozovye-skaly','pik-ufa'].includes(place);
+  return route.fulfill({contentType:'text/html; charset=utf-8',body:`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><div class="t-rec"><script defer src="tilda-map-block.js" ${scoped?'data-place-id="'+place+'"':''}></script></div>`});
  });
 });
 
@@ -245,7 +246,7 @@ test('the shared ordinary catalogue opens the new Beloretsk and Atysh cards',asy
 test('audited cards link to related places and direct hikers to the recorded start',async({page})=>{
  await page.goto('/integration/entry-controls.html');
  const block=page.locator('.vb-map-complete'),card=block.locator('#vbT1PanelBody');
- await expect(block.locator('.vb-map-stats')).toContainText('72 места');
+ await expect(block.locator('.vb-map-stats')).toContainText('74 места');
  await expect(block.locator('.vb-map-stats')).toContainText('43 пеших маршрута с треком');
  await expect.poll(()=>block.evaluate(el=>!!el.shadowRoot.VisitBeloretskYandex?.getState())).toBe(true);
  const open=id=>block.evaluate((el,id)=>el.shadowRoot.VisitBeloretskYandex.openPlace(id),id);
@@ -525,4 +526,29 @@ test('standalone 3D search opens the place and shows its routes',async({page})=>
  await expect(alternatives).toHaveText(['Ялангас от А1','Ялангас от А2']);
  await alternatives.filter({hasText:'Ялангас от А2'}).click();
  await expect(app).toHaveAttribute('data-route','yalangas-a2');
+});
+
+test('links to Pink Rocks and Ufa Peak open their points and website cards',async({page})=>{
+ const block=page.locator('.vb-map-complete');
+ for(const [id,title,path] of [['rozovye-skaly','Розовые скалы','rozovye-skaly'],['pik-ufa','Пик Уфа','pik-ufa']]){
+  await page.setViewportSize({width:1240,height:840});
+  await page.goto('/integration/entry-controls.html?placeId='+id+'#map');
+  const card=block.locator('#vbT1PanelBody');
+  await expect(card).toHaveAttribute('data-place-id',id);
+  await expect(card.getByRole('link',{name:title+' на Visit Beloretsk',exact:true})).toHaveAttribute('href','https://visitbeloretsk.ru/'+path);
+  await expect(block.locator('.vb-route-detail')).toBeHidden();
+ }
+ await page.setViewportSize({width:390,height:844});
+ await block.getByRole('button',{name:'3D-карта',exact:true}).click();
+ const app=page.frameLocator('iframe').locator('mratkino-map');
+ await expect(app).toHaveAttribute('data-place','pik-ufa',{timeout:60000});
+ await app.locator('.mratkino-detail-toggle').click();
+ await expect(app.getByRole('link',{name:'Пик Уфа на Visit Beloretsk',exact:true})).toHaveAttribute('href','https://visitbeloretsk.ru/pik-ufa');
+ await app.getByRole('button',{name:'Маршрут от станции Айгир',exact:true}).click();
+ await expect(app).toHaveAttribute('data-route','aigir-ufa',{timeout:15000});
+ await page.setViewportSize({width:1240,height:840});
+ for(const id of ['rozovye-skaly','pik-ufa']){
+  await page.goto('/integration/entry-controls.html?scoped='+id);
+  await expect(block.locator('#vbT1PanelBody')).toHaveAttribute('data-place-id',id);
+ }
 });

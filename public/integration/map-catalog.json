@@ -109,6 +109,47 @@
     ]
   },
   {
+    "id": "rozovye-skaly",
+    "canonicalId": "rozovye-skaly",
+    "kind": "rocks",
+    "name": "Розовые скалы",
+    "type": "Скалы",
+    "desc": "Скалы в долине реки Инзер. Высота вершины по OpenStreetMap — 463 м.",
+    "coords": [
+      54.3869215,
+      57.5192077
+    ],
+    "zoom": 15,
+    "url": "https://visitbeloretsk.ru/rozovye-skaly",
+    "photos": [],
+    "directionsUrl": "",
+    "references": [
+      "https://www.openstreetmap.org/node/8999307467"
+    ]
+  },
+  {
+    "id": "pik-ufa",
+    "canonicalId": "pik-ufa",
+    "kind": "peak",
+    "name": "Пик Уфа",
+    "type": "Гора",
+    "desc": "Вершина хребта Караташ в окрестностях Айгира. Подход к пику начинается у станции Айгир.",
+    "coords": [
+      54.105008,
+      57.665996
+    ],
+    "zoom": 15,
+    "url": "https://visitbeloretsk.ru/pik-ufa",
+    "photos": [],
+    "directionsUrl": "",
+    "actions": [
+      {
+        "label": "Маршрут от станции Айгир",
+        "routeId": "aigir-ufa"
+      }
+    ]
+  },
+  {
     "id": "aygir",
     "canonicalId": "aygir",
     "kind": "rocks",
