@@ -4,7 +4,7 @@ test('shared search, place-specific cards and route selection stay consistent ac
  await page.route('**/integration/common-test.html',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><div class="t-rec"><script src="tilda-map-block.js" defer></script></div>'}));await page.goto('/integration/common-test.html');const block=page.locator('.vb-map-complete'),search=block.getByRole('combobox',{name:'Найти место или маршрут'}),state=()=>block.evaluate(e=>e.shadowRoot.VisitBeloretskYandex?.getState());
  const find=async(query,label)=>{await search.fill(query);await block.getByRole('option').filter({hasText:label}).first().click();};
  await expect(block.locator('#vb-map-modes')).toHaveAttribute('data-mode','yandex');await expect.poll(async()=>!!(await state())).toBe(true);await block.evaluate(e=>e.shadowRoot.VisitBeloretskYandex.openRoute('yalangas/a1'));await expect.poll(async()=>(await state())?.routeId).toBe('yalangas/a1');await expect(block.locator('.vb-route-detail')).toContainText('Ялангас от А1');expect(await block.locator('.vb-route-picker').count()).toBe(0);await expect(block.locator('iframe')).not.toHaveAttribute('src',/.+/);
- await find('Айгир','Айгир');await expect.poll(async()=>(await state()).sourceId).toBe('aygir');await expect(block.locator('#vbT1Panel')).toHaveClass(/--open/);await expect(block.locator('.vb-location-choices [data-local-route]')).toHaveCount(2);
+ await find('Айгир','Айгир');await expect.poll(async()=>(await state()).sourceId).toBe('aygir');await expect(block.locator('#vbT1Panel')).toHaveClass(/--open/);await expect(block.locator('.vb-location-choices [data-local-route]')).toHaveCount(3);
  await find('Ялангас','Ялангас');await expect(block.locator('#vbT1PanelBody')).toHaveAttribute('data-place-id','yalangas');const choices=block.locator('.vb-location-choices');await expect(choices).toBeVisible();const routeIds=await choices.locator('[data-local-route]').evaluateAll(es=>es.map(e=>e.dataset.localRoute));expect(routeIds).toEqual(['yalangas-a1','yalangas-a2']);await choices.locator('[data-local-route="yalangas-a2"]').click();await expect.poll(async()=>(await state()).routeId).toBe('yalangas-a2');
  await block.getByRole('button',{name:'3D-карта',exact:true}).click();const app=page.frameLocator('iframe').locator('mratkino-map');await expect.poll(()=>app.evaluate(e=>e.region?.routeId),{timeout:90000}).toBe('yalangas-a2');await expect(app.locator('.search-toggle')).toBeHidden();await expect(block.locator('.vb-route-detail')).toBeHidden();
  await find('Малиновая','Малиновая');await expect.poll(()=>app.evaluate(e=>e.region?.id),{timeout:60000}).toBe('malinovaya');await search.fill('Три вершины');await page.keyboard.press('ArrowDown');await page.keyboard.press('Enter');await expect.poll(()=>app.evaluate(e=>e.region?.routeId),{timeout:60000}).toMatch(/^malinovaya-/);
@@ -48,9 +48,9 @@ test('mobile search uses the map width and resetting a shared route clears its U
  await expect(page).toHaveURL(/routeId=yalangas-a1/);
  await page.reload();
  await card.locator('.vb-route-detail-toggle').click();
- await expect(card.getByRole('heading',{name:'Ялангас от А1'})).toBeVisible();
+ await expect(card.locator('.vb-route-detail-toggle strong')).toHaveText('Ялангас от А1');
  await expect(card.locator('.vb-route-distance')).toContainText('км');
- await expect(card.getByRole('link',{name:'О маршруте на Visit Beloretsk'})).toHaveAttribute('href','https://visitbeloretsk.ru/yalangas');
+ await expect(card.getByRole('link',{name:'Ялангас на Visit Beloretsk'})).toHaveAttribute('href','https://visitbeloretsk.ru/yalangas');
  const fit=card.getByRole('button',{name:'Весь маршрут',exact:true});
  await expect(fit).toBeVisible();
  await fit.click();
@@ -65,7 +65,6 @@ test('mobile search uses the map width and resetting a shared route clears its U
  })).toBe(true);
  await expect(teaser).toBeHidden();
  await expect(card.locator('details[open]')).toHaveCount(0);
- await card.getByText('Описание и источники',{exact:true}).click();
  await expect(card.getByRole('link',{name:'Описание и источник ↗'})).toBeVisible();
  await reset.click();
  await expect(page).not.toHaveURL(/[?&](routeId|placeId)=/);

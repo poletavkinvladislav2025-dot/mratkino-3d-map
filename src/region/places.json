@@ -529,7 +529,7 @@
     "zoneRadiusKm": 6,
     "major": true,
     "coordinateStatus": "owner-source-map",
-    "description": "Точки старта А и вершины Б из карты владельца. Хребет показан по цифровому рельефу. Путь от А к новой Б требует проверки.",
+    "description": "Точки старта А и вершины Б из карты владельца. На карте отмечены обе точки и отдельный трек Большой Уральской тропы.",
     "sourceUrl": "https://www.greaturaltrail.ru/pohodnahrebetbolshojkraka",
     "checkedOn": "2026-10-23"
   },

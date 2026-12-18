@@ -27,7 +27,7 @@ for(const entry of catalog){
 }
 fs.writeFileSync('public/integration/map-catalog.json',JSON.stringify(catalog,null,2)+'\n');
 const walking=DIRECTION_ROUTES.filter(r=>r.hasGeometry);
-const counts={places:catalog.filter(p=>p.kind!=='stamp-point').length,neighbors:catalog.filter(p=>p.neighbor).length,points:catalog.filter(p=>p.kind==='stamp-point').length,routes:walking.length,partial:walking.filter(r=>r.buildStatus==='partial').length};
+const counts={places:catalog.filter(p=>p.kind!=='stamp-point').length,neighbors:catalog.filter(p=>p.neighbor).length,points:catalog.filter(p=>p.kind==='stamp-point').length,routes:walking.length};
 const markup=fs.readFileSync('src/integration/yandex-template.html','utf8');
 const dockStyles=fs.readFileSync('src/map-dock.css','utf8');
 const adapter=fs.readFileSync('docs/snippets/yandex-adapter.js','utf8').replaceAll('window.VisitBeloretskYandex','scope.VisitBeloretskYandex').replaceAll('window.dispatchEvent','scope.dispatchEvent');
@@ -79,7 +79,7 @@ config.integrationBase=base.href;
 mountYandex(${JSON.stringify(catalog)},config,scope);
 scope.vbDock={nextDockLevel,updateDockLevel,bindDockSwipe};
 scope.vbResortSlopes=${JSON.stringify(resortSlopes)};
-const loader=document.createElement('script');loader.src=new URL('tilda-map-switch.js?v=unified-visit-v2',base).href;for(const key of ['place','route','routeScope','view','autoFit','basemap'])if(config[key])loader.dataset[key]=config[key];loader.dataset.defaultMode=config.defaultMode||'yandex';loader.dataset.counts='${JSON.stringify(counts)}';loader.dataset.mapUrl=new URL('../?v=unified-visit-v2',base).href;loader.vbScope=scope;holder.after(loader);
+const loader=document.createElement('script');loader.src=new URL('tilda-map-switch.js?v=unified-visit-v3',base).href;for(const key of ['place','route','routeScope','view','autoFit','basemap'])if(config[key])loader.dataset[key]=config[key];loader.dataset.defaultMode=config.defaultMode||'yandex';loader.dataset.counts='${JSON.stringify(counts)}';loader.dataset.mapUrl=new URL('../?v=unified-visit-v3',base).href;loader.vbScope=scope;holder.after(loader);
 })();
 `;
 fs.writeFileSync('public/integration/tilda-map-block.js',output);

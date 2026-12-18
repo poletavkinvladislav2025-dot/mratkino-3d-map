@@ -161,7 +161,7 @@ function mountYandex(catalog,config,scope){
   }
   function visitSources(data){
     if(!data.references?.length)return '';
-    const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Источники';details.append(summary);
+    const details=document.createElement('div'),label=document.createElement('strong');label.textContent='Источники';details.append(label);
     for(const url of data.references){const link=document.createElement('a'),line=document.createElement('p');link.href=url;link.textContent=new URL(url).hostname+' ↗';link.target='_blank';link.rel='noopener noreferrer';line.append(link);details.append(line);}
     return details.outerHTML;
   }
@@ -195,7 +195,11 @@ function mountYandex(catalog,config,scope){
       if(locDesc)h+='<p class="vb-t1__card-desc">'+locDesc+'</p>';
       h+=visitDetails(data);
       h+='<div class="vb-t1__actions">';
-      if(data.url&&!data.actions?.some(action=>action.url===data.url))h+='<a class="vb-t1__about-link" href="'+data.url+'">О месте →</a>';
+      if(data.url&&!data.actions?.some(action=>action.url===data.url)){
+        const link=document.createElement('a');link.className='vb-t1__about-link';link.href=data.url;
+        link.textContent=/(^|\.)visitbeloretsk\.ru$/.test(new URL(data.url,location.href).hostname)?data.name+' на Visit Beloretsk':'О месте →';
+        h+=link.outerHTML;
+      }
       if(data.photoReference)h+='<a class="vb-t1__about-link" href="'+data.photoReference+'" target="_blank" rel="noopener noreferrer">Фото места ↗</a>';
       h+=visitActions(data);
       h+='</div>';
@@ -267,7 +271,7 @@ function mountYandex(catalog,config,scope){
       routes=routes.filter(r=>r.category!=='ski'||ski.has(r));
     }
     var groups=[['hiking','Пешие маршруты'],['ski','Горнолыжные трассы'],['lift','Подъёмники'],['nordic','Беговые лыжи'],['tubing','Тюбинг'],['training','Учебные участки']];
-    groups.forEach(function(group){var list=routes.filter(function(r){return r.category===group[0]&&(r.category!=='lift'||scope.vbShowLifts);});if(!list.length)return;var title=document.createElement('h4');title.textContent=group[1];section.append(title);list.forEach(function(r){var b=document.createElement('button');b.type='button';b.textContent=r.title+((r.displayDistanceM??r.distanceM)?' · '+((r.displayDistanceM??r.distanceM)/1000).toLocaleString('ru-RU',{maximumFractionDigits:1})+' км':'')+(r.closed?' · Закрыта':'')+(r.buildStatus&&r.buildStatus!=='ready'?' · '+(r.hasGeometry?'неполный':'только точки'):'');b.dataset.routeId=r.id;b.style.setProperty('--route-color',r.color);section.append(b);});});
+    groups.forEach(function(group){var list=routes.filter(function(r){return r.category===group[0]&&(r.category!=='lift'||scope.vbShowLifts);});if(!list.length)return;var title=document.createElement('h4');title.textContent=group[1];section.append(title);list.forEach(function(r){var b=document.createElement('button');b.type='button';b.textContent=r.title+((r.displayDistanceM??r.distanceM)?' · '+((r.displayDistanceM??r.distanceM)/1000).toLocaleString('ru-RU',{maximumFractionDigits:1})+' км':'')+(r.closed?' · Закрыта':'');b.dataset.routeId=r.id;b.style.setProperty('--route-color',r.color);section.append(b);});});
     container.append(section);
   }
   scope.vbRefreshPlaceRoutes=function(){if(selectedIdx<0)return;var data=markers[selectedIdx].data;for(var container of [panelBody,mcardBodyInner]){if(container.dataset.placeId===data.id)renderPlaceRoutes(container,data);}};

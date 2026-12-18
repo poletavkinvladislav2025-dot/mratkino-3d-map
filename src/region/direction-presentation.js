@@ -5,8 +5,8 @@ const routeNotes={
  'small-iremel-tyulyuk':'Подъём начинается у КПП природного парка «Иремель». Участок от села Тюлюк до КПП считается отдельно.',
  'sinyak-nikolaevka':'Расчёт от центра Николаевки без заброски. С возвращением по тому же пути около 35,2 км.',
  'kirel-kuzgun':'Начало опубликованного GPX у брода со стороны Кузгун-Ахмерово. Состояние перехода зависит от уровня воды.',
- 'atysh-station':'Путь начинается у платформы «Водопад». Линия трека неполная. Состояние переправ зависит от уровня воды.',
- 'kumardak-iselgan':'Начало опубликованного GPX в районе Иселгана. Подъезд со стороны Верхнеаршинского требует уточнения.',
+ 'atysh-station':'Подход к Атышу со стороны платформы «Водопад». Состояние переправ зависит от уровня воды.',
+ 'kumardak-iselgan':'Начало опубликованного GPX в районе Иселгана.',
  'kraka-shigaevo':'Расчётный подход от Горной улицы в Шигаево к одной из вершин Краки. Старт и смотровая Большого Крака показаны отдельно.'
 };
 const sourceTypes={
@@ -29,11 +29,13 @@ export function directionPresentation(route) {
     startName:start?.name,
     startUrl:start&&route.hasGeometry?placeDirectionsUrl(start.coordinates,'pd'):undefined,
     geometrySourceLabel:sourceTypes[route.geometrySource]||route.geometrySourceLabel,
+    coverageNote: route.geometrySource === 'schematic_control_points' ? 'На карте показана схема по контрольным точкам.' :
+      partial ? 'Показан участок маршрута.' : !route.hasGeometry ? 'На карте отмечены точки маршрута.' : '',
     displayDistanceM: ascent ? route.lineDistanceM : route.distanceM,
     displayDistanceLabel: !ascent ? route.distanceLabel :
       route.id === 'bolshoy-shatak-avzyan' ? 'До конца GPX, в одну сторону' :
       route.geometrySource === 'schematic_control_points' ? 'По прямой между точками, в одну сторону' :
-      partial ? 'Доступная часть, в одну сторону' : 'В одну сторону',
+      partial ? 'Показанный участок, в одну сторону' : 'В одну сторону',
     returnLabel: ascent ? 'Возвращение тем же путём.' : null,
   };
 }

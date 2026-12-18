@@ -1,7 +1,7 @@
 import {DIRECTION_ROUTES} from '../src/region/directions.js';
 import fs from 'node:fs';
 import {PLACES,byId} from '../src/region/presets.js';
-import {routeSitePage} from '../src/region/site-pages.js';
+import {routeSitePage,routeSiteLinkLabel} from '../src/region/site-pages.js';
 import {LONG_DISTANCE_ROUTES} from '../src/region/long-distance.js';
 import {content,routeName,routeDescription} from '../src/region/card-content.js';
 import {classification,pisteId} from '../src/region/piste-catalog.js';
@@ -16,8 +16,8 @@ for(const [placeId,asset] of [['mratkino','live/trails.geojson'],['abzakovo','re
 for(const [placeId,asset] of [['mratkino','live/lifts.geojson'],['abzakovo','region/abzakovo/lifts.geojson']])for(const f of read(asset).features.filter(f=>f.geometry.type==='LineString'))routes.push({id:placeId+'/lift/'+f.properties.id,placeId,title:f.properties.name||'Подъёмник',description:f.properties.tags?.aerialway==='chair_lift'?'Кресельный подъёмник.':'Тарельчатый бугельный подъёмник.',color:'#806b9e',asset,featureId:f.properties.id,bounds:bounds([f]),category:'lift',minZoom:12});
 for(const place of PLACES.filter(p=>p.geometryUrl)){const data=read(place.geometryUrl);for(const f of data.features.filter(f=>['LineString','MultiLineString'].includes(f.geometry.type))){const p=f.properties;routes.push({id:p.routeId,placeId:place.id,title:routeName(p),description:routeDescription(place.id,p),color:p.category==='lift'?'#806b9e':p.category==='nordic'?'#9c5f26':['tubing','training'].includes(p.category)?'#8b7298':classification(place.id,p).color,asset:place.geometryUrl,featureId:p.id,bounds:bounds([f]),category:p.category,minZoom:12});}}
 const publishedRoutes=routes.map(route=>{
- const siteUrl=routeSitePage(route,byId(route.mapPlaceId||route.placeId));
- return siteUrl?{...route,siteUrl}:route;
+ const place=byId(route.mapPlaceId||route.placeId),siteUrl=routeSitePage(route,place);
+ return siteUrl?{...route,siteUrl,siteLabel:routeSiteLinkLabel(place)}:route;
 });
 fs.writeFileSync('public/integration/route-catalog.json',JSON.stringify({version:1,routes:publishedRoutes})+'\n');
 console.log('Shared route catalog:',routes.length,'walking, long-distance and resort routes');

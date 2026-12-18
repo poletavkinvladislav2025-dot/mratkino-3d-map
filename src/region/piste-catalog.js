@@ -1,6 +1,6 @@
 import catalog from './piste-catalog.json' with {type:'json'};
 export {catalog};
-export const CATEGORIES={novice:{color:'#178154',label:'Лёгкая'},easy:{color:'#176ac0',label:'Средняя'},intermediate:{color:'#d0343d',label:'Сложная'},advanced:{color:'#26333c',label:'Очень сложная'},expert:{color:'#26333c',label:'Высшая категория'},unknown:{color:'#758079',label:'Не подтверждена'}};
+export const CATEGORIES={novice:{color:'#178154',label:'Лёгкая'},easy:{color:'#176ac0',label:'Средняя'},intermediate:{color:'#d0343d',label:'Сложная'},advanced:{color:'#26333c',label:'Очень сложная'},expert:{color:'#26333c',label:'Высшая категория'},unknown:{color:'#758079',label:'Категория не указана'}};
 export function classification(resort,p){
  const official=catalog[resort]?.categories?.[['abzakovo','bannoye'].includes(resort)?p.number:p.name];
  const category=official||p.difficulty_osm||p.difficultyOsm||p.tags?.['piste:difficulty']||'unknown';

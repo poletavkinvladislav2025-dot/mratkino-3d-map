@@ -11,7 +11,7 @@ export function normalizeRoutes(json){
   if(!['LineString','MultiLineString','Point'].includes(g.type))continue;
   const lines=g.type==='MultiLineString'?g.coordinates:g.type==='LineString'?[g.coordinates]:[];
   const clean=lines.map(line=>{if(!Array.isArray(line)||line.length<2)throw Error('В линии должно быть не менее двух точек');pointCount+=line.length;if(pointCount>80000)throw Error('Трек слишком подробный: максимум 80 000 точек');return line.map(validatePoint);});
-  const properties={name:String(f.properties?.name||'Импортированный трек').slice(0,160),source:'Файл пользователя · маршрут не проверен',verified:false};
+  const properties={name:String(f.properties?.name||'Импортированный трек').slice(0,160),source:'Файл пользователя',verified:false};
   const duration=f.properties?.duration;if(typeof duration==='string')properties.duration=duration.slice(0,120);
   features.push({type:'Feature',properties,geometry:g.type==='Point'?{type:'Point',coordinates:validatePoint(g.coordinates)}:{type:g.type,coordinates:g.type==='LineString'?clean[0]:clean}});
  }

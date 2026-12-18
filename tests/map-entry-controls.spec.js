@@ -246,7 +246,8 @@ test('audited cards link to related places and direct hikers to the recorded sta
  await page.goto('/integration/entry-controls.html');
  const block=page.locator('.vb-map-complete'),card=block.locator('#vbT1PanelBody');
  await expect(block.locator('.vb-map-stats')).toContainText('72 места');
- await expect(block.locator('.vb-map-stats')).toContainText('7 неполных');
+ await expect(block.locator('.vb-map-stats')).toContainText('43 пеших маршрута с треком');
+ await expect.poll(()=>block.evaluate(el=>!!el.shadowRoot.VisitBeloretskYandex?.getState())).toBe(true);
  const open=id=>block.evaluate((el,id)=>el.shadowRoot.VisitBeloretskYandex.openPlace(id),id);
  await open('beloretsk-bath-1');
  await expect(card.getByRole('link',{name:'О бане',exact:true})).toHaveAttribute('href','https://visitbeloretsk.ru/banya-1');
@@ -431,7 +432,9 @@ test('Aygir GPX opens from the place card and keeps the selected track in mobile
  await expect(page).toHaveURL(/routeId=aigir-station-gpx/);
  const route=block.locator('.vb-route-detail');
  await expect(route).toContainText('В одну сторону: ≈ 2,8 км');
- await expect(route).toContainText('Пеший проход у железной дороги не проверен.');
+ await expect(route.locator('.vb-route-description')).toHaveText(/Пеший маршрут от станции Айгир к Зубьям Шурале/);
+ await expect(route.getByRole('link',{name:'Айгир на Visit Beloretsk',exact:true})).toHaveAttribute('href','https://visitbeloretsk.ru/aigir');
+ await expect(route.getByRole('link',{name:'Исходный GPX ↗',exact:true})).toBeVisible();
  await expect(route.getByRole('link',{name:'До старта',exact:true})).toHaveAttribute('href',/54\.125736,57\.695802/);
  await page.setViewportSize({width:390,height:844});
  await route.locator('.vb-route-detail-toggle').click();
@@ -450,6 +453,21 @@ test('Aygir GPX opens from the place card and keeps the selected track in mobile
    const point=map.project(coords);return point.x>0&&point.x<w&&point.y>0&&point.y<h;
   }));
  })).toBe(true);
- await app.locator('.directions-panel .direction-about summary').first().click();
+ await expect(app.locator('.direction-description')).toHaveText(/Пеший маршрут от станции Айгир к Зубьям Шурале/);
+ await expect(app.getByRole('link',{name:'Айгир на Visit Beloretsk',exact:true})).toHaveAttribute('href','https://visitbeloretsk.ru/aigir');
  await expect(app.getByRole('link',{name:'Исходный GPX ↗',exact:true})).toHaveAttribute('href',/\/region\/directions\/aigir-station-gpx\.gpx$/);
+});
+
+test('route coverage describes the map without warning labels in search or the card',async({page})=>{
+ await page.setViewportSize({width:1240,height:840});
+ await page.goto('/integration/entry-controls.html');
+ const block=page.locator('.vb-map-complete');
+ await block.getByRole('combobox',{name:'Найти место или маршрут'}).fill('Айгир — пик Уфа');
+ const result=block.getByRole('option',{name:/Айгир — пик Уфа/});
+ await expect(result).not.toContainText(/неполн|не подтвержд/);
+ await result.click();
+ const card=block.locator('.vb-route-detail');
+ await expect(card.locator('.vb-route-coverage')).toHaveText('Показан участок маршрута.');
+ await expect(card.getByRole('link',{name:'Айгир на Visit Beloretsk',exact:true})).toBeVisible();
+ await expect(card).not.toContainText(/неполн|не подтвержд|не проверен/);
 });

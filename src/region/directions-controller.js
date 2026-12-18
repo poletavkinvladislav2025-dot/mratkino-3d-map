@@ -1,7 +1,7 @@
-import {DIRECTION_ROUTES,directionRoute,directionPlace,directionFeatures,routeStatus} from './directions.js';
+import {DIRECTION_ROUTES,directionRoute,directionPlace,directionFeatures} from './directions.js';
 import {coordinates} from '../map-data.js';
 import {byId} from './presets.js';
-import {appendRouteSiteLink,routeSitePage} from './site-pages.js';
+import {appendRouteSiteLink,routeSitePage,routeSiteLinkLabel} from './site-pages.js';
 const EMPTY={type:'FeatureCollection',features:[]};
 export class DirectionsController{
  constructor(region){this.region=region;this.host=region.host;this.markers=[];this.data=null;this.token=0;this.scope=null;}
@@ -51,8 +51,6 @@ export class DirectionsController{
  render(){
   if(!this.section)return;
   const r=this.region,selected=directionRoute(r.routeId),group=directionPlace(r.id);
-  const sameRoute=this.section.dataset.routeId===selected?.id;
-  const aboutOpen=sameRoute&&this.section.querySelector('.direction-about')?.open;
   const variantsOpen=this.section.querySelector('.direction-variants')?.open;
   this.section.replaceChildren();this.section.hidden=r.importActive||!group&&!selected;
   this.section.dataset.routeId=selected?.id||'';
@@ -63,22 +61,21 @@ export class DirectionsController{
    if(selected.displayDistanceM)h.text(card,`${selected.displayDistanceLabel}: ≈ ${(selected.displayDistanceM/1000).toLocaleString('ru-RU',{maximumFractionDigits:1})} км.`,'direction-distance');
    if(selected.startName)h.text(card,`Старт: ${selected.startName}`,'direction-start');
    appendRouteSiteLink(card,selected.startUrl,'До старта');
-   if(selected.visitNotice)h.text(card,selected.visitNotice,'warning');
-   if(routeStatus(selected))h.text(card,routeStatus(selected)+'. '+selected.statusReason,'warning');
-   const access=byId(selected.mapPlaceId)?.visit?.details?.['Доступ'];
+   if(selected.description)h.text(card,selected.description,'direction-description');
+   if(selected.coverageNote)h.text(card,selected.coverageNote,'direction-coverage');
+   const place=byId(selected.mapPlaceId),siteUrl=routeSitePage(selected,place);
+   appendRouteSiteLink(card,siteUrl,routeSiteLinkLabel(place));
+   const access=place?.visit?.details?.['Доступ'];
    if(access)h.text(card,access,'access-note');
-   appendRouteSiteLink(card,routeSitePage(selected,byId(selected.mapPlaceId)),'О маршруте на Visit Beloretsk');
    if(selected.bounds){const fit=r.button('Весь маршрут','Показать весь маршрут',()=>this.fit(selected));fit.className='direction-fit';card.append(fit);}
-   const about=document.createElement('details'),label=document.createElement('summary');about.className='direction-about';about.open=!!aboutOpen;label.textContent='Описание и источники';about.append(label);
-   h.text(about,selected.description);
-   if(selected.returnLabel)h.text(about,selected.returnLabel);
+   if(selected.returnLabel)h.text(card,selected.returnLabel);
+   const sources=document.createElement('div');sources.className='direction-sources';
    const sourceNote=selected.geometrySourceLabel||(selected.geometrySource==='source_gpx'?'Источник линии: опубликованный GPX.':selected.geometrySource?'Источник линии: расчёт по пешеходной сети OpenStreetMap.':'Известные точки показаны без соединяющей линии.');
-   h.text(about,sourceNote);
+   h.text(sources,sourceNote);
    for(const [href,text] of [[selected.sourceUrl,'Описание маршрута ↗'],[selected.downloadUrl,selected.downloadLabel||'Исходный GPX ↗']]){
-    if(!href)continue;const link=document.createElement('a');link.href=href;link.textContent=text;link.target='_blank';link.rel='noopener noreferrer';about.append(link);
+    if(!href||href===siteUrl)continue;const link=document.createElement('a');link.href=href;link.textContent=text;link.target='_blank';link.rel='noopener noreferrer';sources.append(link);
    }
-   if(selected.sourceUrl||selected.geometrySource)h.text(about,'Проверено: '+selected.checkedAt+' · редакция '+selected.revision,'direction-audit');
-   card.append(about);this.section.append(card);
+   card.append(sources);this.section.append(card);
   }
   const alternatives=DIRECTION_ROUTES.filter(route=>route.placeId===(selected?.placeId||group?.placeId));
   if(!alternatives.length||selected&&alternatives.length===1)return;
@@ -87,9 +84,9 @@ export class DirectionsController{
   if(selected){variants.className='direction-variants';variants.open=!!variantsOpen;this.section.append(variants);}
   const picker=document.createElement('select');picker.className='direction-picker';picker.setAttribute('aria-label','Вариант пешего маршрута');
   const empty=document.createElement('option');empty.value='';empty.textContent='Выберите вариант';picker.append(empty);
-  for(const route of alternatives){const option=document.createElement('option');option.value=route.id;option.textContent=route.title+(route.buildStatus!=='ready'?' · '+(route.hasGeometry?'неполный':'только точки'):'');picker.append(option);}
+  for(const route of alternatives){const option=document.createElement('option');option.value=route.id;option.textContent=route.title;picker.append(option);}
   picker.value=selected?.id||'';picker.addEventListener('change',()=>{if(picker.value)this.open(picker.value,{focus:true});});variants.append(picker);
-  for(const route of alternatives){const b=r.button(route.title,route.title,()=>this.open(route.id,{focus:true}));b.className='direction-choice';b.dataset.routeId=route.id;b.setAttribute('aria-pressed',String(route.id===selected?.id));if(route.buildStatus!=='ready')b.textContent+=' · '+(route.buildStatus==='partial'?'неполный':'только точки');variants.append(b);}
+  for(const route of alternatives){const b=r.button(route.title,route.title,()=>this.open(route.id,{focus:true}));b.className='direction-choice';b.dataset.routeId=route.id;b.setAttribute('aria-pressed',String(route.id===selected?.id));variants.append(b);}
  }
  sync(){const h=this.host,m=h.map;if(!m?.getSource('direction-routes'))return;this.bind();const selected=directionRoute(this.region.routeId);if(this.scoped&&!this.scope)this.scope=selected?.placeId||directionPlace(this.region.id)?.placeId;const allowed=DIRECTION_ROUTES.filter(r=>r.hasGeometry&&(!this.scope||r.placeId===this.scope));
   const key=[this.data,this.scope,this.region.filters.hiking,this.region.routeId];if(!this.drawKey||key.some((v,i)=>v!==this.drawKey[i])){this.drawKey=key;m.getSource('direction-routes').setData(this.region.filters.hiking&&this.data?directionFeatures(this.data,allowed,this.region.routeId):EMPTY);}

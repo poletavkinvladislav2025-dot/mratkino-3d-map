@@ -5,6 +5,8 @@ export function sitePage(place){const path=data.pages[place?.id]||data.pages[pla
 /** Visitor-facing page. The track's source and download remain independent. */
 export function routeSitePage(route,place){return route?.pagePath?data.origin+route.pagePath:sitePage(place);}
 
+export function routeSiteLinkLabel(place){return place?.name?place.name+' на Visit Beloretsk':'Страница на Visit Beloretsk';}
+
 export function appendRouteSiteLink(card,href,label){
  if(!href)return;
  const link=card.ownerDocument.createElement('a');

@@ -52,7 +52,7 @@ test('Iremel variants differ, Kraka is a short radial route, Kirеl doubles its 
  const p=directionPadding(390,650,350,290);assert.ok(p.bottom<=650*.48);assert.equal(p.left,44);
 });
 
-test('the owner’s Aygir GPX adds an exact one-way alternative with no return or railway claim',()=>{
+test('the owner’s Aygir GPX adds an exact one-way alternative with the owner’s confirmation',()=>{
  const route=directionRoute('aigir-station-gpx');
  const original=fs.readFileSync('data/directions/source/aygir-station/Aygir_ot_stantsii.gpx');
  const download=fs.readFileSync('public/region/directions/aigir-station-gpx.gpx');
@@ -65,7 +65,11 @@ test('the owner’s Aygir GPX adds an exact one-way alternative with no return o
  assert.equal(route.displayDistanceM,2775);
  assert.equal(route.displayDistanceLabel,'В одну сторону');
  assert.equal(route.returnLabel,null);
- assert.match(route.visitNotice,/железной дороги не проверен/);
+ assert.equal(route.visitNotice,undefined);
+ assert.match(audit.routes.find(r=>r.routeId===route.id).provenance.fieldVerification,/прошёл маршрут лично/);
+ assert.equal(route.coverageNote,'');
+ assert.equal(directionRoute('aigir-ufa').coverageNote,'Показан участок маршрута.');
+ assert.equal(directionRoute('small-yamantau-ecotrail').coverageNote,'На карте показана схема по контрольным точкам.');
  assert.equal(directionPlace('aygir').defaultRouteId,'aigir-shurale');
  assert.equal(directionRoute('aigir-shurale').geometrySource,'calculated_osm_walking');
 });

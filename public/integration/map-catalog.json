@@ -314,7 +314,7 @@
     ],
     "directionsUrl": "",
     "details": {
-      "Доступ": "Территория Южно-Уральского заповедника. Условия посещения уточняйте у заповедника."
+      "Доступ": "Территория Южно-Уральского заповедника. Действуют правила посещения заповедника."
     },
     "references": [
       "https://south-ural-reserve.ru"
@@ -2110,10 +2110,7 @@
     "zoom": 15,
     "url": "",
     "photos": [],
-    "directionsUrl": "",
-    "details": {
-      "Доступ": "Общедоступный подъезд не подтверждён."
-    }
+    "directionsUrl": ""
   },
   {
     "id": "krutoy-kamen",
@@ -2425,9 +2422,6 @@
     "url": "https://visitbeloretsk.ru/uzkokoleyka",
     "photos": [],
     "directionsUrl": "",
-    "details": {
-      "Доступ": "Место бывшего моста. Действующая переправа здесь не подтверждена."
-    },
     "references": [
       "https://visitbeloretsk.ru/uzkokoleyka"
     ]

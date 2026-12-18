@@ -136,7 +136,7 @@
     "coordinateSource": "https://www.openstreetmap.org/node/1211686724",
     "coordinateStatus": "osm-reference-matched",
     "sourceUrl": "https://www.gsminyar.ru/",
-    "description": "Горнолыжный центр возле Миньяра. Актуальные условия работы требуют проверки.",
+    "description": "Горнолыжный центр возле Миньяра.",
     "distanceKm": 135.3,
     "major": true,
     "zoneRadiusKm": 4,
@@ -186,11 +186,10 @@
     "coordinateSource": "https://www.openstreetmap.org/node/949698185",
     "coordinateStatus": "osm-reference-matched",
     "sourceUrl": "https://akiort.ru/",
-    "description": "Городской горнолыжный комплекс в Уфе. Геометрия спусков здесь пока не подтверждена.",
+    "description": "Городской горнолыжный комплекс в Уфе.",
     "distanceKm": 176.3,
     "major": true,
     "geometryUrl": "region/catalog/ak-yort.geojson",
-    "accessNote": "Наличие объекта не подтверждает свободный доступ или работу сегодня.",
     "bounds": [
       56.0256732,
       54.7293319,
@@ -212,11 +211,10 @@
     "coordinateSource": "https://www.openstreetmap.org/way/109500758",
     "coordinateStatus": "osm-reference-matched",
     "sourceUrl": "https://biathlonufa.ru/trassy/",
-    "description": "Биатлонный комплекс с опубликованными зимними кругами. Доступ к тренировочной территории необходимо уточнять.",
+    "description": "Биатлонный комплекс с опубликованными зимними кругами.",
     "distanceKm": 179.7,
     "major": true,
     "geometryUrl": "region/catalog/ufa-biathlon.geojson",
-    "accessNote": "Наличие объекта не подтверждает свободный доступ или работу сегодня.",
     "bounds": [
       56.0327812,
       54.8013672,
@@ -262,7 +260,7 @@
     ],
     "distanceKm": 22.0,
     "major": false,
-    "accessNote": "Точка обозначает начало геометрии OSM, не подтверждённый вход. Зимний доступ неизвестен."
+    "accessNote": "Начало лыжной линии по OpenStreetMap."
   },
   {
     "id": "kushtau",
@@ -276,7 +274,7 @@
     "coordinateStatus": "osm-reference-matched",
     "coordinateSource": "https://www.openstreetmap.org/node/10679929141",
     "sourceUrl": "https://www.openstreetmap.org/node/10679929141",
-    "description": "Горнолыжный центр возле Стерлитамака, отмеченный в OSM отдельно от одноимённой горы. Текущая работа не подтверждена.",
+    "description": "Горнолыжный центр возле Стерлитамака, отмеченный в OSM отдельно от одноимённой горы.",
     "distanceKm": 154.8,
     "major": true,
     "geometryUrl": "region/catalog/kushtau.geojson",
