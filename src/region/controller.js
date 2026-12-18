@@ -30,7 +30,8 @@ import {placeMarkerSvg} from '../place-marker-icons.js';
 import {KrakaController} from './kraka.js';
 import {mapFrameDuration,mapFramePadding,visibleMapArea} from '../map-visible-area.js';
 import {isNeighbor,sitePage,routeSiteLinkLabel} from './site-pages.js';
-import {directionChoiceLabel,resortSlopes} from './route-controls.js';
+import {nearbyPlaces} from './nearby-places.js';
+import {directionChoiceLabel,resortSlopes,routeChoiceDetail} from './route-controls.js';
 import {mapSearchGroups} from './map-search.js';
 // Overview label order: landmarks first, then the main ski centres. Lower ranks show on approach.
 const LABEL_PRIORITY={narrowGauge2:3,waterTower:3,malinovaya:3,mratkino:2,abzakovo:2,bannoye:2};
@@ -263,6 +264,13 @@ export class RegionController{
   const ownPage=sitePage(p),page=ownPage||p.sourceUrl;
   if(page&&!page.includes('openstreetmap.org')){const a=document.createElement('a');a.href=page;a.target='_blank';a.rel='noopener noreferrer';a.textContent=ownPage?routeSiteLinkLabel(p):p.railwayIcon||['buzhd','narrowGauge1'].includes(p.id)?'История дороги →':'О месте ↗';card.append(a);}
   renderPassportContent(card,p,this);
+  const nearby=nearbyPlaces(p);
+  if(nearby.length){
+   const section=document.createElement('section'),heading=document.createElement('h4');
+   heading.textContent='Рядом';section.append(heading);h.text(section,'Расстояние по прямой');
+   for(const {place,label} of nearby)section.append(this.button(label,label,()=>this.choose(place.id)));
+   card.append(section);
+  }
   if(p.id==='malinovaya')card.append(this.button('Рассмотреть скалы','Рассмотреть скалы',()=>{h.mode2D=false;h.flyToBounds([[58.3151,54.0029],[58.3165,54.0040]],35,64,true,17.5);this.cameraButton();}));
   if(p.id==='moose')h.text(card,'Приближённая 3D-композиция по фотографии: лосиха, самец и лосёнок.');
   if(p.id==='rodeo'){card.append(this.button('Рассмотреть фристайл-парк','Рассмотреть фристайл-парк',()=>this.focusRodeoPark()));card.append(this.button('Рассмотреть подушку','Рассмотреть подушку',()=>this.focusRodeoBag()));}
@@ -478,7 +486,7 @@ export class RegionController{
    });
    if(hiking){
     for(const route of variants){
-     choices.push([route.id,directionChoiceLabel(route),()=>this.directions.open(route.id,{focus:true})]);
+     choices.push([route.id,directionChoiceLabel(route),()=>this.directions.open(route.id,{focus:true}),routeChoiceDetail(route)]);
     }
    }else if(railway){
     choices.push(['','Вся линия',overview]);
@@ -505,9 +513,10 @@ export class RegionController{
      }
     }
    }
-   for(const [key,label,action] of choices){
+   for(const [key,label,action,detail] of choices){
     const b=this.button(label,label,()=>Promise.resolve(action()).catch(error=>this.dataError(error)));
     b.dataset.localChoice=key;
+    if(detail){b.dataset.routeDetail=detail;b.setAttribute('aria-description',detail);}
     row.append(b);
    }
   }

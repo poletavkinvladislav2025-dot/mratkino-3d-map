@@ -1,3 +1,4 @@
+import {routeChoiceDetail} from './route-controls.js';
 import {DIRECTION_ROUTES,directionRoute,directionPlace,directionFeatures} from './directions.js';
 import {coordinates} from '../map-data.js';
 import {byId} from './presets.js';
@@ -86,7 +87,7 @@ export class DirectionsController{
   const empty=document.createElement('option');empty.value='';empty.textContent='Выберите вариант';picker.append(empty);
   for(const route of alternatives){const option=document.createElement('option');option.value=route.id;option.textContent=route.title;picker.append(option);}
   picker.value=selected?.id||'';picker.addEventListener('change',()=>{if(picker.value)this.open(picker.value,{focus:true});});variants.append(picker);
-  for(const route of alternatives){const b=r.button(route.title,route.title,()=>this.open(route.id,{focus:true}));b.className='direction-choice';b.dataset.routeId=route.id;b.setAttribute('aria-pressed',String(route.id===selected?.id));variants.append(b);}
+  for(const route of alternatives){const b=r.button(route.title,route.title,()=>this.open(route.id,{focus:true}));b.className='direction-choice';b.dataset.routeId=route.id;const detail=routeChoiceDetail(route);if(detail){b.dataset.routeDetail=detail;b.setAttribute('aria-description',detail);}b.setAttribute('aria-pressed',String(route.id===selected?.id));variants.append(b);}
  }
  sync(){const h=this.host,m=h.map;if(!m?.getSource('direction-routes'))return;this.bind();const selected=directionRoute(this.region.routeId);if(this.scoped&&!this.scope)this.scope=selected?.placeId||directionPlace(this.region.id)?.placeId;const allowed=DIRECTION_ROUTES.filter(r=>r.hasGeometry&&(!this.scope||r.placeId===this.scope));
   const key=[this.data,this.scope,this.region.filters.hiking,this.region.routeId];if(!this.drawKey||key.some((v,i)=>v!==this.drawKey[i])){this.drawKey=key;m.getSource('direction-routes').setData(this.region.filters.hiking&&this.data?directionFeatures(this.data,allowed,this.region.routeId):EMPTY);}

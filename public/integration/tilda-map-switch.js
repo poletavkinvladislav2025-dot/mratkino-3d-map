@@ -153,6 +153,8 @@
      const choice=button(label,()=>route?chooseRoute(route.id):choosePlace(place,true,true));
      if(route){
       choice.dataset.localRoute=route.id;
+      const detail=scope.vbRouteChoiceDetail?.(route);
+      if(detail){choice.dataset.routeDetail=detail;choice.setAttribute('aria-description',detail);}
       if(id==='mratkino')choice.setAttribute('aria-label',route.title+(route.closed?', закрыта':''));
       if(route.closed)choice.dataset.closed='';
      }else choice.dataset.localPlace=place;
@@ -190,6 +192,7 @@
 .vb-mratkino-pistes button,.vb-resort-slopes button{min-width:0;padding-inline:2px}
 .vb-resort-slopes button[aria-pressed=true]{background:#14634d;color:#fff}
 .vb-location-choices button[aria-pressed=true]{background:#ffc76c;border-color:#a65a18;color:#452707}
+.vb-location-choices button[data-route-detail]::after{content:attr(data-route-detail);display:block;font-size:11px;font-weight:400;margin-top:3px}
 .vb-location-choices button[data-closed]{border-style:dashed}
 .vb-unified-root .vb-t1__map-area{container-type:inline-size}
 .vb-map-local{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr)}

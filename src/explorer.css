@@ -146,3 +146,5 @@
 .directions-panel summary:focus-visible{outline:2px solid #193c30;outline-offset:-2px}
 
 .explorer .search-results>div{display:grid}.explorer .search-results .search-group-title{margin:8px 0 0;padding:5px 12px;color:#415e50;font-size:12px}
+
+.explorer button[data-route-detail]::after{content:attr(data-route-detail);display:block;font-size:11px;font-weight:400;margin-top:3px}

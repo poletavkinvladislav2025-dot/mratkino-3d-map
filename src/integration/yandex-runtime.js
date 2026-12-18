@@ -238,6 +238,16 @@ function mountYandex(catalog,config,scope){
         h+='</div>';
       }
     }
+    if(data.nearby?.length){
+      const section=document.createElement('section'),heading=document.createElement('h4'),caption=document.createElement('p');
+      section.className='vb-place-routes vb-nearby-places';heading.textContent='Рядом';caption.textContent='Расстояние по прямой';
+      section.append(heading,caption);
+      for(const item of data.nearby){
+        const button=document.createElement('button');button.type='button';button.dataset.visitPlace=item.id;button.textContent=item.label;
+        section.append(button);
+      }
+      h+=section.outerHTML;
+    }
     return h+visitSources(data);
   }
 
@@ -254,7 +264,7 @@ function mountYandex(catalog,config,scope){
     return trails.reduce((b,r)=>[[Math.min(b[0][0],r.bounds[0][0]),Math.min(b[0][1],r.bounds[0][1])],[Math.max(b[1][0],r.bounds[1][0]),Math.max(b[1][1],r.bounds[1][1])]],[[180,90],[-180,-90]]);
   }
   function renderPlaceRoutes(container,data){
-    var previous=container.querySelector('.vb-place-routes');if(previous)previous.remove();
+    var previous=container.querySelector('.vb-place-routes:not(.vb-nearby-places)');if(previous)previous.remove();
     var routes=(scope.vbRouteCatalog||[]).filter(r=>(r.mapPlaceId||r.placeId)===data.canonicalId&&!scope.vbLocalRouteIds?.has(r.id));
     if(data.kind==='resort'&&(scope.vbRouteCatalog||[]).some(r=>r.placeId===data.canonicalId&&r.category==='lift')){
       let liftButton=container.querySelector('[data-place-lifts]');

@@ -14,6 +14,20 @@
     "url": "",
     "photos": [],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "tverdyshev-monument",
+        "label": "Памятник Ивану Твёрдышеву · 137 м"
+      },
+      {
+        "id": "beloretsk-pond-bathing",
+        "label": "Берег у бани № 1 · 152 м"
+      },
+      {
+        "id": "beloretsk-bath-1",
+        "label": "Баня № 1 · 164 м"
+      }
+    ],
     "actions": [
       {
         "label": "Баня № 1",
@@ -36,6 +50,20 @@
     "url": "",
     "photos": [],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "atysh",
+        "label": "Водопад Атыш · 103 м"
+      },
+      {
+        "id": "rozovye-skaly",
+        "label": "Розовые скалы · 24,7 км"
+      },
+      {
+        "id": "adzhigardak",
+        "label": "Аджигардак · 47 км"
+      }
+    ],
     "details": {
       "Доступ": "Подход и условия посещения требуют подтверждения."
     },
@@ -62,6 +90,20 @@
     "photos": [],
     "address": "Белорецк, улица Ленина, 71",
     "directionsUrl": "https://yandex.ru/maps/?rtext=~53.973982,58.413445&rtt=auto",
+    "nearby": [
+      {
+        "id": "beloretsk-museum",
+        "label": "Белорецкий историко-краеведческий музей · 365 м"
+      },
+      {
+        "id": "krutoy-kamen",
+        "label": "Крутой камень · 440 м"
+      },
+      {
+        "id": "waterTower",
+        "label": "Водонапорная башня Белорецка · 689 м"
+      }
+    ],
     "references": [
       "https://prav.io/refs/addresses/categories/adm/bashkortostan/beloreck/administraciya-beloreck-ulica-lenina-71",
       "https://beloretsk.bashkortostan.ru",
@@ -90,6 +132,20 @@
     "photos": [],
     "address": "Белорецк, улица Павла Точисского, 1",
     "directionsUrl": "https://yandex.ru/maps/?rtext=~53.971792,58.402419&rtt=auto",
+    "nearby": [
+      {
+        "id": "beloretsk-pond-bathing",
+        "label": "Берег у бани № 1 · 70 м"
+      },
+      {
+        "id": "beloretsk-uroki",
+        "label": "Скала Уроки · 164 м"
+      },
+      {
+        "id": "waterTower",
+        "label": "Водонапорная башня Белорецка · 231 м"
+      }
+    ],
     "references": [
       "https://visitbeloretsk.ru/banya-1"
     ],
@@ -123,6 +179,20 @@
     "url": "https://visitbeloretsk.ru/rozovye-skaly",
     "photos": [],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "atysh",
+        "label": "Водопад Атыш · 24,7 км"
+      },
+      {
+        "id": "medvezhya-cave",
+        "label": "Медвежья пещера · 24,7 км"
+      },
+      {
+        "id": "smallYamantau",
+        "label": "Малый Ямантау · 25,3 км"
+      }
+    ],
     "references": [
       "https://www.openstreetmap.org/node/8999307467"
     ]
@@ -142,6 +212,20 @@
     "url": "https://visitbeloretsk.ru/pik-ufa",
     "photos": [],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "aygir",
+        "label": "Айгир · 3,2 км"
+      },
+      {
+        "id": "smallYamantau",
+        "label": "Малый Ямантау · 9,1 км"
+      },
+      {
+        "id": "buzhd",
+        "label": "Белорецкая узкоколейка (БУЖД) · 22,1 км"
+      }
+    ],
     "actions": [
       {
         "label": "Маршрут от станции Айгир",
@@ -173,6 +257,20 @@
       }
     ],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "pik-ufa",
+        "label": "Пик Уфа · 3,2 км"
+      },
+      {
+        "id": "smallYamantau",
+        "label": "Малый Ямантау · 5,8 км"
+      },
+      {
+        "id": "buzhd",
+        "label": "Белорецкая узкоколейка (БУЖД) · 20,3 км"
+      }
+    ],
     "references": [
       "https://visitbeloretsk.ru/aigir"
     ],
@@ -198,6 +296,20 @@
       }
     ],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "sinyak",
+        "label": "Синяк · 4,6 км"
+      },
+      {
+        "id": "small-iremel",
+        "label": "Малый Иремель · 5,1 км"
+      },
+      {
+        "id": "poperechnaya",
+        "label": "Поперечная · 18,8 км"
+      }
+    ],
     "details": {
       "Доступ": "Природный парк «Иремель»: перед поездкой уточните действующие правила посещения."
     },
@@ -232,6 +344,20 @@
       }
     ],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "kumardak",
+        "label": "Кумардак · 12,2 км"
+      },
+      {
+        "id": "arsha",
+        "label": "Бывший мост узкоколейки · 12,9 км"
+      },
+      {
+        "id": "tyrlyannRuins",
+        "label": "Руины Тирлянского металлургического завода · 15 км"
+      }
+    ],
     "references": [
       "https://visitbeloretsk.ru/inzerskie-zubchatki"
     ],
@@ -257,6 +383,20 @@
       }
     ],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "malinovaya-2",
+        "label": "Вторая Малиновая · 812 м"
+      },
+      {
+        "id": "malinovaya",
+        "label": "Третья Малиновая · 2,6 км"
+      },
+      {
+        "id": "tu7",
+        "label": "Тепловоз ТУ7А (памятник) · 5,7 км"
+      }
+    ],
     "references": [
       "https://visitbeloretsk.ru/malinovaya"
     ],
@@ -277,6 +417,20 @@
     "url": "https://visitbeloretsk.ru/malinovaya",
     "photos": [],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "malinovaya1",
+        "label": "Первая Малиновая · 812 м"
+      },
+      {
+        "id": "malinovaya",
+        "label": "Третья Малиновая · 1,8 км"
+      },
+      {
+        "id": "stoneyRiver",
+        "label": "Каменная речка · 5,4 км"
+      }
+    ],
     "references": [
       "https://visitbeloretsk.ru/malinovaya"
     ]
@@ -301,6 +455,20 @@
       }
     ],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "malinovaya-2",
+        "label": "Вторая Малиновая · 1,8 км"
+      },
+      {
+        "id": "malinovaya1",
+        "label": "Первая Малиновая · 2,6 км"
+      },
+      {
+        "id": "stoneyRiver",
+        "label": "Каменная речка · 3,6 км"
+      }
+    ],
     "references": [
       "https://visitbeloretsk.ru/malinovaya"
     ]
@@ -329,6 +497,20 @@
       }
     ],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "rassypnaya",
+        "label": "Рассыпная · 7,4 км"
+      },
+      {
+        "id": "stoneyRiver",
+        "label": "Каменная речка · 9,2 км"
+      },
+      {
+        "id": "shushpa",
+        "label": "Бывшая станция Шушпа · 11,8 км"
+      }
+    ],
     "references": [
       "https://visitbeloretsk.ru/yalangas"
     ],
@@ -354,6 +536,20 @@
       }
     ],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "buzhd",
+        "label": "Белорецкая узкоколейка (БУЖД) · 11,4 км"
+      },
+      {
+        "id": "inzerskieZubchatki",
+        "label": "Инзерские Зубчатки · 17,5 км"
+      },
+      {
+        "id": "yalangas",
+        "label": "Ялангас · 19,8 км"
+      }
+    ],
     "details": {
       "Доступ": "Территория Южно-Уральского заповедника. Действуют правила посещения заповедника."
     },
@@ -387,6 +583,20 @@
       }
     ],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "aygir",
+        "label": "Айгир · 5,8 км"
+      },
+      {
+        "id": "pik-ufa",
+        "label": "Пик Уфа · 9,1 км"
+      },
+      {
+        "id": "buzhd",
+        "label": "Белорецкая узкоколейка (БУЖД) · 18,3 км"
+      }
+    ],
     "details": {
       "Доступ": "Район Южно-Уральского заповедника. Свободное посещение не предполагается; правила и разрешение уточняйте у администрации. Маршрут не предлагается.",
       "Статус трека": "Линия до смотровой показана по контрольным точкам и помечена как неполная."
@@ -423,6 +633,20 @@
       }
     ],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "stoneyRiver",
+        "label": "Каменная речка · 3,4 км"
+      },
+      {
+        "id": "malinovaya",
+        "label": "Третья Малиновая · 4 км"
+      },
+      {
+        "id": "malinovaya-2",
+        "label": "Вторая Малиновая · 5,4 км"
+      }
+    ],
     "details": {
       "Доступ": "Состояние брода со стороны Кузгун-Ахмерово зависит от уровня воды."
     },
@@ -459,6 +683,20 @@
       }
     ],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "abzakovo",
+        "label": "ГЛЦ Абзаково · 9,9 км"
+      },
+      {
+        "id": "abzakovo-biathlon",
+        "label": "Лыжная / роллерная трасса Абзаково · 12,2 км"
+      },
+      {
+        "id": "bannoye",
+        "label": "ГЛЦ Банное · 13,1 км"
+      }
+    ],
     "references": [
       "https://visitbeloretsk.ru/kushay"
     ],
@@ -492,6 +730,20 @@
       }
     ],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "bolshoy-kraka",
+        "label": "Большой Крака · А и Б · 24,6 км"
+      },
+      {
+        "id": "arvyakRyaz",
+        "label": "Арвяк-Рязь · 26,6 км"
+      },
+      {
+        "id": "bolshoy-shatak",
+        "label": "Большой Шатак · 28,6 км"
+      }
+    ],
     "references": [
       "https://visitbeloretsk.ru/kraka"
     ],
@@ -525,6 +777,20 @@
       }
     ],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "blueSky",
+        "label": "Синие скалы · 6,3 км"
+      },
+      {
+        "id": "pilot-monument",
+        "label": "Памятник лётчикам-белоречанам · 11,6 км"
+      },
+      {
+        "id": "metallurgists-square",
+        "label": "Площадь Металлургов · 11,6 км"
+      }
+    ],
     "references": [
       "https://visitbeloretsk.ru/kurtashtau"
     ],
@@ -550,6 +816,20 @@
       }
     ],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "inzerskieZubchatki",
+        "label": "Инзерские Зубчатки · 12,2 км"
+      },
+      {
+        "id": "arsha",
+        "label": "Бывший мост узкоколейки · 14,4 км"
+      },
+      {
+        "id": "narrowGauge1",
+        "label": "Скальная выемка у Тирлянского · 20,7 км"
+      }
+    ],
     "references": [
       "https://visitbeloretsk.ru/kumardak"
     ],
@@ -575,6 +855,20 @@
       }
     ],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "shushpa",
+        "label": "Бывшая станция Шушпа · 4,5 км"
+      },
+      {
+        "id": "yalangas",
+        "label": "Ялангас · 7,4 км"
+      },
+      {
+        "id": "mratkino",
+        "label": "Мраткино · 11,8 км"
+      }
+    ],
     "references": [
       "https://visitbeloretsk.ru/rassypnaya"
     ],
@@ -600,6 +894,20 @@
       }
     ],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "zavyaliha",
+        "label": "ГЛЦ Завьялиха · 17,1 км"
+      },
+      {
+        "id": "bigIremel",
+        "label": "Большой Иремель · 18,8 км"
+      },
+      {
+        "id": "small-iremel",
+        "label": "Малый Иремель · 19 км"
+      }
+    ],
     "references": [
       "https://visitbeloretsk.ru/poperechnaya"
     ],
@@ -635,6 +943,20 @@
       }
     ],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "arskiyKamen",
+        "label": "Арский камень · 11,6 км"
+      },
+      {
+        "id": "vishnevaya",
+        "label": "Вишнёвая · 12,7 км"
+      },
+      {
+        "id": "bolshoy-kraka",
+        "label": "Большой Крака · А и Б · 13,1 км"
+      }
+    ],
     "references": [
       "https://visitbeloretsk.ru/arvyak-ryaz"
     ],
@@ -666,6 +988,20 @@
       54.0105237
     ],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "lostSymbol",
+        "label": "Место деревянного моста через Белорецкий пруд · 3 км"
+      },
+      {
+        "id": "krutoy-kamen",
+        "label": "Крутой камень · 3,3 км"
+      },
+      {
+        "id": "beloretsk-district-administration",
+        "label": "Администрация Белорецкого района · 3,5 км"
+      }
+    ],
     "references": [
       "https://visitbeloretsk.ru/mratkino"
     ],
@@ -696,6 +1032,20 @@
       }
     ],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "kurtashtau",
+        "label": "Курташтау · 6,3 км"
+      },
+      {
+        "id": "vishnevaya",
+        "label": "Вишнёвая · 6,4 км"
+      },
+      {
+        "id": "abzakovo-biathlon",
+        "label": "Лыжная / роллерная трасса Абзаково · 10,8 км"
+      }
+    ],
     "references": [
       "https://visitbeloretsk.ru/sinie-skaly"
     ],
@@ -721,6 +1071,20 @@
       }
     ],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "ethnopark",
+        "label": "Этнопарк «Северные олени» · 8,6 км"
+      },
+      {
+        "id": "beloretsk-airport",
+        "label": "Бывший аэропорт Белорецка · 9,3 км"
+      },
+      {
+        "id": "bolshoy-kraka",
+        "label": "Большой Крака · А и Б · 9,6 км"
+      }
+    ],
     "references": [
       "https://visitbeloretsk.ru/arskiy-kamen"
     ]
@@ -745,6 +1109,20 @@
       }
     ],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "medvezhya-cave",
+        "label": "Медвежья пещера · 103 м"
+      },
+      {
+        "id": "rozovye-skaly",
+        "label": "Розовые скалы · 24,7 км"
+      },
+      {
+        "id": "adzhigardak",
+        "label": "Аджигардак · 47 км"
+      }
+    ],
     "details": {
       "Доступ": "На подходах встречаются переправы. Состояние переходов зависит от уровня воды."
     },
@@ -773,6 +1151,20 @@
       }
     ],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "kirel",
+        "label": "Кирель · 3,4 км"
+      },
+      {
+        "id": "malinovaya",
+        "label": "Третья Малиновая · 3,6 км"
+      },
+      {
+        "id": "malinovaya-2",
+        "label": "Вторая Малиновая · 5,4 км"
+      }
+    ],
     "references": [
       "https://visitbeloretsk.ru/kamennaya-rechka"
     ]
@@ -798,6 +1190,20 @@
       53.813465
     ],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "abzakovo-biathlon",
+        "label": "Лыжная / роллерная трасса Абзаково · 2,3 км"
+      },
+      {
+        "id": "kushay",
+        "label": "Кушай · 9,9 км"
+      },
+      {
+        "id": "blueSky",
+        "label": "Синие скалы · 12,4 км"
+      }
+    ],
     "references": [
       "https://visitbeloretsk.ru/abzakovo"
     ],
@@ -827,6 +1233,20 @@
     "url": "https://visitbeloretsk.ru/kraka",
     "photos": [],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "arskiyKamen",
+        "label": "Арский камень · 9,6 км"
+      },
+      {
+        "id": "arvyakRyaz",
+        "label": "Арвяк-Рязь · 13,1 км"
+      },
+      {
+        "id": "ethnopark",
+        "label": "Этнопарк «Северные олени» · 17,2 км"
+      }
+    ],
     "references": [
       "https://visitbeloretsk.ru/kraka"
     ],
@@ -861,6 +1281,20 @@
       }
     ],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "shulgan-tash-muzey",
+        "label": "Историко-культурный музей-заповедник «Пещера Шульган-Таш» · 1,3 км"
+      },
+      {
+        "id": "shulgan-tash-zapovednik",
+        "label": "Музейно-экскурсионный комплекс заповедника «Шульган-Таш» · 10,9 км"
+      },
+      {
+        "id": "masim",
+        "label": "Масим · 17,5 км"
+      }
+    ],
     "references": [
       "https://visitbeloretsk.ru/shulgan-tash",
       "https://www.shulgan-tash.ru/"
@@ -892,6 +1326,20 @@
       }
     ],
     "directionsUrl": "https://yandex.ru/maps/?rtext=~53.035418,57.077949&rtt=auto",
+    "nearby": [
+      {
+        "id": "shulgan-tash",
+        "label": "Пещера Шульган-Таш (Капова) · 1,3 км"
+      },
+      {
+        "id": "shulgan-tash-zapovednik",
+        "label": "Музейно-экскурсионный комплекс заповедника «Шульган-Таш» · 12,2 км"
+      },
+      {
+        "id": "masim",
+        "label": "Масим · 17,6 км"
+      }
+    ],
     "references": [
       "https://shulgantash.ru/",
       "https://shulgantash.ru/work_and_payment",
@@ -928,6 +1376,20 @@
       }
     ],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "shulgan-tash",
+        "label": "Пещера Шульган-Таш (Капова) · 10,9 км"
+      },
+      {
+        "id": "shulgan-tash-muzey",
+        "label": "Историко-культурный музей-заповедник «Пещера Шульган-Таш» · 12,2 км"
+      },
+      {
+        "id": "masim",
+        "label": "Масим · 20,8 км"
+      }
+    ],
     "references": [
       "https://www.shulgan-tash.ru/",
       "https://visitbeloretsk.ru/shulgan-tash-zapovednik"
@@ -962,6 +1424,20 @@
     "url": "https://visitbeloretsk.ru/bannoe",
     "photos": [],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "kushay",
+        "label": "Кушай · 13,1 км"
+      },
+      {
+        "id": "abzakovo",
+        "label": "ГЛЦ Абзаково · 22,9 км"
+      },
+      {
+        "id": "abzakovo-biathlon",
+        "label": "Лыжная / роллерная трасса Абзаково · 25,3 км"
+      }
+    ],
     "references": [
       "https://visitbeloretsk.ru/bannoe"
     ],
@@ -995,6 +1471,20 @@
     "url": "https://visitbeloretsk.ru/rodeopark",
     "photos": [],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "small-iremel",
+        "label": "Малый Иремель · 40,3 км"
+      },
+      {
+        "id": "bigIremel",
+        "label": "Большой Иремель · 40,9 км"
+      },
+      {
+        "id": "sinyak",
+        "label": "Синяк · 42,2 км"
+      }
+    ],
     "references": [
       "https://visitbeloretsk.ru/rodeopark"
     ],
@@ -1028,6 +1518,20 @@
     "url": "https://visitbeloretsk.ru/zavyaliha",
     "photos": [],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "poperechnaya",
+        "label": "Поперечная · 17,1 км"
+      },
+      {
+        "id": "small-iremel",
+        "label": "Малый Иремель · 34,9 км"
+      },
+      {
+        "id": "bigIremel",
+        "label": "Большой Иремель · 35,6 км"
+      }
+    ],
     "references": [
       "https://visitbeloretsk.ru/zavyaliha"
     ],
@@ -1060,7 +1564,21 @@
     ],
     "url": "",
     "photos": [],
-    "directionsUrl": ""
+    "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "sunny-valley",
+        "label": "ГЛЦ Солнечная долина · 52 км"
+      },
+      {
+        "id": "zavyaliha",
+        "label": "ГЛЦ Завьялиха · 86,6 км"
+      },
+      {
+        "id": "poperechnaya",
+        "label": "Поперечная · 94,9 км"
+      }
+    ]
   },
   {
     "id": "sunny-valley",
@@ -1085,6 +1603,20 @@
     "url": "https://visitbeloretsk.ru/solnechnaya-dolina",
     "photos": [],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "euroasia",
+        "label": "Евразия, Куса · 52 км"
+      },
+      {
+        "id": "small-iremel",
+        "label": "Малый Иремель · 88,2 км"
+      },
+      {
+        "id": "rodeo",
+        "label": "Родео-парк, Учалы · 90,5 км"
+      }
+    ],
     "references": [
       "https://visitbeloretsk.ru/solnechnaya-dolina"
     ],
@@ -1117,7 +1649,21 @@
     ],
     "url": "",
     "photos": [],
-    "directionsUrl": ""
+    "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "adzhigardak",
+        "label": "Аджигардак · 18,2 км"
+      },
+      {
+        "id": "medvezhya-cave",
+        "label": "Медвежья пещера · 60,9 км"
+      },
+      {
+        "id": "atysh",
+        "label": "Водопад Атыш · 61 км"
+      }
+    ]
   },
   {
     "id": "adzhigardak",
@@ -1142,6 +1688,20 @@
     "url": "https://visitbeloretsk.ru/adzhigardak",
     "photos": [],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "minyar",
+        "label": "ГЛЦ Миньяр · 18,2 км"
+      },
+      {
+        "id": "medvezhya-cave",
+        "label": "Медвежья пещера · 47 км"
+      },
+      {
+        "id": "atysh",
+        "label": "Водопад Атыш · 47 км"
+      }
+    ],
     "references": [
       "https://visitbeloretsk.ru/adzhigardak"
     ],
@@ -1174,7 +1734,21 @@
     ],
     "url": "",
     "photos": [],
-    "directionsUrl": ""
+    "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "ufa-biathlon",
+        "label": "СОК «Биатлон», Уфа · 8,2 км"
+      },
+      {
+        "id": "atysh",
+        "label": "Водопад Атыш · 82,6 км"
+      },
+      {
+        "id": "medvezhya-cave",
+        "label": "Медвежья пещера · 82,6 км"
+      }
+    ]
   },
   {
     "id": "ufa-biathlon",
@@ -1198,7 +1772,21 @@
     ],
     "url": "",
     "photos": [],
-    "directionsUrl": ""
+    "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "ak-yort",
+        "label": "Ак Йорт · 8,2 км"
+      },
+      {
+        "id": "atysh",
+        "label": "Водопад Атыш · 84,2 км"
+      },
+      {
+        "id": "medvezhya-cave",
+        "label": "Медвежья пещера · 84,2 км"
+      }
+    ]
   },
   {
     "id": "ethnopark",
@@ -1215,6 +1803,20 @@
     "url": "https://visitbeloretsk.ru/oleni",
     "photos": [],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "moose",
+        "label": "Скульптурная композиция «Лоси» · 3,2 км"
+      },
+      {
+        "id": "narrowGauge2",
+        "label": "Паровоз ГР-231 · 3,3 км"
+      },
+      {
+        "id": "beloretsk-airport",
+        "label": "Бывший аэропорт Белорецка · 3,4 км"
+      }
+    ],
     "references": [
       "https://visitbeloretsk.ru/oleni"
     ],
@@ -1246,6 +1848,20 @@
     "url": "https://visitbeloretsk.ru/abzakovo",
     "photos": [],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "abzakovo",
+        "label": "ГЛЦ Абзаково · 2,3 км"
+      },
+      {
+        "id": "blueSky",
+        "label": "Синие скалы · 10,8 км"
+      },
+      {
+        "id": "kushay",
+        "label": "Кушай · 12,2 км"
+      }
+    ],
     "references": [
       "https://visitbeloretsk.ru/abzakovo"
     ]
@@ -1273,6 +1889,20 @@
     "url": "https://visitbeloretsk.ru/kush-tau",
     "photos": [],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "shulgan-tash-zapovednik",
+        "label": "Музейно-экскурсионный комплекс заповедника «Шульган-Таш» · 86,1 км"
+      },
+      {
+        "id": "shulgan-tash",
+        "label": "Пещера Шульган-Таш (Капова) · 97 км"
+      },
+      {
+        "id": "masim",
+        "label": "Масим · 97,5 км"
+      }
+    ],
     "references": [
       "https://visitbeloretsk.ru/kush-tau"
     ],
@@ -1303,6 +1933,20 @@
       }
     ],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "shulgan-tash",
+        "label": "Пещера Шульган-Таш (Капова) · 17,5 км"
+      },
+      {
+        "id": "shulgan-tash-muzey",
+        "label": "Историко-культурный музей-заповедник «Пещера Шульган-Таш» · 17,6 км"
+      },
+      {
+        "id": "shulgan-tash-zapovednik",
+        "label": "Музейно-экскурсионный комплекс заповедника «Шульган-Таш» · 20,8 км"
+      }
+    ],
     "references": [
       "https://visitbeloretsk.ru/masim"
     ],
@@ -1328,6 +1972,20 @@
       }
     ],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "narrowGauge2",
+        "label": "Паровоз ГР-231 · 86 м"
+      },
+      {
+        "id": "steelworker-monument",
+        "label": "Памятник сталевару · 247 м"
+      },
+      {
+        "id": "beloretsk-airport",
+        "label": "Бывший аэропорт Белорецка · 1,5 км"
+      }
+    ],
     "references": [
       "https://daut.belorcbs.ru/dostoprimechatelnosti-i-pamyatnye-mesta/"
     ]
@@ -1356,6 +2014,20 @@
       }
     ],
     "directionsUrl": "https://yandex.ru/maps/?rtext=~53.97033042,58.40492627&rtt=auto",
+    "nearby": [
+      {
+        "id": "beloretsk-bath-1",
+        "label": "Баня № 1 · 231 м"
+      },
+      {
+        "id": "beloretsk-uroki",
+        "label": "Скала Уроки · 297 м"
+      },
+      {
+        "id": "beloretsk-pond-bathing",
+        "label": "Берег у бани № 1 · 299 м"
+      }
+    ],
     "details": {
       "Высота": "Около 18 м"
     },
@@ -1392,6 +2064,20 @@
       }
     ],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "tverdyshev-monument",
+        "label": "Памятник Ивану Твёрдышеву · 39 м"
+      },
+      {
+        "id": "factoryWhistle",
+        "label": "Белорецкий заводской гудок · 153 м"
+      },
+      {
+        "id": "beloretsk-uroki",
+        "label": "Скала Уроки · 175 м"
+      }
+    ],
     "details": {
       "Доступ": "Действующее предприятие. Заводоуправление можно осмотреть с улицы."
     },
@@ -1433,6 +2119,20 @@
       }
     ],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "beloretskFactory",
+        "label": "Белорецкий завод · 153 м"
+      },
+      {
+        "id": "tverdyshev-monument",
+        "label": "Памятник Ивану Твёрдышеву · 172 м"
+      },
+      {
+        "id": "beloretsk-pond-bathing",
+        "label": "Берег у бани № 1 · 235 м"
+      }
+    ],
     "details": {
       "Когда звучит": "06:00, 07:00, 14:00, 15:00, 22:00 и 23:00 по времени Белорецка (UTC+5).",
       "Расположение": "На крыше котельной № 1."
@@ -1472,6 +2172,20 @@
       }
     ],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "tyrlyannWheel",
+        "label": "Тирлянское колесо · 522 м"
+      },
+      {
+        "id": "tyrlyannRuins",
+        "label": "Руины Тирлянского металлургического завода · 685 м"
+      },
+      {
+        "id": "arsha",
+        "label": "Бывший мост узкоколейки · 7 км"
+      }
+    ],
     "references": [
       "https://visitbeloretsk.ru/uzkokoleyka"
     ],
@@ -1510,6 +2224,20 @@
       }
     ],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "krutoy-kamen",
+        "label": "Крутой камень · 344 м"
+      },
+      {
+        "id": "beloretsk-district-administration",
+        "label": "Администрация Белорецкого района · 752 м"
+      },
+      {
+        "id": "beloretsk-museum",
+        "label": "Белорецкий историко-краеведческий музей · 890 м"
+      }
+    ],
     "references": [
       "https://belrab.ru/articles/chto-uvidel-fotokor/2026-06-11/snimok-s-vody-4717333",
       "https://mratkino-beloretsk.ru/entsiklopediya/derevyannyy-most-beloretsk/"
@@ -1535,6 +2263,20 @@
       }
     ],
     "directionsUrl": "https://yandex.ru/maps/?rtext=~54.219259,58.588118&rtt=auto",
+    "nearby": [
+      {
+        "id": "tyrlyannRuins",
+        "label": "Руины Тирлянского металлургического завода · 182 м"
+      },
+      {
+        "id": "narrowGauge1",
+        "label": "Скальная выемка у Тирлянского · 522 м"
+      },
+      {
+        "id": "arsha",
+        "label": "Бывший мост узкоколейки · 7,2 км"
+      }
+    ],
     "details": {
       "Ориентир": "Парк «Колесо истории»"
     },
@@ -1568,6 +2310,20 @@
       }
     ],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "tyrlyannWheel",
+        "label": "Тирлянское колесо · 182 м"
+      },
+      {
+        "id": "narrowGauge1",
+        "label": "Скальная выемка у Тирлянского · 685 м"
+      },
+      {
+        "id": "arsha",
+        "label": "Бывший мост узкоколейки · 7,4 км"
+      }
+    ],
     "details": {
       "Доступ": "Условия прохода на территорию требуют подтверждения."
     },
@@ -1607,6 +2363,20 @@
       }
     ],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "moose",
+        "label": "Скульптурная композиция «Лоси» · 86 м"
+      },
+      {
+        "id": "steelworker-monument",
+        "label": "Памятник сталевару · 167 м"
+      },
+      {
+        "id": "beloretsk-airport",
+        "label": "Бывший аэропорт Белорецка · 1,5 км"
+      }
+    ],
     "references": [
       "https://visitbeloretsk.ru/uzkokoleyka"
     ],
@@ -2047,6 +2817,20 @@
     ],
     "address": "Белорецк, у плотины Белорецкого пруда",
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "beloretsk-bath-1",
+        "label": "Баня № 1 · 70 м"
+      },
+      {
+        "id": "beloretsk-uroki",
+        "label": "Скала Уроки · 152 м"
+      },
+      {
+        "id": "factoryWhistle",
+        "label": "Белорецкий заводской гудок · 235 м"
+      }
+    ],
     "details": {
       "Доступ": "Статус места купания и условия зимнего доступа требуют подтверждения."
     },
@@ -2082,6 +2866,20 @@
     ],
     "address": "Белорецк, Красная улица, 7 и 9",
     "directionsUrl": "https://yandex.ru/maps/?rtext=~53.9664278,58.3952916&rtt=auto",
+    "nearby": [
+      {
+        "id": "metallurgists-palace",
+        "label": "Дворец культуры металлургов · 171 м"
+      },
+      {
+        "id": "tverdyshev-monument",
+        "label": "Памятник Ивану Твёрдышеву · 546 м"
+      },
+      {
+        "id": "beloretskFactory",
+        "label": "Белорецкий завод · 549 м"
+      }
+    ],
     "details": {
       "Статус": "Памятник регионального значения",
       "Доступ": "Осмотр с улицы"
@@ -2107,6 +2905,20 @@
     "address": "Белорецк, улица Карла Маркса, 70, корпус 1",
     "photoReference": "https://metallurg-cinema.ru/pages/history",
     "directionsUrl": "https://yandex.ru/maps/?rtext=~53.968176,58.4090368&rtt=auto",
+    "nearby": [
+      {
+        "id": "metallurgists-square",
+        "label": "Площадь Металлургов · 76 м"
+      },
+      {
+        "id": "waterTower",
+        "label": "Водонапорная башня Белорецка · 360 м"
+      },
+      {
+        "id": "beloretsk-museum",
+        "label": "Белорецкий историко-краеведческий музей · 496 м"
+      }
+    ],
     "references": [
       "https://metallurg-cinema.ru/pages/history"
     ],
@@ -2133,6 +2945,20 @@
     "photos": [],
     "photoReference": "https://blog.belorcbs.ru/pamyatniki-i-pamyatnye-mesta/u-istoka-pamyatnika-2/",
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "metallurgists-square",
+        "label": "Площадь Металлургов · 689 м"
+      },
+      {
+        "id": "metallurg-cinema",
+        "label": "Кинотеатр «Металлург» · 735 м"
+      },
+      {
+        "id": "metallurgists-palace",
+        "label": "Дворец культуры металлургов · 832 м"
+      }
+    ],
     "references": [
       "https://daut.belorcbs.ru/dostoprimechatelnosti-i-pamyatnye-mesta/"
     ]
@@ -2151,7 +2977,21 @@
     "zoom": 15,
     "url": "",
     "photos": [],
-    "directionsUrl": ""
+    "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "moose",
+        "label": "Скульптурная композиция «Лоси» · 1,5 км"
+      },
+      {
+        "id": "narrowGauge2",
+        "label": "Паровоз ГР-231 · 1,5 км"
+      },
+      {
+        "id": "steelworker-monument",
+        "label": "Памятник сталевару · 1,6 км"
+      }
+    ]
   },
   {
     "id": "krutoy-kamen",
@@ -2167,7 +3007,21 @@
     "zoom": 15,
     "url": "",
     "photos": [],
-    "directionsUrl": ""
+    "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "lostSymbol",
+        "label": "Место деревянного моста через Белорецкий пруд · 344 м"
+      },
+      {
+        "id": "beloretsk-district-administration",
+        "label": "Администрация Белорецкого района · 440 м"
+      },
+      {
+        "id": "beloretsk-museum",
+        "label": "Белорецкий историко-краеведческий музей · 549 м"
+      }
+    ]
   },
   {
     "id": "tverdyshev-monument",
@@ -2184,6 +3038,20 @@
     "url": "",
     "photos": [],
     "directionsUrl": "https://yandex.ru/maps/?rtext=~53.970985,58.398393&rtt=auto",
+    "nearby": [
+      {
+        "id": "beloretskFactory",
+        "label": "Белорецкий завод · 39 м"
+      },
+      {
+        "id": "beloretsk-uroki",
+        "label": "Скала Уроки · 137 м"
+      },
+      {
+        "id": "factoryWhistle",
+        "label": "Белорецкий заводской гудок · 172 м"
+      }
+    ],
     "details": {
       "Ориентир": "Площадь у заводоуправления"
     },
@@ -2218,6 +3086,20 @@
     ],
     "address": "Белорецк, улица Ленина, 30А",
     "directionsUrl": "https://yandex.ru/maps/?rtext=~53.9726175,58.408366&rtt=auto",
+    "nearby": [
+      {
+        "id": "waterTower",
+        "label": "Водонапорная башня Белорецка · 340 м"
+      },
+      {
+        "id": "beloretsk-district-administration",
+        "label": "Администрация Белорецкого района · 365 м"
+      },
+      {
+        "id": "beloretsk-bath-1",
+        "label": "Баня № 1 · 400 м"
+      }
+    ],
     "references": [
       "https://visitbeloretsk.ru/beloretskiy-muzey",
       "https://www.culture.ru/institutes/11885/beloreckii-istoriko-kraevedcheskii-muzei"
@@ -2244,6 +3126,20 @@
     "url": "",
     "photos": [],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "narrowGauge2",
+        "label": "Паровоз ГР-231 · 167 м"
+      },
+      {
+        "id": "moose",
+        "label": "Скульптурная композиция «Лоси» · 247 м"
+      },
+      {
+        "id": "beloretsk-airport",
+        "label": "Бывший аэропорт Белорецка · 1,6 км"
+      }
+    ],
     "references": [
       "https://blog.belorcbs.ru/wp-content/uploads/2022/11/beloreczk-bibliograficheskie-ocherki.pdf#page=46"
     ]
@@ -2265,6 +3161,20 @@
     "address": "Белорецк, улица Ленина, 18",
     "photoReference": "https://www.bashinform.ru/news/culture/2022-10-07/dvorets-kultury-metallurgov-v-beloretske-obrel-zonu-ohrany-2979628",
     "directionsUrl": "https://yandex.ru/maps/?rtext=~53.9668276,58.3978209&rtt=auto",
+    "nearby": [
+      {
+        "id": "director-houses",
+        "label": "Директорские дома · 171 м"
+      },
+      {
+        "id": "tverdyshev-monument",
+        "label": "Памятник Ивану Твёрдышеву · 464 м"
+      },
+      {
+        "id": "beloretskFactory",
+        "label": "Белорецкий завод · 478 м"
+      }
+    ],
     "details": {
       "Статус": "Памятник регионального значения"
     },
@@ -2295,6 +3205,20 @@
     "url": "",
     "photos": [],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "metallurg-cinema",
+        "label": "Кинотеатр «Металлург» · 76 м"
+      },
+      {
+        "id": "waterTower",
+        "label": "Водонапорная башня Белорецка · 435 м"
+      },
+      {
+        "id": "beloretsk-museum",
+        "label": "Белорецкий историко-краеведческий музей · 559 м"
+      }
+    ],
     "actions": [
       {
         "label": "Кинотеатр «Металлург»",
@@ -2317,6 +3241,20 @@
     "url": "https://visitbeloretsk.ru/bolshoy-shatak",
     "photos": [],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "kraka",
+        "label": "Хребет Крака · 28,6 км"
+      },
+      {
+        "id": "bolshoy-kraka",
+        "label": "Большой Крака · А и Б · 35,9 км"
+      },
+      {
+        "id": "arskiyKamen",
+        "label": "Арский камень · 45,2 км"
+      }
+    ],
     "references": [
       "https://visitbeloretsk.ru/bolshoy-shatak"
     ],
@@ -2337,6 +3275,20 @@
     "url": "https://visitbeloretsk.ru/vishnevaya",
     "photos": [],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "blueSky",
+        "label": "Синие скалы · 6,4 км"
+      },
+      {
+        "id": "beloretsk-airport",
+        "label": "Бывший аэропорт Белорецка · 8,2 км"
+      },
+      {
+        "id": "pilot-monument",
+        "label": "Памятник лётчикам-белоречанам · 9,4 км"
+      }
+    ],
     "details": {
       "Доступ": "Состояние перехода через Ятву зависит от уровня воды. Конец трека и старая отметка вершины различаются."
     },
@@ -2360,6 +3312,20 @@
     "url": "https://visitbeloretsk.ru/small-iremel",
     "photos": [],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "bigIremel",
+        "label": "Большой Иремель · 5,1 км"
+      },
+      {
+        "id": "sinyak",
+        "label": "Синяк · 9,7 км"
+      },
+      {
+        "id": "poperechnaya",
+        "label": "Поперечная · 19 км"
+      }
+    ],
     "references": [
       "https://visitbeloretsk.ru/small-iremel"
     ],
@@ -2386,6 +3352,20 @@
     "url": "https://visitbeloretsk.ru/sinyak",
     "photos": [],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "bigIremel",
+        "label": "Большой Иремель · 4,6 км"
+      },
+      {
+        "id": "small-iremel",
+        "label": "Малый Иремель · 9,7 км"
+      },
+      {
+        "id": "poperechnaya",
+        "label": "Поперечная · 19,6 км"
+      }
+    ],
     "references": [
       "https://visitbeloretsk.ru/sinyak"
     ],
@@ -2413,6 +3393,20 @@
     "url": "https://visitbeloretsk.ru/uzkokoleyka",
     "photos": [],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "factoryWhistle",
+        "label": "Белорецкий заводской гудок · 863 м"
+      },
+      {
+        "id": "beloretsk-pond-bathing",
+        "label": "Берег у бани № 1 · 992 м"
+      },
+      {
+        "id": "beloretskFactory",
+        "label": "Белорецкий завод · 1 км"
+      }
+    ],
     "details": {
       "Ориентир": "Нижнее селение"
     },
@@ -2443,6 +3437,20 @@
     "photos": [],
     "address": "Шушпа, Станционная улица",
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "rassypnaya",
+        "label": "Рассыпная · 4,5 км"
+      },
+      {
+        "id": "mratkino",
+        "label": "Мраткино · 9,4 км"
+      },
+      {
+        "id": "yalangas",
+        "label": "Ялангас · 11,8 км"
+      }
+    ],
     "references": [
       "https://visitbeloretsk.ru/uzkokoleyka"
     ]
@@ -2463,6 +3471,20 @@
     "url": "https://visitbeloretsk.ru/uzkokoleyka",
     "photos": [],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "narrowGauge1",
+        "label": "Скальная выемка у Тирлянского · 7 км"
+      },
+      {
+        "id": "tyrlyannWheel",
+        "label": "Тирлянское колесо · 7,2 км"
+      },
+      {
+        "id": "tyrlyannRuins",
+        "label": "Руины Тирлянского металлургического завода · 7,4 км"
+      }
+    ],
     "references": [
       "https://visitbeloretsk.ru/uzkokoleyka"
     ]
@@ -2482,6 +3504,20 @@
     "url": "https://visitbeloretsk.ru/uzkokoleyka",
     "photos": [],
     "directionsUrl": "",
+    "nearby": [
+      {
+        "id": "yamantau",
+        "label": "Ямантау · 11,4 км"
+      },
+      {
+        "id": "smallYamantau",
+        "label": "Малый Ямантау · 18,3 км"
+      },
+      {
+        "id": "aygir",
+        "label": "Айгир · 20,3 км"
+      }
+    ],
     "references": [
       "https://visitbeloretsk.ru/uzkokoleyka"
     ],

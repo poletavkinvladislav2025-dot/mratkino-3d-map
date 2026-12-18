@@ -552,3 +552,16 @@ test('links to Pink Rocks and Ufa Peak open their points and website cards',asyn
   await expect(block.locator('#vbT1PanelBody')).toHaveAttribute('data-place-id',id);
  }
 });
+
+test('place cards open nearby destinations and show distances on walking choices',async({page})=>{
+ await page.goto('/integration/entry-controls.html?placeId=rozovye-skaly');
+ const block=page.locator('.vb-map-complete'),card=block.locator('#vbT1PanelBody');
+ const nearby=card.locator('.vb-nearby-places');
+ await expect(nearby.getByRole('button')).toHaveCount(3);
+ await expect(nearby).toContainText('Расстояние по прямой');
+ await nearby.getByRole('button').first().click();
+ await expect(card).not.toHaveAttribute('data-place-id','rozovye-skaly');
+ await page.goto('/integration/entry-controls.html?placeId=aygir&mapMode=yandex');
+ const choice=block.getByRole('button',{name:'Айгир от станции (GPX)',exact:true});
+ await expect(choice).toHaveAttribute('aria-description','2,8 км · в одну сторону');
+});
