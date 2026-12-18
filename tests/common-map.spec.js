@@ -7,7 +7,7 @@ test('shared search, place-specific cards and route selection stay consistent ac
  await find('Айгир','Айгир');await expect.poll(async()=>(await state()).sourceId).toBe('aygir');await expect(block.locator('#vbT1Panel')).toHaveClass(/--open/);await expect(block.locator('.vb-location-choices [data-local-route]')).toHaveCount(3);
  await find('Ялангас','Ялангас');await expect(block.locator('#vbT1PanelBody')).toHaveAttribute('data-place-id','yalangas');const choices=block.locator('.vb-location-choices');await expect(choices).toBeVisible();const routeIds=await choices.locator('[data-local-route]').evaluateAll(es=>es.map(e=>e.dataset.localRoute));expect(routeIds).toEqual(['yalangas-a1','yalangas-a2']);await choices.locator('[data-local-route="yalangas-a2"]').click();await expect.poll(async()=>(await state()).routeId).toBe('yalangas-a2');
  await block.getByRole('button',{name:'3D-карта',exact:true}).click();const app=page.frameLocator('iframe').locator('mratkino-map');await expect.poll(()=>app.evaluate(e=>e.region?.routeId),{timeout:90000}).toBe('yalangas-a2');await expect(app.locator('.search-toggle')).toBeHidden();await expect(block.locator('.vb-route-detail')).toBeHidden();
- await find('Малиновая','Малиновая');await expect.poll(()=>app.evaluate(e=>e.region?.id),{timeout:60000}).toBe('malinovaya');await search.fill('Три вершины');await page.keyboard.press('ArrowDown');await page.keyboard.press('Enter');await expect.poll(()=>app.evaluate(e=>e.region?.routeId),{timeout:60000}).toMatch(/^malinovaya-/);
+ await find('Малиновая','Малиновая');await expect.poll(()=>app.evaluate(e=>e.region?.id),{timeout:60000}).toBe('malinovaya');await choices.getByRole('button',{name:'Три вершины насквозь',exact:true}).click();await expect.poll(()=>app.evaluate(e=>e.region?.routeId),{timeout:60000}).toBe('malinovaya-three-through');
  await app.evaluate(e=>e.region.openRoute('malinovaya/three-peaks-return',{focus:true}));await block.getByRole('button',{name:'Карта',exact:true}).click();await expect.poll(async()=>(await state()).routeId).toBe('malinovaya/three-peaks-return');await expect(block.locator('.vb-route-detail')).toContainText('возвращением');await block.getByRole('button',{name:'← К месту',exact:true}).click();await expect.poll(async()=>(await state()).sourceId).toBe('malinovaya1');await expect(choices.locator('[data-local-route]')).toHaveCount(4);
  for(const id of ['zavyaliha','sunny-valley']){
   await find(id==='zavyaliha'?'Завьялиха':'Солнечная долина',id==='zavyaliha'?'Завьялиха':'Солнечная долина');await expect.poll(async()=>(await state()).sourceId).toBe(id);await expect.poll(()=>block.locator('#vbT1PanelBody [data-route-id], .vb-location-choices [data-local-route]').count()).toBeGreaterThan(6);
@@ -44,7 +44,8 @@ test('mobile search uses the map width and resetting a shared route clears its U
   await block.getByText('Тропы',{exact:true}).click();
  }
  await search.fill('Ялангас от А1');
- await block.getByRole('option').filter({hasText:'Ялангас от А1'}).click();
+ await block.getByRole('option').filter({hasText:'Ялангас'}).click();
+ await block.getByRole('group',{name:'Варианты маршрута'}).getByRole('button',{name:'Ялангас от А1',exact:true}).click();
  await expect(page).toHaveURL(/routeId=yalangas-a1/);
  await page.reload();
  await card.locator('.vb-route-detail-toggle').click();

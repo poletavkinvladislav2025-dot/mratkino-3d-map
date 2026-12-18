@@ -145,39 +145,28 @@ export class RegionController{
  setupSearch(){
   const h=this.host;
   const panel=document.createElement('section');panel.className='place-search';panel.hidden=true;
-  const input=document.createElement('input');input.type='search';input.placeholder='Место или маршрут';input.setAttribute('aria-label','Поиск по названию');
+  const input=document.createElement('input');input.type='search';input.placeholder='Найти место';input.setAttribute('aria-label','Поиск по названию');
   const list=document.createElement('div');list.className='search-results';
   const places=[CITY,...PLACES].filter(place=>place.coordinates).map(place=>({...place,neighbor:isNeighbor(place)}));
-  let searchRoutes=[],routeRequest=null;
-  const openResult=({place,route})=>{
+  const openResult=place=>{
    panel.hidden=true;
    this.searchToggle.setAttribute('aria-expanded','false');
    this.searchToggle.focus({preventScroll:true});
-   if(route)this.openRoute(route.id,{focus:true}).catch(error=>this.dataError(error,'Маршрут временно недоступен.'));
-   else this.choose(place.id);
+   this.choose(place.id);
   };
   const render=()=>{
    const visiblePlaces=places.filter(place=>placeVisible(place,this.filters));
-   const visibleRoutes=searchRoutes.filter(route=>route.category==='hiking'?this.filters.hiking:
-    route.category==='nordic'?this.filters.nordic:this.filters.ski);
+   const visibleRoutes=this.filters.hiking?DIRECTION_ROUTES:[];
    const groups=mapSearchGroups(visiblePlaces,visibleRoutes,input.value);
    list.replaceChildren();
    for(const {title,items} of groups){
     const group=document.createElement('div'),heading=document.createElement('h3');
     heading.className='search-group-title';heading.textContent=title;group.append(heading);
-    for(const result of items){
-     const label=result.route?.title||result.place.name;
-     const name=result.route?label+' · маршрут':label;
-     group.append(this.button(label,name,()=>openResult(result)));
-    }
+    for(const place of items)group.append(this.button(place.name,place.name,()=>openResult(place)));
     list.append(group);
    }
    if(!groups.length){const empty=document.createElement('p');empty.textContent='Ничего не найдено.';list.append(empty);}
   };
-  input.addEventListener('focus',()=>{
-   if(routeRequest)return;
-   routeRequest=h.json('integration/route-catalog.json').then(data=>{searchRoutes=data.routes;render();}).catch(()=>{routeRequest=null;});
-  });
   input.addEventListener('input',()=>{list.scrollTop=0;render();});panel.append(input,list);h.$('.shell').append(panel);
   this.searchPanel=panel;this.searchInput=input;this.renderSearch=render;render();
  }

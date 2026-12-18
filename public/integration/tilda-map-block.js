@@ -94,28 +94,25 @@ function mapSearchGroups(places, routes, query) {
   const searchable = normalizeSearch(text);
   return terms.every(term => searchable.includes(term));
  };
- const outsideDistrict = place => place && (place.neighbor || destinationsOutsideDistrict.has(canonicalId(place)));
  const placeById = new Map(places.map(place => [canonicalId(place), place]));
- const localPlaces = [], walking = [], winter = [], longDistance = [], outside = [];
- const orderedPlaces = places.filter(place => matches([place.name, place.address, canonicalId(place)].join(' ')))
+ const aliases = new Set();
+ if (terms.length) {
+  for (const route of routes) {
+   if (route.category !== 'hiking' || route.hasGeometry === false) continue;
+   const place = placeById.get(route.mapPlaceId || route.placeId);
+   if (place && matches([route.title, route.choiceLabel, place.name].join(' '))) aliases.add(canonicalId(place));
+  }
+ }
+ const localPlaces = [], outside = [];
+ const orderedPlaces = [...placeById.values()].filter(place => aliases.has(canonicalId(place)) ||
+    matches([place.name, place.address, canonicalId(place)].join(' ')))
   .sort((a,b) => placeRank(a) - placeRank(b));
  for (const place of orderedPlaces) {
-  const group = outsideDistrict(place) ? outside : localPlaces;
-  group.push({place});
- }
- for (const route of routes) {
-  if (route.category === 'lift' || route.hasGeometry === false) continue;
-  const place = placeById.get(route.mapPlaceId || route.placeId);
-  if (!matches([route.title, route.choiceLabel, place?.name].join(' '))) continue;
-  const group = outsideDistrict(place) ? outside : route.placeId === 'all' ? longDistance :
-   route.category === 'hiking' ? walking : winter;
-  group.push({route, place});
+  const group = place.neighbor || destinationsOutsideDistrict.has(canonicalId(place)) ? outside : localPlaces;
+  group.push(place);
  }
  return [
   {title:'Места', items:localPlaces},
-  {title:'Пешие маршруты', items:walking},
-  {title:'Трассы и лыжные маршруты', items:winter},
-  {title:'Длинные тропы', items:longDistance},
   {title:'За пределами Белорецкого района', items:outside}
  ].filter(group => group.items.length);
 }
@@ -1148,5 +1145,5 @@ mountYandex([{"id":"beloretsk-uroki","canonicalId":"beloretsk-uroki","kind":"roc
 scope.vbDock={nextDockLevel,updateDockLevel,bindDockSwipe};
 scope.vbMapSearchGroups=mapSearchGroups;
 scope.vbResortSlopes=[["south","Южный склон"],["north","Северный склон"],["overview","Весь курорт"]];
-const loader=document.createElement('script');loader.src=new URL('tilda-map-switch.js?v=unified-search-v4',base).href;for(const key of ['place','route','routeScope','view','autoFit','basemap'])if(config[key])loader.dataset[key]=config[key];loader.dataset.defaultMode=config.defaultMode||'yandex';loader.dataset.counts='{"places":72,"neighbors":10,"points":6,"routes":43}';loader.dataset.mapUrl=new URL('../?v=unified-search-v4',base).href;loader.vbScope=scope;holder.after(loader);
+const loader=document.createElement('script');loader.src=new URL('tilda-map-switch.js?v=unified-search-v5',base).href;for(const key of ['place','route','routeScope','view','autoFit','basemap'])if(config[key])loader.dataset[key]=config[key];loader.dataset.defaultMode=config.defaultMode||'yandex';loader.dataset.counts='{"places":72,"neighbors":10,"points":6,"routes":43}';loader.dataset.mapUrl=new URL('../?v=unified-search-v5',base).href;loader.vbScope=scope;holder.after(loader);
 })();

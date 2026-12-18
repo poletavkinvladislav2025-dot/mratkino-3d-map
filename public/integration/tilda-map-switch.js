@@ -61,8 +61,8 @@
 
   const searchBar=document.createElement('div');searchBar.className='vb-map-search';
   const searchBox=document.createElement('div');searchBox.className='vb-search-box';
-  const searchInput=document.createElement('input');searchInput.type='search';searchInput.placeholder='Место или маршрут';searchInput.setAttribute('aria-label','Найти место или маршрут');searchInput.setAttribute('role','combobox');searchInput.setAttribute('aria-autocomplete','list');searchInput.setAttribute('aria-expanded','false');searchInput.setAttribute('aria-controls','vb-search-results');searchInput.autocomplete='off';
-  const results=document.createElement('div');results.id='vb-search-results';results.className='vb-search-results';results.setAttribute('role','listbox');results.setAttribute('aria-label','Места и маршруты');results.hidden=true;
+  const searchInput=document.createElement('input');searchInput.type='search';searchInput.placeholder='Найти место';searchInput.setAttribute('aria-label','Найти место или маршрут');searchInput.setAttribute('role','combobox');searchInput.setAttribute('aria-autocomplete','list');searchInput.setAttribute('aria-expanded','false');searchInput.setAttribute('aria-controls','vb-search-results');searchInput.autocomplete='off';
+  const results=document.createElement('div');results.id='vb-search-results';results.className='vb-search-results';results.setAttribute('role','listbox');results.setAttribute('aria-label','Места');results.hidden=true;
   const overview=button('Все места',()=>{if(isScoped){if(selectedRoute){if(mode==='3d')send('openRoute',{routeId:selectedRoute});else adapter()?.fitRoute?.();}else choosePlace(toSource[config.place]||config.place);return;}resetView(view);});overview.className='vb-search-reset';overview.setAttribute('aria-label','Общий вид карты');
   let nearby=null;
   const trails=document.createElement('details');trails.className='vb-trails';const summary=document.createElement('summary');summary.textContent='Тропы';trails.append(summary);const trailList=document.createElement('div');trailList.className='vb-trails-list';trails.append(trailList);
@@ -318,30 +318,24 @@
     (view==='places'?place.kind!=='stamp-point':place.kind==='stamp-point'&&(view!=='passport'||place.sellsPassports)));
    const routes=view==='places'?routeList.filter(route=>!scoped||route.placeId===scoped):[];
    const fallbackMatches=label=>label.toLocaleLowerCase('ru').includes(query.toLocaleLowerCase('ru'));
-   const groups=nearby&&!query
-    ? [{title:'Ближайшие к вам',items:nearby.map(p=>({place:{id:p.id,name:p.name,type:p.detail}}))}]
-    : scope.vbMapSearchGroups?.(places,routes,query)||[
-      {title:'Места',items:places.filter(place=>fallbackMatches(place.name)).map(place=>({place}))},
-      {title:'Маршруты',items:routes.filter(route=>route.category!=='lift'&&fallbackMatches(route.title)).map(route=>({route}))}
-     ];
+   const showingNearby=nearby&&!query;
+   const groups=showingNearby
+    ? [{title:'Ближайшие к вам',items:nearby.map(p=>({id:p.id,name:p.name,type:p.detail}))}]
+    : scope.vbMapSearchGroups?.(places,routes,query)||[{title:'Места',items:places.filter(place=>fallbackMatches(place.name))}];
    const content=document.createDocumentFragment(),rows=[];
    for(const {title,items} of groups){
     if(!items.length)continue;
     const group=document.createElement('div'),heading=document.createElement('p');
     group.setAttribute('role','group');group.setAttribute('aria-label',title);
     heading.className='vb-search-group-title';heading.textContent=title;heading.setAttribute('aria-hidden','true');group.append(heading);
-    for(const {place,route} of items){
-     const key=route?'route-'+route.id:'place-'+place.id;
-     const row=button('',()=>route?chooseRoute(route.id):choosePlace(place.id));
+    for(const place of items){
+     const key=place.id;
+     const row=button('',()=>choosePlace(place.id));
      row.setAttribute('role','option');row.id='vb-result-'+rows.length;row.tabIndex=-1;row.dataset.resultKey=key;
      const selected=key===previousOption;row.setAttribute('aria-selected',String(selected));
-     const name=document.createElement('strong'),detail=document.createElement('small');
-     name.textContent=route?.title||place.name;
-     const type=route?.category==='hiking'?'Пеший маршрут':route?.category==='ski'?'Горнолыжная трасса':'Лыжный маршрут';
-     detail.textContent=route
-      ? (route.placeId==='all'?'Длинная тропа':place?type+' · '+place.name:type)
-      : (place.type||'Место')+(place.neighbor&&place.distanceKm?' · ≈ '+place.distanceKm+' км от Белорецка':'');
-     row.append(name,detail);group.append(row);rows.push(row);
+     const name=document.createElement('strong');name.textContent=place.name;row.append(name);
+     if(showingNearby){const detail=document.createElement('small');detail.textContent=place.type;row.append(detail);}
+     group.append(row);rows.push(row);
     }
     content.append(group);
    }
