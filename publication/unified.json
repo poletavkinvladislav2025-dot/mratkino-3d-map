@@ -1,8 +1,8 @@
 {
-  "previewRef": "32e667c4f81a84338a66d4d15fb27e3b22ebb8d2",
+  "previewRef": "2dfecf5fb4d3e39732641fddf2bfe5f67b6cd5d0",
   "publicPath": "/mratkino-3d-map/preview/unified/",
   "workflow": "unified.yml",
-  "change": "Add the owner-provided one-way Aygir station GPX as a separate route with its original download and station access notice.",
-  "validated": "Production build, 99 unit checks and targeted browser checks for the GPX route, mobile 3D framing, shared URL selection and satellite recovery with local tile fixtures.",
+  "change": "Open descriptions, GPX downloads and named Visit Beloretsk links in both map modes; describe the shown route coverage without verification warnings.",
+  "validated": "Production build, 99 unit checks and targeted browser checks for Aygir, route coverage, related places and mobile route controls.",
   "reason": "Update the continuing Unified map and its existing Tilda integration."
 }
