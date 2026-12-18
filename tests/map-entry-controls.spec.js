@@ -471,3 +471,47 @@ test('route coverage describes the map without warning labels in search or the c
  await expect(card.getByRole('link',{name:'Айгир на Visit Beloretsk',exact:true})).toBeVisible();
  await expect(card).not.toContainText(/неполн|не подтвержд|не проверен/);
 });
+
+test('search offers the complete catalogue with featured places first and nearby districts last',async({page})=>{
+ await page.setViewportSize({width:1240,height:840});
+ await page.goto('/integration/entry-controls.html');
+ const block=page.locator('.vb-map-complete');
+ const search=block.getByRole('combobox',{name:'Найти место или маршрут'});
+ const results=block.getByRole('listbox',{name:'Места и маршруты'});
+ await search.click();
+ const groups=results.getByRole('group');
+ await expect(groups.last()).toHaveAttribute('aria-label','За пределами Белорецкого района');
+ await expect.poll(()=>results.locator('[role=option] strong').evaluateAll(elements=>elements.slice(0,4).map(el=>el.textContent)))
+  .toEqual(['Водонапорная башня Белорецка','Мраткино','Айгир','Большой Иремель']);
+ await expect.poll(()=>results.getByRole('option').count()).toBeGreaterThan(100);
+ await expect(groups.last().getByRole('option',{name:/^Масим /}).first()).toBeAttached();
+ await expect(results.getByRole('option',{name:/Подъёмник/})).toHaveCount(0);
+
+ await search.fill('Айгир');
+ await expect(results.getByRole('option')).toHaveCount(4);
+ await expect(results.getByRole('option',{name:/Айгир от станции \(GPX\)/})).toBeVisible();
+ await search.press('Escape');
+ await expect(results).toBeHidden();
+ await search.click();
+ await expect(results).toBeVisible();
+
+ await page.setViewportSize({width:390,height:844});
+ await block.getByRole('button',{name:'3D-карта',exact:true}).click();
+ await search.fill('Масим');
+ await expect(results.getByRole('option')).toHaveCount(4);
+ await expect(groups.last()).toHaveAttribute('aria-label','За пределами Белорецкого района');
+ await expect(results.getByRole('option',{name:/Масим из Старого Акбулатово/})).toBeVisible();
+});
+
+test('standalone 3D search offers places and walking routes in one list',async({page})=>{
+ await page.setViewportSize({width:980,height:740});
+ await page.goto('/?place=all&effects=0');
+ const app=page.locator('mratkino-map');
+ await expect(app).toHaveAttribute('data-map-state','ready',{timeout:60000});
+ await app.getByRole('button',{name:'Поиск мест',exact:true}).click();
+ await expect(app.locator('.search-results button').first()).toHaveText('Водонапорная башня Белорецка');
+ await app.getByRole('searchbox',{name:'Поиск по названию'}).fill('Айгир');
+ await expect(app.locator('.search-results button')).toHaveCount(4);
+ await app.getByRole('button',{name:'Айгир от станции (GPX) · маршрут',exact:true}).click();
+ await expect(app).toHaveAttribute('data-route','aigir-station-gpx');
+});

@@ -31,6 +31,7 @@ import {KrakaController} from './kraka.js';
 import {mapFrameDuration,mapFramePadding,visibleMapArea} from '../map-visible-area.js';
 import {isNeighbor,sitePage,routeSiteLinkLabel} from './site-pages.js';
 import {directionChoiceLabel,resortSlopes} from './route-controls.js';
+import {mapSearchGroups} from './map-search.js';
 // Overview label order: landmarks first, then the main ski centres. Lower ranks show on approach.
 const LABEL_PRIORITY={narrowGauge2:3,waterTower:3,malinovaya:3,mratkino:2,abzakovo:2,bannoye:2};
 
@@ -142,23 +143,42 @@ export class RegionController{
   this.landscape.scene?.setSeason(this.season);
  }
  setupSearch(){
+  const h=this.host;
   const panel=document.createElement('section');panel.className='place-search';panel.hidden=true;
-  const input=document.createElement('input');input.type='search';input.placeholder='Название места';input.setAttribute('aria-label','Поиск по названию');
+  const input=document.createElement('input');input.type='search';input.placeholder='Место или маршрут';input.setAttribute('aria-label','Поиск по названию');
   const list=document.createElement('div');list.className='search-results';
-  const render=()=>{
-   const query=input.value.toLocaleLowerCase('ru');
-   const places=[CITY,...PLACES].filter(p=>p.coordinates&&placeVisible(p,this.filters)&&`${p.name} ${p.address||''}`.toLocaleLowerCase('ru').includes(query));
-   list.replaceChildren();
-   for(const place of places){
-    list.append(this.button(place.name,place.name,()=>{
-     panel.hidden=true;
-     this.searchToggle.setAttribute('aria-expanded','false');
-     this.searchToggle.focus({preventScroll:true});
-     this.choose(place.id);
-    }));
-   }
+  const places=[CITY,...PLACES].filter(place=>place.coordinates).map(place=>({...place,neighbor:isNeighbor(place)}));
+  let searchRoutes=[],routeRequest=null;
+  const openResult=({place,route})=>{
+   panel.hidden=true;
+   this.searchToggle.setAttribute('aria-expanded','false');
+   this.searchToggle.focus({preventScroll:true});
+   if(route)this.openRoute(route.id,{focus:true}).catch(error=>this.dataError(error,'Маршрут временно недоступен.'));
+   else this.choose(place.id);
   };
-  input.addEventListener('input',render);panel.append(input,list);this.host.$('.shell').append(panel);
+  const render=()=>{
+   const visiblePlaces=places.filter(place=>placeVisible(place,this.filters));
+   const visibleRoutes=searchRoutes.filter(route=>route.category==='hiking'?this.filters.hiking:
+    route.category==='nordic'?this.filters.nordic:this.filters.ski);
+   const groups=mapSearchGroups(visiblePlaces,visibleRoutes,input.value);
+   list.replaceChildren();
+   for(const {title,items} of groups){
+    const group=document.createElement('div'),heading=document.createElement('h3');
+    heading.className='search-group-title';heading.textContent=title;group.append(heading);
+    for(const result of items){
+     const label=result.route?.title||result.place.name;
+     const name=result.route?label+' · маршрут':label;
+     group.append(this.button(label,name,()=>openResult(result)));
+    }
+    list.append(group);
+   }
+   if(!groups.length){const empty=document.createElement('p');empty.textContent='Ничего не найдено.';list.append(empty);}
+  };
+  input.addEventListener('focus',()=>{
+   if(routeRequest)return;
+   routeRequest=h.json('integration/route-catalog.json').then(data=>{searchRoutes=data.routes;render();}).catch(()=>{routeRequest=null;});
+  });
+  input.addEventListener('input',()=>{list.scrollTop=0;render();});panel.append(input,list);h.$('.shell').append(panel);
   this.searchPanel=panel;this.searchInput=input;this.renderSearch=render;render();
  }
  about(){this.host.$('dialog').innerHTML=`<header><h2>О карте</h2><button type="button" data-action="close-dialog" aria-label="Закрыть">×</button></header>

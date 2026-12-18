@@ -144,3 +144,5 @@
 .directions-panel details{margin-top:4px;border-top:1px solid #e0e8dd}
 .directions-panel summary{min-height:44px;align-content:center;font-weight:600;cursor:pointer}
 .directions-panel summary:focus-visible{outline:2px solid #193c30;outline-offset:-2px}
+
+.explorer .search-results>div{display:grid}.explorer .search-results .search-group-title{margin:8px 0 0;padding:5px 12px;color:#415e50;font-size:12px}

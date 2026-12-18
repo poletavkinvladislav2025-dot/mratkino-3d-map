@@ -233,6 +233,9 @@
 @media(min-width:641px){.vb-map-toolbar #vb-map-modes>.vb-filter-group,.vb-map-toolbar #vb-map-modes>.vb-map-search{margin-top:20px}}
 .vb-map-toolbar .vb-search-box{max-width:none;min-width:12rem}
 .vb-map-toolbar .vb-search-results,.vb-map-toolbar .vb-trails-list{z-index:1}
+.vb-search-results{overscroll-behavior:contain}
+.vb-search-results [role=group]+[role=group]{border-top:1px solid #e0e8dd}
+.vb-search-results .vb-search-group-title{margin:0;padding:8px 12px 4px;color:#415e50;font-weight:650;font-size:12px}
 .vb-map-toolbar .vb-search-box input{height:44px;border-color:#d5ddd6;border-radius:12px;color:#193c30}
 .vb-map-toolbar .vb-search-box input:focus{outline-color:#193c30}
 #vb-map-modes .vb-mode-group{padding:3px;border-color:#d5ddd6;border-radius:12px;background:#eef2ee}
@@ -308,14 +311,48 @@
   function closeSearch(){nearby=null;results.hidden=true;searchInput.setAttribute('aria-expanded','false');searchInput.removeAttribute('aria-activedescendant');resultIndex=-1;}
   function choosePlace(id,remember=true,related=false){transferCamera=null;cardLevel=0;if(!related&&!['mratkino','abzakovo'].includes(id)&&isScoped&&config.route){const r=selectedRouteMeta();if(r){chooseRoute(r.id,remember);return;}}selected=id;if(remember)clearRoute();else selectedRoute=null;pendingFocus=false;closeSearch();searchInput.value='';loadRoutes();draw();if(mode==='3d'){if(ready&&!layoutPending)apply3D();}else applyYandex(false);}
   function searchDraw(){
-   if(results.hidden)return;results.replaceChildren();resultIndex=-1;searchInput.removeAttribute('aria-activedescendant');
-   if(nearby&&!searchInput.value.trim()){const head=document.createElement('p');head.className='vb-near-head';head.textContent='Ближайшие к вам';results.append(head);for(const [i,item] of nearby.entries()){const row=button('',()=>choosePlace(item.id));row.setAttribute('role','option');row.setAttribute('aria-selected','false');row.id='vb-result-'+i;row.tabIndex=-1;const title=document.createElement('strong'),detail=document.createElement('small');title.textContent=item.name;detail.textContent=item.detail;row.append(title,detail);results.append(row);}return;}
-   const normalize=x=>x.toLocaleLowerCase('ru').replaceAll('ё','е'),q=normalize(searchInput.value.trim());
-   const places=placeList.filter(p=>!scopedPlace()||p.canonicalId===(selectedRouteMeta()?.mapPlaceId||scopedPlace())).filter(p=>(view==='places'?p.kind!=='stamp-point':p.kind==='stamp-point'&&(view!=='passport'||p.sellsPassports))&&(!q||normalize(p.name).includes(q))).sort((a,b)=>Number(!!a.neighbor)-Number(!!b.neighbor)).map(p=>({canonicalId:p.canonicalId,label:p.name,detail:(p.type||'Место')+(p.neighbor&&p.distanceKm?' · ≈ '+p.distanceKm+' км от Белорецка':''),run:()=>choosePlace(p.id)}));
-   const placeHits=new Set(places.map(x=>x.canonicalId)),routes=view==='places'?routeList.filter(r=>!scopedPlace()||r.placeId===scopedPlace()).filter(r=>q?!placeHits.has(r.mapPlaceId||r.placeId)&&normalize(r.title).includes(q):r.placeId==='all').sort((a,b)=>Number(!!(a.buildStatus&&a.buildStatus!=='ready'))-Number(!!(b.buildStatus&&b.buildStatus!=='ready'))).map(r=>({label:r.title,detail:r.placeId==='all'?'Длинная тропа':placeList.find(p=>p.canonicalId===(r.mapPlaceId||r.placeId))?.name||'Маршрут',run:()=>chooseRoute(r.id)})):[];
-   const items=[...places.slice(0,8),...routes.slice(0,12)];
-   for(const [i,item] of items.entries()){const row=button('',item.run);row.setAttribute('role','option');row.setAttribute('aria-selected','false');row.id='vb-result-'+i;row.tabIndex=-1;const title=document.createElement('strong'),detail=document.createElement('small');title.textContent=item.label;detail.textContent=item.detail;row.append(title,detail);results.append(row);}
-   if(!items.length){const empty=document.createElement('p');empty.textContent='Ничего не найдено. Попробуйте другое название.';results.append(empty);}
+   if(results.hidden)return;
+   const previousOption=results.querySelector('[aria-selected=true]')?.dataset.resultKey;
+   const previousScroll=results.scrollTop,scoped=scopedPlace(),query=searchInput.value.trim();
+   const places=placeList.filter(place=>(!scoped||place.canonicalId===(selectedRouteMeta()?.mapPlaceId||scoped))&&
+    (view==='places'?place.kind!=='stamp-point':place.kind==='stamp-point'&&(view!=='passport'||place.sellsPassports)));
+   const routes=view==='places'?routeList.filter(route=>!scoped||route.placeId===scoped):[];
+   const fallbackMatches=label=>label.toLocaleLowerCase('ru').includes(query.toLocaleLowerCase('ru'));
+   const groups=nearby&&!query
+    ? [{title:'Ближайшие к вам',items:nearby.map(p=>({place:{id:p.id,name:p.name,type:p.detail}}))}]
+    : scope.vbMapSearchGroups?.(places,routes,query)||[
+      {title:'Места',items:places.filter(place=>fallbackMatches(place.name)).map(place=>({place}))},
+      {title:'Маршруты',items:routes.filter(route=>route.category!=='lift'&&fallbackMatches(route.title)).map(route=>({route}))}
+     ];
+   const content=document.createDocumentFragment(),rows=[];
+   for(const {title,items} of groups){
+    if(!items.length)continue;
+    const group=document.createElement('div'),heading=document.createElement('p');
+    group.setAttribute('role','group');group.setAttribute('aria-label',title);
+    heading.className='vb-search-group-title';heading.textContent=title;heading.setAttribute('aria-hidden','true');group.append(heading);
+    for(const {place,route} of items){
+     const key=route?'route-'+route.id:'place-'+place.id;
+     const row=button('',()=>route?chooseRoute(route.id):choosePlace(place.id));
+     row.setAttribute('role','option');row.id='vb-result-'+rows.length;row.tabIndex=-1;row.dataset.resultKey=key;
+     const selected=key===previousOption;row.setAttribute('aria-selected',String(selected));
+     const name=document.createElement('strong'),detail=document.createElement('small');
+     name.textContent=route?.title||place.name;
+     const type=route?.category==='hiking'?'Пеший маршрут':route?.category==='ski'?'Горнолыжная трасса':'Лыжный маршрут';
+     detail.textContent=route
+      ? (route.placeId==='all'?'Длинная тропа':place?type+' · '+place.name:type)
+      : (place.type||'Место')+(place.neighbor&&place.distanceKm?' · ≈ '+place.distanceKm+' км от Белорецка':'');
+     row.append(name,detail);group.append(row);rows.push(row);
+    }
+    content.append(group);
+   }
+   if(!rows.length){
+    const empty=document.createElement('p');empty.textContent='Ничего не найдено. Попробуйте другое название.';content.append(empty);
+   }
+   results.replaceChildren(content);
+   resultIndex=rows.findIndex(row=>row.dataset.resultKey===previousOption);
+   if(resultIndex>=0)searchInput.setAttribute('aria-activedescendant',rows[resultIndex].id);
+   else searchInput.removeAttribute('aria-activedescendant');
+   results.scrollTop=previousScroll;
   }
   // «Рядом со мной»: the nearest places or stamp points for the current filter, by straight-line distance.
   const near=button('',()=>{
@@ -323,13 +360,23 @@
    near.disabled=true;note.textContent='';
    navigator.geolocation.getCurrentPosition(pos=>{near.disabled=false;const rad=x=>x*Math.PI/180,here=[pos.coords.latitude,pos.coords.longitude],km=c=>{const a=Math.sin(rad(c[0]-here[0])/2)**2+Math.cos(rad(here[0]))*Math.cos(rad(c[0]))*Math.sin(rad(c[1]-here[1])/2)**2;return 12742*Math.asin(Math.sqrt(a));},fmt=d=>d<1?Math.max(50,Math.round(d*20)*50)+' м':d<20?d.toLocaleString('ru-RU',{maximumFractionDigits:1})+' км':Math.round(d)+' км';
     nearby=placeList.filter(p=>view==='places'?p.kind!=='stamp-point':p.kind==='stamp-point'&&(view!=='passport'||p.sellsPassports)).map(p=>({p,d:km(p.coords)})).sort((a,b)=>a.d-b.d).slice(0,6).map(({p,d})=>({id:p.id,name:p.name,detail:'≈ '+fmt(d)+' по прямой · '+(p.type||(p.kind==='stamp-point'?'Точка со штампами':'Место'))}));
-    searchInput.value='';trails.open=false;results.hidden=false;searchInput.setAttribute('aria-expanded','true');searchDraw();},
+    searchInput.value='';trails.open=false;results.hidden=false;results.scrollTop=0;
+    results.querySelector('[aria-selected=true]')?.setAttribute('aria-selected','false');
+    searchInput.setAttribute('aria-expanded','true');searchDraw();},
    ()=>{near.disabled=false;note.textContent='Не удалось определить местоположение. Разрешите доступ к геопозиции в настройках браузера.';},{enableHighAccuracy:false,timeout:10000,maximumAge:300000});
   });near.className='vb-near';near.setAttribute('aria-label','Показать ближайшие ко мне места');near.innerHTML='<span aria-hidden="true">◎</span><span class="vb-near-text">Рядом</span>';overview.before(near);
-  searchInput.addEventListener('input',()=>{nearby=null;});
-  function openSearch(){results.hidden=false;searchInput.setAttribute('aria-expanded','true');searchDraw();}
+  searchInput.addEventListener('input',()=>{
+   nearby=null;results.querySelector('[aria-selected=true]')?.setAttribute('aria-selected','false');results.scrollTop=0;
+  });
+  function openSearch(){
+   const opening=results.hidden;results.hidden=false;searchInput.setAttribute('aria-expanded','true');
+   if(opening){results.querySelector('[aria-selected=true]')?.setAttribute('aria-selected','false');results.scrollTop=0;}
+   searchDraw();
+  }
   searchInput.addEventListener('focus',openSearch);searchInput.addEventListener('input',openSearch);
-  searchInput.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSearch();return;}if(!['ArrowDown','ArrowUp','Enter'].includes(e.key))return;const rows=[...results.querySelectorAll('[role=option]')];if(!rows.length)return;e.preventDefault();if(e.key==='Enter'){rows[Math.max(0,resultIndex)]?.click();return;}resultIndex=resultIndex<0?(e.key==='ArrowDown'?0:rows.length-1):(resultIndex+(e.key==='ArrowDown'?1:-1)+rows.length)%rows.length;rows.forEach((r,i)=>r.setAttribute('aria-selected',String(i===resultIndex)));searchInput.setAttribute('aria-activedescendant',rows[resultIndex].id);rows[resultIndex].scrollIntoView({block:'nearest'});});
+  searchInput.addEventListener('click',()=>{if(results.hidden)openSearch();});
+  searchBox.addEventListener('focusout',event=>{if(event.relatedTarget&&!searchBox.contains(event.relatedTarget))closeSearch();});
+  searchInput.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeSearch();return;}if(!['ArrowDown','ArrowUp','Enter'].includes(e.key))return;if(results.hidden){if(e.key==='Enter')return;openSearch();}const rows=[...results.querySelectorAll('[role=option]')];if(!rows.length)return;e.preventDefault();if(e.key==='Enter'){rows[Math.max(0,resultIndex)]?.click();return;}resultIndex=resultIndex<0?(e.key==='ArrowDown'?0:rows.length-1):(resultIndex+(e.key==='ArrowDown'?1:-1)+rows.length)%rows.length;rows.forEach((r,i)=>r.setAttribute('aria-selected',String(i===resultIndex)));searchInput.setAttribute('aria-activedescendant',rows[resultIndex].id);rows[resultIndex].scrollIntoView({block:'nearest'});});
   scope.addEventListener('pointerdown',e=>{if(!searchBar.contains(e.target))closeSearch();if(!trails.contains(e.target))trails.open=false;});
   trails.addEventListener('toggle',()=>{if(trails.open)closeSearch();});
   if(!placeList.length)fetch(new URL('map-catalog.json',script.src)).then(r=>r.json()).then(d=>{placeList=d;draw();}).catch(()=>{});
