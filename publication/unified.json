@@ -1,8 +1,8 @@
 {
-  "previewRef": "2dfecf5fb4d3e39732641fddf2bfe5f67b6cd5d0",
+  "previewRef": "7e55dc43668343aa699aeaf9cc4269f999618288",
   "publicPath": "/mratkino-3d-map/preview/unified/",
   "workflow": "unified.yml",
-  "change": "Open descriptions, GPX downloads and named Visit Beloretsk links in both map modes; describe the shown route coverage without verification warnings.",
-  "validated": "Production build, 99 unit checks and targeted browser checks for Aygir, route coverage, related places and mobile route controls.",
+  "change": "Show the full searchable list of places and routes with four featured landmarks first and known destinations outside Beloretsky District last.",
+  "validated": "Production build, 99 unit checks and targeted browser checks for the catalogue on desktop, mobile and in both 3D entry points.",
   "reason": "Update the continuing Unified map and its existing Tilda integration."
 }
