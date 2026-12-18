@@ -1,8 +1,8 @@
 {
-  "previewRef": "7e55dc43668343aa699aeaf9cc4269f999618288",
+  "previewRef": "4fcd1742bb2d4a534b3fe5facc855096b0da5f90",
   "publicPath": "/mratkino-3d-map/preview/unified/",
   "workflow": "unified.yml",
-  "change": "Show the full searchable list of places and routes with four featured landmarks first and known destinations outside Beloretsky District last.",
-  "validated": "Production build, 99 unit checks and targeted browser checks for the catalogue on desktop, mobile and in both 3D entry points.",
+  "change": "Show a single search result per destination and choose hiking or ski route variants after opening the place.",
+  "validated": "Production build, 99 unit checks and focused browser checks for grouped destinations, route variants and standalone and embedded 3D.",
   "reason": "Update the continuing Unified map and its existing Tilda integration."
 }
