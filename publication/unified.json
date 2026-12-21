@@ -1,8 +1,8 @@
 {
-  "previewRef": "7a98c7d1fe104236ef7e1281cb85138fbbdcd8d8",
+  "previewRef": "7176790076703af98ff8646383047b98043c6247",
   "publicPath": "/mratkino-3d-map/preview/unified/",
   "workflow": "unified.yml",
-  "change": "Show three nearby places and annotate route choices with available distance and format.",
-  "validated": "Production build, 100 unit checks and targeted browser checks for nearby destinations, route choices and map links.",
+  "change": "Refine ordinary-map relief and add one-pass route highlights and nearby marker cues.",
+  "validated": "Production build, 100 unit checks and targeted browser checks for ski and walking routes, motion preferences and nearby navigation on desktop and mobile.",
   "reason": "Update the continuing Unified map and its existing Tilda integration."
 }
