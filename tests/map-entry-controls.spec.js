@@ -565,3 +565,70 @@ test('place cards open nearby destinations and show distances on walking choices
  const choice=block.getByRole('button',{name:'Айгир от станции (GPX)',exact:true});
  await expect(choice).toHaveAttribute('aria-description','2,8 км · в одну сторону');
 });
+
+test('ordinary scheme highlights nearby markers and traces ski and walking choices once',async({page})=>{
+ await page.setViewportSize({width:1365,height:900});
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ await page.route('**/integration/osm-maplibre.js',async route=>{
+  const response=await route.fetch();
+  await route.fulfill({response,body:await response.text()+`
+   const mapPrototype=globalThis.__vbMapLibre.ml.Map.prototype;
+   const addLayer=mapPrototype.addLayer;
+   mapPrototype.addLayer=function(layer,...args){
+    if(layer.id==='vb-ylines-pulse')window.testOrdinaryMap=this;
+    return addLayer.call(this,layer,...args);
+   };
+   const paint=mapPrototype.setPaintProperty;
+   mapPrototype.setPaintProperty=function(id,property,value,...args){
+    if(id==='vb-ylines-pulse'&&property==='line-gradient')window.testPulseFrames=(window.testPulseFrames||0)+1;
+    return paint.call(this,id,property,value,...args);
+   };
+  `});
+ });
+ const block=page.locator('.vb-map-complete'),card=block.locator('#vbT1PanelBody');
+ await page.goto('/integration/entry-controls.html?placeId=rozovye-skaly');
+ const nearby=card.locator('.vb-nearby-places button').first();
+ await nearby.hover();
+ await expect(block.locator('.vb-osm-nearby-halo')).toHaveCount(1);
+ await page.mouse.move(0,0);
+ await expect(block.locator('.vb-osm-nearby-halo')).toHaveCount(0);
+ await nearby.click();
+ await expect(card).not.toHaveAttribute('data-place-id','rozovye-skaly');
+ await expect(block.locator('.vb-osm-nearby-halo')).toHaveCount(0);
+ await expect.poll(()=>page.evaluate(()=>window.testOrdinaryMap?.getPaintProperty('vb-hillshade','hillshade-exaggeration'))).toBe(.49);
+
+ for(const [place,name] of [['mratkino','Трасса С2'],['aygir','Айгир от станции (GPX)']]){
+  await page.goto('/integration/entry-controls.html?placeId='+place);
+  await block.getByRole('button',{name,exact:true}).click();
+  await expect.poll(()=>page.evaluate(()=>window.testPulseFrames||0)).toBeGreaterThan(1);
+  await expect.poll(()=>page.evaluate(()=>window.testOrdinaryMap.getPaintProperty('vb-ylines-pulse','line-opacity'))).toBe(0);
+  const frames=await page.evaluate(()=>window.testPulseFrames);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  if(place==='mratkino'){
+   await block.getByRole('button',{name:'Трасса С3',exact:true}).click();
+   await expect(block.locator('.vb-route-detail')).toContainText('С3');
+   await expect.poll(()=>page.evaluate(()=>window.testOrdinaryMap.getPaintProperty('vb-ylines-pulse','line-opacity'))).toBe(0);
+   expect(await page.evaluate(()=>window.testPulseFrames)).toBe(frames);
+  }
+  await page.emulateMedia({reducedMotion:'no-preference'});
+ }
+});
+
+test('nearby place card opens from a touch viewport',async({browser,baseURL})=>{
+ const context=await browser.newContext({baseURL,viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+ try {
+  const page=await context.newPage();
+  await page.route('https://tiles.openfreemap.org/styles/**',route=>route.fulfill({json:{version:8,sources:{},layers:[{id:'background',type:'background'}]}}));
+  await page.route('https://tiles.mapterhorn.com/**',route=>route.fulfill({contentType:'image/png',body:dem}));
+  const block=page.locator('.vb-map-complete'),card=block.locator('#vbT1McardBodyInner');
+  await page.route('**/integration/entry-controls.html*',route=>route.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><div class=t-rec><script defer src=tilda-map-block.js></script></div>'}));
+  await page.goto('/integration/entry-controls.html?placeId=rozovye-skaly');
+  await expect(card).toHaveAttribute('data-place-id','rozovye-skaly');
+  await block.locator('#vbT1McardToggle').tap();
+  const nearby=card.locator('.vb-nearby-places button').first();
+  const id=await nearby.getAttribute('data-visit-place');
+  await nearby.tap();
+  await expect(card).toHaveAttribute('data-place-id',id);
+  await expect(block.locator('.vb-osm-nearby-halo')).toHaveCount(0);
+ }finally{await context.close();}
+});

@@ -310,7 +310,18 @@ function mountYandex(catalog,config,scope){
     selectMarkerByIndex(ni);
   }
 
+  let nearbyHover=null,nearbyFocus=null,highlightedNearby=null;
+  function highlightNearby(){
+    const id=(nearbyHover||nearbyFocus)?.dataset.visitPlace;
+    const next=id?markers.find(marker=>marker.type==='location'&&(marker.dataId===id||marker.data.canonicalId===id)):null;
+    if(next===highlightedNearby)return;
+    highlightedNearby?.placemark.options.set('nearbyHighlight',false);
+    highlightedNearby=next;
+    next?.placemark.options.set('nearbyHighlight',true);
+  }
+
   function deselectMarker(){
+    nearbyHover=nearbyFocus=null;highlightNearby();
     if(selectedIdx>=0&&markers[selectedIdx]){
       var m=markers[selectedIdx];
       m.placemark.options.set(markerAppearance(m.data));
@@ -620,6 +631,21 @@ function mountYandex(catalog,config,scope){
   document.getElementById('vbT1FsBtn').addEventListener('click',toggleFullscreen);
 
   function setupClickHandler(el){
+    const nearbyButton=target=>target?.closest?.('.vb-nearby-places button[data-visit-place]')||null;
+    el.addEventListener('pointerover',e=>{
+      if(e.pointerType!=='mouse')return;
+      nearbyHover=nearbyButton(e.target);highlightNearby();
+    });
+    el.addEventListener('pointerout',e=>{
+      if(e.pointerType!=='mouse')return;
+      nearbyHover=nearbyButton(e.relatedTarget);highlightNearby();
+    });
+    el.addEventListener('focusin',e=>{
+      nearbyFocus=e.target.matches(':focus-visible')?nearbyButton(e.target):null;highlightNearby();
+    });
+    el.addEventListener('focusout',()=>{
+      nearbyFocus=null;highlightNearby();
+    });
     el.addEventListener('click',function(e){
       if(e.target.closest('[data-place-lifts]')){scope.dispatchEvent(new Event('vb-toggle-lifts'));return;}
       var route=e.target.closest('[data-route-id]');if(route){scope.dispatchEvent(new CustomEvent('vb-open-route',{detail:route.dataset.routeId}));return;}
