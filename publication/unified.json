@@ -1,8 +1,8 @@
 {
-  "previewRef": "7176790076703af98ff8646383047b98043c6247",
+  "previewRef": "a70d929a4ad96d33bd1e9d17ba930a42d61a54e1",
   "publicPath": "/mratkino-3d-map/preview/unified/",
   "workflow": "unified.yml",
-  "change": "Refine ordinary-map relief and add one-pass route highlights and nearby marker cues.",
-  "validated": "Production build, 100 unit checks and targeted browser checks for ski and walking routes, motion preferences and nearby navigation on desktop and mobile.",
-  "reason": "Update the continuing Unified map and its existing Tilda integration."
+  "change": "Keep the address, history, scroll restoration and metadata under Tilda page control. Preserve explicit map anchors and links shared from map cards.",
+  "validated": "Production build, 100 unit checks and focused Chromium desktop/mobile checks on published Tilda pages with the updated loader and switch.",
+  "reason": "Fix automatic #map on pages using the continuing Unified map without changing their integrations or the archived map paths."
 }
