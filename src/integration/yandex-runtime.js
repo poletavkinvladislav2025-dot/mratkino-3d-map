@@ -612,7 +612,7 @@ function mountYandex(catalog,config,scope){
   }
 
   /* ═══ Event listeners ═══ */
-  for(var f=0;f<tabBtns.length;f++){(function(btn){btn.addEventListener('click',function(){var t=btn.getAttribute('data-tab');switchTab(t);var h=t==='places'?'#map':'#map-stamps';if(window.location.hash!==h)history.replaceState(null,'',h);});})(tabBtns[f]);}
+  for(var f=0;f<tabBtns.length;f++){(function(btn){btn.addEventListener('click',function(){switchTab(btn.getAttribute('data-tab'));});})(tabBtns[f]);}
   window.addEventListener('hashchange',handleHash);
   window.addEventListener('resize',function(){
     scheduleCardMode();
@@ -667,5 +667,11 @@ function mountYandex(catalog,config,scope){
 
   /* @YandexAdapter */
   initMap();
-  if(window.location.hash==='#map'||window.location.hash==='#map-stamps')setTimeout(scrollToBlock,150);
+  // Honor an incoming map anchor on a fresh navigation. Reload and history traversal
+  // already restore the scroll position for the parent page.
+  const initialHash=window.location.hash;
+  if((initialHash==='#map'||initialHash==='#map-stamps')&&
+     performance.getEntriesByType('navigation')[0]?.type==='navigate'){
+    requestAnimationFrame(()=>{if(window.location.hash===initialHash&&!window.scrollY)scrollToBlock();});
+  }
 }

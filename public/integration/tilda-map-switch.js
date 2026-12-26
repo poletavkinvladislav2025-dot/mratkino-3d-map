@@ -8,6 +8,14 @@
   const host=scope.querySelector('.vb-t1__map');if(!host){if(++attempts<40)return setTimeout(init,250);note.textContent='Не найден существующий блок Яндекс.Карты.';return;}
   if(scope.getElementById('vb-map-modes')){note.textContent='Замените прежний переключатель в T123 и обновите опубликованную страницу.';return;}
   const unified=!!scope.vbResortSlopes;host.classList.toggle('vb-map-unified',unified);
+  // Tilda owns its address and navigation. Existing query links remain readable,
+  // and the share action builds a link without editing the active page.
+  const pageOwnsNavigation=!!(script.closest('[data-tilda-project-id]')||host.closest('[data-tilda-project-id]')||scope.host?.closest('[data-tilda-project-id]'));
+  function writeMapURL(url,push=false){
+   if(pageOwnsNavigation||url.href===location.href)return;
+   if(push)history.pushState(history.state,'',url);
+   else history.replaceState(history.state,'',url);
+  }
   const root=host.closest('.vb-t1');root?.classList.add('vb-unified-root');
   const style=document.createElement('style');style.textContent=`
 #vb-map-modes{display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px;margin:0 0 14px;font:13px Arial,sans-serif;color:#234b38}
@@ -54,7 +62,7 @@
   if(view!=='places')selectedRoute=null;
   const adapter=()=>bus.VisitBeloretskYandex?.version===1?bus.VisitBeloretskYandex:null;
   let basemap=['scheme','satellite'].includes(config.basemap||new URLSearchParams(location.search).get('basemap'))?(config.basemap||new URLSearchParams(location.search).get('basemap')):'scheme',basemapControl=null;
-  function rememberBasemap(){const u=new URL(location.href);if(basemap==='satellite')u.searchParams.set('basemap',basemap);else u.searchParams.delete('basemap');history.replaceState(null,'',u);}
+  function rememberBasemap(){const u=new URL(location.href);if(basemap==='satellite')u.searchParams.set('basemap',basemap);else u.searchParams.delete('basemap');writeMapURL(u);}
   function updateBasemap(){basemapControl?.update(basemap);}
   function applyBasemap(){if(mode==='3d'){send('setBasemap',{basemap});return;}const a=adapter();if(a?.getState?.()&&a.setBasemap)a.setBasemap(basemap).catch(()=>{basemap='scheme';updateBasemap();rememberBasemap();note.textContent='Снимки не загрузились. Показана схема.';});}
   function selectBasemap(value){basemap=value;updateBasemap();rememberBasemap();if(mode!=='3d'||ready)applyBasemap();}
@@ -83,7 +91,7 @@
     resortSlope=id;scope.vbSetResortSlope?.(id);
     choosePlace('mratkino');
     const chosen=new URL(location.href);chosen.searchParams.set('placeId','mratkino');chosen.searchParams.set('slope',id);
-    history.replaceState(history.state,'',chosen);
+    writeMapURL(chosen);
    });
    choice.dataset.slope=id;resortSlopes.append(choice);
   }
@@ -394,15 +402,15 @@
 `;
   function selectedRouteMeta(){return routeList.find(r=>r.id===selectedRoute||r.aliases?.includes(selectedRoute));}
   function scopedPlace(){return isScoped?(selectedRouteMeta()?.placeId||config.place):null;}
-  function rememberRoute(id){const r=routeList.find(r=>r.id===id||r.aliases?.includes(id));if(!r)return;const u=new URL(location.href);u.searchParams.set('routeId',id);u.searchParams.set('placeId',r.placeId);if(u.href!==location.href)history.pushState(history.state,'',u);}
+  function rememberRoute(id){const r=routeList.find(r=>r.id===id||r.aliases?.includes(id));if(!r)return;const u=new URL(location.href);u.searchParams.set('routeId',id);u.searchParams.set('placeId',r.placeId);writeMapURL(u,true);}
   function clearRoute(){
    selectedRoute=null;
    const u=new URL(location.href);
    if(!['routeId','placeId','slope'].some(key=>u.searchParams.has(key)))return;
    for(const key of ['routeId','placeId','slope'])u.searchParams.delete(key);
-   history.replaceState(history.state,'',u);
+   writeMapURL(u);
   }
-  window.addEventListener('popstate',()=>{
+  if(!pageOwnsNavigation)window.addEventListener('popstate',()=>{
    const params=new URLSearchParams(location.search),id=params.get('routeId'),place=params.get('placeId');
    if(id&&routeList.some(r=>r.id===id||r.aliases?.includes(id)))chooseRoute(id,false);
    else if(!id&&placeList.some(p=>p.id===place||p.canonicalId===place)){
@@ -520,7 +528,7 @@
   function send(command,payload={}){if(ready)frame.contentWindow.postMessage({type:'vb3d.command',version:1,id:'tilda-'+(++sequence),command,payload},origin);}
   function eligible(id){const stamp=/^(stampStation|kiosk\d+)$/.test(id);return view==='places'?!stamp:view==='passport'?stamp&&id!=='stampStation':stamp;}
   function draw(){ordinary.setAttribute('aria-pressed',String(mode==='yandex'));three.setAttribute('aria-pressed',String(mode==='3d'));for(const [v,b] of Object.entries(viewButtons))b.setAttribute('aria-pressed',String(view===v));select.value=view;routeDraw();bar.dataset.mode=mode;bar.dataset.filter=view;bar.dataset.routeId=selectedRoute||'';for(const tab of root?.querySelectorAll('.vb-t1__tab')||[]){const active=tab.dataset.tab===(view==='places'?'places':'stamps');tab.setAttribute('aria-selected',String(active));tab.classList.toggle('vb-t1__tab--active',active);}}
-  function applyYandex(focus=false){
+  function applyYandex(focus=false,fromFilterControl=false){
    const a=adapter();internal=true;try{
     if(a?.getState?.()){
      const camera=transferCamera;transferCamera=null;a.setLifts?.(liftsVisible);
@@ -529,8 +537,8 @@
      else if(!focus&&selected&&eligible(selected)&&a.hasPlace(selected))a.openPlace(selected,{focus:!camera,level:cardLevel});
      if(camera)a.setViewCamera?.(camera);
     }
-    else if(view!=='passport'){const tab=root?.querySelector('[data-tab="'+(view==='places'?'places':'stamps')+'"]');tab?.click();}
-    else note.textContent='Для фильтра покупки паспорта на обычной карте установите небольшой адаптер Яндекса из инструкции.';
+    else if(fromFilterControl&&scope===document&&view!=='passport'){const tab=root?.querySelector('[data-tab="'+(view==='places'?'places':'stamps')+'"]');tab?.click();}
+    else if(fromFilterControl&&scope===document)note.textContent='Для фильтра покупки паспорта на обычной карте установите небольшой адаптер Яндекса из инструкции.';
    }finally{internal=false;}
   }
   function apply3D(){
@@ -556,17 +564,23 @@
    return {center:{lat,lng},zoom,...(camera3D?{pitch:camera3D.pitch,bearing:camera3D.bearing}:{})};
   }
   function lifecycle(){send(mode==='3d'&&!document.hidden?'resume':'suspend');if(mode==='3d'&&!document.hidden)send('resize');}
-  function resetView(next){transferCamera=null;cardLevel=0;closeSearch();searchInput.value='';view=next;selected=null;clearRoute();pendingFocus=true;draw();if(mode==='3d'){if(ready&&!layoutPending)apply3D();}else{applyYandex(true);}}
-  function setView(next){if(Object.hasOwn(views,next))resetView(next);}
-  function show(next){
+  function resetView(next,fromFilterControl=false){transferCamera=null;cardLevel=0;closeSearch();searchInput.value='';view=next;selected=null;clearRoute();pendingFocus=true;draw();if(mode==='3d'){if(ready&&!layoutPending)apply3D();}else{applyYandex(true,fromFilterControl);}}
+  function setView(next,fromFilterControl=true){if(Object.hasOwn(views,next))resetView(next,fromFilterControl);}
+  function show(next,remember=true){
    if(unified&&mode!==next){
     transferCamera=currentCamera();
-    const chosen=new URL(location.href);chosen.searchParams.set('mapMode',next);history.replaceState(history.state,'',chosen);
+    if(remember){const chosen=new URL(location.href);chosen.searchParams.set('mapMode',next);writeMapURL(chosen);}
    }
    const turn=++activation;layoutPending=next==='3d';
    if(next!=='3d')send('suspend');mode=next;host.classList.toggle('vb-map-unified-3d',mode==='3d');frame.hidden=mode!=='3d';
    for(const item of children){item.el.inert=mode==='3d'||item.inert;if(mode==='3d')item.el.setAttribute('aria-hidden','true');else if(item.aria===null)item.el.removeAttribute('aria-hidden');else item.el.setAttribute('aria-hidden',item.aria);}
-   if(mode==='3d'&&!loaded){if(!isScoped){url.searchParams.delete('route');url.searchParams.set('place','all');}url.searchParams.set('basemap',basemap);loaded=true;note.textContent='Загружаем 3D-карту…';slowTimer=setTimeout(()=>{if(!ready)note.textContent='Загрузка занимает больше времени. Можно вернуться к обычной карте.';},25000);frame.src=url.href;}
+   if(mode==='3d'&&!loaded){
+    if(!isScoped){url.searchParams.delete('route');url.searchParams.set('place','all');}
+    url.searchParams.set('basemap',basemap);loaded=true;note.textContent='Загружаем 3D-карту…';
+    slowTimer=setTimeout(()=>{if(!ready)note.textContent='Загрузка занимает больше времени. Можно вернуться к обычной карте.';},25000);
+    // Load the first 3D document as the initial iframe navigation, with no extra Back step.
+    frame.remove();frame.src=url.href;host.append(frame);
+   }
    draw();if(mode==='yandex'){applyYandex(!selected);applyBasemap();}else if(!selected)pendingFocus=true;
    requestAnimationFrame(()=>{if(turn!==activation)return;frame.getBoundingClientRect();lifecycle();layoutPending=false;if(mode==='3d'&&ready)apply3D();if(mode==='yandex')window.dispatchEvent(new Event('resize'));});
   }
@@ -585,13 +599,13 @@
    if(m.event==='placeSelected'&&typeof m.payload?.placeId==='string'){cardLevel=0;send('setCardExpanded',{expanded:false,level:0});const id=m.payload.placeId;if(selectedRoute&&!m.payload.routeId)clearRoute();selected=id==='all'?null:id.startsWith('yandex:')?id.slice(7):toSource[id]||id;draw();}
    if(m.event==='slopeChanged'&&['north','south','overview'].includes(m.payload?.slope)){clearRoute();selected='mratkino';resortSlope=m.payload.slope;scope.vbSetResortSlope?.(resortSlope);draw();}
    if(m.event==='routeSelected'&&typeof m.payload?.routeId==='string'){
-    if(selectedRoute!==m.payload.routeId){cardLevel=0;send('setCardExpanded',{expanded:false,level:0});}
-    selectedRoute=m.payload.routeId;rememberRoute(selectedRoute);draw();
+    if(selectedRoute!==m.payload.routeId){cardLevel=0;send('setCardExpanded',{expanded:false,level:0});selectedRoute=m.payload.routeId;rememberRoute(selectedRoute);}
+    draw();
    }
-   if(m.event==='error'&&m.payload?.code==='WEBGL_UNAVAILABLE'){clearTimeout(slowTimer);show('yandex');ordinary.focus();note.textContent='3D недоступна в этом браузере. Открыта обычная карта.';}
+   if(m.event==='error'&&m.payload?.code==='WEBGL_UNAVAILABLE'){clearTimeout(slowTimer);show('yandex',false);if(document.activeElement===frame||scope.activeElement===frame)ordinary.focus({preventScroll:true});note.textContent='3D недоступна в этом браузере. Открыта обычная карта.';}
   });
   for(const tab of root?.querySelectorAll('.vb-t1__tab')||[])tab.addEventListener('click',e=>{if(internal)return;if(mode==='3d'){e.preventDefault();e.stopImmediatePropagation();}view=tab.dataset.tab==='places'?'places':'stamps';draw();if(mode==='3d')setView(view);},true);
-  window.addEventListener('hashchange',()=>{if(location.hash==='#map-stamps')setView('stamps');if(location.hash==='#map')setView('places');});
+  window.addEventListener('hashchange',()=>{if(location.hash==='#map-stamps')setView('stamps',false);if(location.hash==='#map')setView('places',false);});
   bus.addEventListener('vb-yandex-change',e=>{
    if(internal||mode!=='yandex')return;
    const state=e.detail;if(Object.hasOwn(views,state?.view))view=state.view;

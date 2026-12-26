@@ -88,7 +88,7 @@ scope.vbDock={nextDockLevel,updateDockLevel,bindDockSwipe};
 scope.vbMapSearchGroups=mapSearchGroups;
 scope.vbRouteChoiceDetail=routeChoiceDetail;
 scope.vbResortSlopes=${JSON.stringify(resortSlopes)};
-const loader=document.createElement('script');loader.src=new URL('tilda-map-switch.js?v=unified-nearby-v6',base).href;for(const key of ['place','route','routeScope','view','autoFit','basemap'])if(config[key])loader.dataset[key]=config[key];loader.dataset.defaultMode=config.defaultMode||'yandex';loader.dataset.counts='${JSON.stringify(counts)}';loader.dataset.mapUrl=new URL('../?v=unified-nearby-v6',base).href;loader.vbScope=scope;holder.after(loader);
+const loader=document.createElement('script');loader.src=new URL('tilda-map-switch.js?v=tilda-navigation-1',base).href;for(const key of ['place','route','routeScope','view','autoFit','basemap'])if(config[key])loader.dataset[key]=config[key];loader.dataset.defaultMode=config.defaultMode||'yandex';loader.dataset.counts='${JSON.stringify(counts)}';loader.dataset.mapUrl=new URL('../?v=unified-nearby-v6',base).href;loader.vbScope=scope;holder.after(loader);
 })();
 `;
 fs.writeFileSync('public/integration/tilda-map-block.js',output);
