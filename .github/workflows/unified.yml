@@ -1,11 +1,13 @@
 name: Publish Unified Controls (preserve all existing maps)
 on:
+  push:
+    branches: [main]
+    paths: [publication/unified.json]
   workflow_dispatch:
     inputs:
       preview_ref:
-        description: Reviewed unified controls branch or commit
-        required: true
-        default: feature/unified-map-controls
+        description: Reviewed map branch or commit (defaults to the release manifest)
+        required: false
         type: string
 permissions:
   actions: read
@@ -22,9 +24,28 @@ jobs:
       contents: read
       pages: read
     steps:
+      - name: Check out the release manifest
+        if: github.event_name == 'push' || inputs.preview_ref == ''
+        uses: actions/checkout@v4
+        with:
+          path: .release
+      - name: Read the reviewed map revision
+        id: release
+        if: github.event_name == 'push' || inputs.preview_ref == ''
+        run: |
+          python3 - <<'PYTHON'
+          import json, os, re
+          from pathlib import Path
+
+          ref = json.loads(Path('.release/publication/unified.json').read_text())['previewRef']
+          if not isinstance(ref, str) or not re.fullmatch(r'[0-9a-f]{40}', ref):
+              raise SystemExit('publication/unified.json must specify a full commit SHA in previewRef')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              print(f'preview_ref={ref}', file=output)
+          PYTHON
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.preview_ref }}
+          ref: ${{ steps.release.outputs.preview_ref || inputs.preview_ref }}
       - uses: actions/setup-node@v4
         with:
           node-version: '24'

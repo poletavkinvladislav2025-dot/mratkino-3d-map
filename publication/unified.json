@@ -4,5 +4,5 @@
   "workflow": "unified.yml",
   "change": "Keep the address, history, scroll restoration and metadata under Tilda page control. Preserve explicit map anchors and links shared from map cards.",
   "validated": "Production build, 100 unit checks and focused Chromium desktop/mobile checks on published Tilda pages with the updated loader and switch.",
-  "reason": "Fix automatic #map on pages using the continuing Unified map without changing their integrations or the archived map paths."
+  "reason": "Publish the Tilda navigation fix through the release manifest trigger on main."
 }
