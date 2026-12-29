@@ -115,6 +115,10 @@
    else if(placeId)shareUrl.searchParams.set('placeId',placeId);
    if(resortSlope&&placeId==='mratkino')shareUrl.searchParams.set('slope',resortSlope);
    if(basemap==='satellite')shareUrl.searchParams.set('basemap',basemap);
+   if(pageOwnsNavigation&&scope.host){
+    shareUrl.hash='';
+    shareUrl.searchParams.set('mapFocus','1');
+   }
    if(navigator.share&&matchMedia('(max-width:640px)').matches)navigator.share({title:'Visit Beloretsk',url:shareUrl.href}).catch(error=>{if(error.name!=='AbortError')copyLink();});
    else copyLink();
    function copyLink(){
